@@ -188,8 +188,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
 /* validation */
-.field-err .clay-input, .field-err .picker-trigger{ box-shadow: inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.6); }
-.field-err .opt-pill, .field-err .opt-row{ box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.55); }
+.field-err .clay-input, .field-err .picker-trigger{ border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.45); }
+.field-err .opt-pill, .field-err .opt-row{ border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.4); }
 .field-err{ animation:shake .4s; }
 .err-txt{ color:#dc2626; font-size:12px; font-weight:700; margin-top:5px; }
 
@@ -222,6 +222,42 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .scroll-thin::-webkit-scrollbar{ height:8px; width:8px; }
 .scroll-thin::-webkit-scrollbar-thumb{ background:var(--c-sh-i); border-radius:99px; }
 .scroll-thin::-webkit-scrollbar-track{ background:transparent; }
+
+/* ============ REDUCED CLAYMORPHISM ON FORMS ============
+   Form fields & choice controls drop the deep 3D bevels for a
+   soft-flat look: clean borders instead of puffy insets, gentle
+   focus rings, gradient selected states kept for clarity.
+   Form panels (public CSM form + settings) use shallower shadows
+   with flat bordered wells. */
+.clay-input{ background-color:var(--c-pill); border:1.5px solid var(--c-line); border-radius:14px; box-shadow:none; transition:border-color .15s, box-shadow .15s; }
+.clay-input:hover{ border-color:var(--c-primary2); }
+.clay-input:focus{ border-color:var(--c-primary); box-shadow:0 0 0 3px var(--c-ring); }
+.opt-pill{ border:1.5px solid var(--c-line); box-shadow:none; transition:border-color .15s, background .15s, color .15s, transform .12s; }
+.opt-pill:hover{ border-color:var(--c-primary2); }
+.opt-pill.active{ border-color:transparent; box-shadow:0 0 0 3px var(--c-ring); }
+.opt-row{ border:1.5px solid var(--c-line); box-shadow:none; }
+.opt-row:hover{ border-color:var(--c-primary2); }
+.opt-row.active{ border-color:transparent; box-shadow:0 0 0 3px var(--c-ring); }
+.clay-radio{ border:1.5px solid var(--c-line); box-shadow:none; }
+.clay-radio:hover{ transform:none; border-color:var(--c-primary2); }
+.clay-radio.active{ box-shadow:0 0 0 3px var(--c-ring); transform:scale(1.05); }
+.picker-trigger{ border:1.5px solid var(--c-line); box-shadow:none; }
+.picker-trigger:hover{ border-color:var(--c-primary2); }
+.picker-clear{ border:1.5px solid var(--c-line); box-shadow:none; }
+.filter-pill{ border:1.5px solid var(--c-line); box-shadow:none; }
+.filter-pill:hover{ border-color:var(--c-primary2); }
+.filter-pill.active{ border-color:transparent; box-shadow:none; }
+
+/* form surfaces: shallower panels, flat bordered wells & chips */
+#publicView .clay-card, #tab-settings .clay-card{
+  box-shadow: 4px 6px 16px var(--c-sh-o), -2px -2px 8px var(--c-hi);
+}
+#publicView .clay-well, #tab-settings .clay-well{
+  box-shadow:none; border:1.5px solid var(--c-line);
+}
+#publicView .clay-pill{ box-shadow:none; border:1.5px solid var(--c-line); }
+#publicView .clay-btn-ghost{ box-shadow:none; border:1.5px solid var(--c-line); }
+#publicView .clay-btn-primary{ box-shadow:0 4px 12px var(--c-sh-o); }
 
 /* ============ PRINT-READY OFFICIAL REPORT ============ */
 #printArea{ display:none; color:#0f172a; font-family:'Inter',sans-serif; }
@@ -434,7 +470,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <textarea id="fSuggestion" class="clay-input min-h-[110px] resize-y" placeholder="Tell us how we can serve you better…"></textarea>
         </div>
 
-        <div id="formErrors" class="clay-well p-4 mt-4 hidden" style="box-shadow: inset 4px 4px 10px rgba(239,68,68,.25), inset -3px -3px 8px rgba(255,255,255,.6);">
+        <div id="formErrors" class="clay-well p-4 mt-4 hidden" style="border-color:rgba(239,68,68,.55); background:rgba(255,255,255,.6);">
           <p class="font-extrabold text-sm" style="color:#dc2626">⚠ Please complete the following before submitting:</p>
           <ul id="formErrorList" class="text-[13px] mt-1.5 list-disc pl-5" style="color:#b91c1c"></ul>
         </div>
