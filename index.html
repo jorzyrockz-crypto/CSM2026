@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sky">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>DepEd FY 2026 ARTA CSM Portal &amp; Consolidation Dashboard</title>
+<meta name="description" content="Department of Education FY 2026 Anti-Red Tape Authority Client Satisfaction Measurement Portal and Admin Consolidation Dashboard (PSA Approval No. ARTA-2242-3)."/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{display:['"Plus Jakarta Sans"','Inter','sans-serif'],sans:['Inter','system-ui','sans-serif']}}}};</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* ============ THEME TOKENS (4 Clay Themes) ============ */
+:root{ --r-lg:28px; --r-md:20px; }
+*{ -webkit-tap-highlight-color:transparent; }
+html{ scroll-behavior:smooth; }
+body{ margin:0; font-family:'Inter',system-ui,sans-serif; background:linear-gradient(150deg,var(--c-bg),var(--c-bg2)); color:var(--c-text); min-height:100vh; }
+.font-display{ font-family:'Plus Jakarta Sans','Inter',sans-serif; }
+::selection{ background:var(--c-primary); color:#fff; }
+
+[data-theme="sky"]{ --c-bg:#eef6ff; --c-bg2:#e0eefe; --c-text:#0f1e33; --c-muted:#5b6b84; --c-primary:#2563eb; --c-primary2:#38bdf8; --c-accent:#0ea5e9;
+  --c-card:rgba(255,255,255,.66); --c-well:rgba(224,234,250,.85); --c-pill:rgba(255,255,255,.92); --c-ring:rgba(37,99,235,.35);
+  --c-sh-o:rgba(115,140,185,.40); --c-sh-i:rgba(140,165,200,.38); --c-hi:rgba(255,255,255,.85);
+  --c-bar1:#2563eb; --c-bar2:#38bdf8; --c-line:rgba(100,130,180,.28); }
+[data-theme="tropics"]{ --c-bg:#edfbf3; --c-bg2:#dcf6e8; --c-text:#0c2a1e; --c-muted:#4f6b5e; --c-primary:#059669; --c-primary2:#34d399; --c-accent:#14b8a6;
+  --c-card:rgba(255,255,255,.66); --c-well:rgba(216,244,230,.85); --c-pill:rgba(255,255,255,.92); --c-ring:rgba(5,150,105,.35);
+  --c-sh-o:rgba(100,165,135,.40); --c-sh-i:rgba(125,185,155,.38); --c-hi:rgba(255,255,255,.85);
+  --c-bar1:#059669; --c-bar2:#34d399; --c-line:rgba(70,140,110,.28); }
+[data-theme="peach"]{ --c-bg:#fff5ec; --c-bg2:#ffeadd; --c-text:#3b1f0e; --c-muted:#8a6a54; --c-primary:#ea580c; --c-primary2:#fb923c; --c-accent:#f97316;
+  --c-card:rgba(255,255,255,.68); --c-well:rgba(255,232,214,.88); --c-pill:rgba(255,255,255,.92); --c-ring:rgba(234,88,12,.35);
+  --c-sh-o:rgba(195,150,120,.40); --c-sh-i:rgba(210,165,135,.40); --c-hi:rgba(255,255,255,.88);
+  --c-bar1:#ea580c; --c-bar2:#fb923c; --c-line:rgba(180,130,100,.30); }
+[data-theme="lavender"]{ --c-bg:#f5f1ff; --c-bg2:#ebe4ff; --c-text:#241442; --c-muted:#6f6396; --c-primary:#7c3aed; --c-primary2:#a78bfa; --c-accent:#8b5cf6;
+  --c-card:rgba(255,255,255,.66); --c-well:rgba(235,229,255,.88); --c-pill:rgba(255,255,255,.92); --c-ring:rgba(124,58,237,.35);
+  --c-sh-o:rgba(145,130,195,.40); --c-sh-i:rgba(160,145,210,.38); --c-hi:rgba(255,255,255,.85);
+  --c-bar1:#7c3aed; --c-bar2:#a78bfa; --c-line:rgba(130,110,190,.28); }
+
+/* ============ 3D CLAYMORPHISM ============ */
+.clay-card{ background:var(--c-card); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:var(--r-lg);
+  box-shadow: 10px 14px 30px var(--c-sh-o), -8px -8px 22px var(--c-hi), inset 2px 2px 5px rgba(255,255,255,.65), inset -4px -4px 10px var(--c-sh-i); }
+.clay-well{ background:var(--c-well); border-radius:var(--r-md);
+  box-shadow: inset 6px 6px 14px var(--c-sh-i), inset -4px -4px 10px var(--c-hi); }
+.clay-pill{ background:var(--c-pill); border-radius:999px;
+  box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); }
+.clay-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-weight:700; font-size:14px;
+  padding:11px 20px; min-height:44px; cursor:pointer; border:none; transition:transform .12s, filter .15s; font-family:inherit; }
+.clay-btn:active{ transform:translateY(1px) scale(.985); }
+.clay-btn-primary{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff;
+  box-shadow: 6px 6px 16px var(--c-sh-o), -4px -4px 10px var(--c-hi), inset 2px 2px 4px rgba(255,255,255,.35); }
+.clay-btn-primary:hover{ filter:brightness(1.06); }
+.clay-btn-ghost{ background:var(--c-pill); color:var(--c-text);
+  box-shadow: 5px 5px 12px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); }
+.clay-btn-ghost:hover{ filter:brightness(1.03); }
+.clay-btn-danger{ background:linear-gradient(135deg,#dc2626,#f87171); color:#fff; box-shadow: 6px 6px 16px rgba(180,80,80,.35), inset 2px 2px 4px rgba(255,255,255,.3); }
+.clay-input{ background:var(--c-well); border:1px solid transparent; border-radius:16px; padding:11px 14px; min-height:44px; width:100%;
+  font-family:inherit; font-size:14.5px; color:var(--c-text); outline:none;
+  box-shadow: inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi); }
+.clay-input:focus{ box-shadow: inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px var(--c-ring); }
+.clay-input::placeholder{ color:var(--c-muted); opacity:.75; }
+select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+
+/* option pills & rows (Part I / II) */
+.opt-pill{ border:none; cursor:pointer; font-family:inherit; font-weight:700; font-size:14px; padding:11px 20px; min-height:46px; border-radius:999px;
+  background:var(--c-pill); color:var(--c-text); box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8);
+  transition:all .15s; }
+.opt-pill:hover{ filter:brightness(1.04); }
+.opt-pill.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff;
+  box-shadow: inset 3px 3px 6px rgba(0,0,0,.22), 0 0 0 3px var(--c-ring); }
+.opt-row{ display:flex; align-items:flex-start; gap:11px; text-align:left; width:100%; border:none; cursor:pointer; font-family:inherit;
+  font-size:14.5px; font-weight:500; color:var(--c-text); background:var(--c-pill); border-radius:18px; padding:13px 16px; min-height:48px;
+  box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); transition:all .15s; }
+.opt-row:hover{ filter:brightness(1.04); }
+.opt-row .opt-dot{ flex:none; width:22px; height:22px; border-radius:50%; margin-top:1px; background:var(--c-well);
+  box-shadow: inset 3px 3px 6px var(--c-sh-i), inset -2px -2px 5px var(--c-hi); transition:all .15s; }
+.opt-row.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff;
+  box-shadow: inset 3px 3px 6px rgba(0,0,0,.2), 0 0 0 3px var(--c-ring); }
+.opt-row.active .opt-dot{ background:#fff; box-shadow: inset 0 0 0 5px var(--c-primary); }
+.opt-row:disabled{ opacity:.65; cursor:not-allowed; }
+
+/* clay radio (SQD) */
+.clay-radio{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:none; cursor:pointer;
+  width:48px; height:48px; border-radius:50%; font-size:19px; line-height:1; background:var(--c-pill);
+  box-shadow: 5px 5px 11px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 2px 2px 3px rgba(255,255,255,.85); transition:all .14s; }
+.clay-radio .rl{ font-size:8.5px; font-weight:800; letter-spacing:.02em; color:var(--c-muted); }
+.clay-radio:hover{ transform:translateY(-2px); }
+.clay-radio.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); transform:scale(1.07);
+  box-shadow: inset 3px 3px 7px rgba(0,0,0,.28), 0 0 0 3px var(--c-ring), 4px 5px 12px var(--c-sh-o); }
+.clay-radio.active .rl{ color:#fff; }
+.clay-radio.sm{ width:38px; height:38px; font-size:15px; }
+.clay-radio.sm .rl{ display:none; }
+
+/* SQD cards (mobile/tablet) */
+.sqd-card{ padding:16px; }
+.sqd-opts{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; justify-items:center; margin-top:12px; }
+@media(min-width:560px){ .sqd-opts{ grid-template-columns:repeat(6,1fr); } }
+.sqd-opts .cell{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.sqd-opts .cell .cap{ font-size:10.5px; font-weight:700; color:var(--c-muted); text-align:center; max-width:86px; }
+.sqd-tag{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:52px; padding:4px 8px; border-radius:999px;
+  font-size:11px; font-weight:800; background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; }
+
+/* bars */
+.bar-row{ margin-bottom:13px; }
+.bar-head{ display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:5px; gap:8px; }
+.bar-head .sub{ color:var(--c-muted); font-weight:600; }
+.bar-track{ position:relative; height:17px; border-radius:999px; background:var(--c-well);
+  box-shadow: inset 4px 4px 9px var(--c-sh-i), inset -3px -3px 7px var(--c-hi); overflow:visible; }
+.bar-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--c-bar1),var(--c-bar2));
+  box-shadow: inset 2px 2px 4px rgba(255,255,255,.4); transition:width .5s cubic-bezier(.2,.8,.3,1); position:relative; min-width:2px; }
+.bar-fill.low{ background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.bar-fill.verylow{ background:linear-gradient(90deg,#dc2626,#f87171); }
+.bar-bench{ position:absolute; top:-4px; bottom:-4px; width:2px; background:#0f172a; opacity:.55; border-radius:2px; }
+.bar-bench::after{ content:'80%'; position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:9.5px; font-weight:800; color:#0f172a; opacity:.8; }
+
+/* badges / dots */
+.badge{ display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 11px; font-size:11.5px; font-weight:800; white-space:nowrap; }
+.badge-ok{ background:rgba(5,150,105,.15); color:#047857; }
+.badge-warn{ background:rgba(217,119,6,.16); color:#b45309; }
+.badge-slate{ background:rgba(100,116,139,.15); color:#475569; }
+.badge-bad{ background:rgba(220,38,38,.14); color:#b91c1c; }
+.badge-info{ background:rgba(37,99,235,.13); color:#1d4ed8; }
+.badge-purple{ background:rgba(124,58,237,.14); color:#6d28d9; }
+.dot{ width:9px; height:9px; border-radius:50%; display:inline-block; flex:none; }
+.dot-emerald{ background:#10b981; } .dot-amber{ background:#f59e0b; } .dot-slate{ background:#94a3b8; }
+
+/* category / code chips */
+.cat{ border-radius:999px; font-size:10px; font-weight:800; padding:3px 9px; letter-spacing:.05em; text-transform:uppercase; flex:none; }
+.cat-ext{ background:rgba(56,189,248,.22); color:#0369a1; }
+.cat-int{ background:rgba(99,102,241,.2); color:#4338ca; }
+.code-chip{ font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:11.5px; font-weight:700; color:var(--c-muted); flex:none; }
+
+/* tables */
+.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.tbl th{ background:var(--c-well); font-weight:800; text-align:left; padding:10px 10px; color:var(--c-text); font-size:12px; letter-spacing:.02em; white-space:nowrap; }
+.tbl td{ padding:9px 10px; border-bottom:1px solid var(--c-line); vertical-align:middle; }
+.tbl tr:last-child td{ border-bottom:none; }
+.tbl .num{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.tbl tr.hl td{ background:rgba(37,99,235,.06); }
+
+/* tabs */
+.tab-nav{ display:flex; gap:9px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
+.tab-btn{ border:none; cursor:pointer; font-family:inherit; border-radius:999px; padding:10px 17px; font-weight:800; font-size:13.5px; white-space:nowrap;
+  background:var(--c-pill); color:var(--c-text); box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); transition:all .15s; }
+.tab-btn:hover{ filter:brightness(1.04); }
+.tab-btn.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; box-shadow: inset 3px 3px 6px rgba(0,0,0,.22), 0 0 0 3px var(--c-ring); }
+
+/* modal */
+.modal-backdrop{ position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal-backdrop.hidden{ display:none; }
+.shake{ animation:shake .42s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake{ 10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-7px)} 40%,60%{transform:translateX(7px)} }
+
+/* service picker */
+.picker-trigger{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit;
+  background:var(--c-pill); border:none; border-radius:18px; padding:11px 13px; min-height:52px;
+  box-shadow: 5px 5px 12px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.85); transition:all .15s; }
+.picker-trigger:hover{ filter:brightness(1.04); }
+.picker-trigger .chev{ margin-left:auto; flex:none; transition:transform .25s; color:var(--c-muted); font-size:13px; }
+.picker-trigger.open .chev{ transform:rotate(180deg); }
+.picker-trigger .ph{ color:var(--c-muted); font-weight:600; font-size:14px; }
+.picker-clear{ flex:none; width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; font-size:13px; font-weight:800;
+  background:var(--c-well); color:var(--c-muted); box-shadow: inset 2px 2px 4px var(--c-sh-i), inset -1px -1px 3px var(--c-hi); }
+.picker-clear:hover{ color:#dc2626; }
+.picker-backdrop{ position:fixed; inset:0; z-index:69; background:rgba(15,23,42,.35); backdrop-filter:blur(3px); }
+.picker-backdrop.hidden{ display:none; }
+.picker-panel{ position:fixed; z-index:70; display:flex; flex-direction:column; background:var(--c-card); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-radius:24px; width:min(430px,calc(100vw - 24px)); max-height:70vh; overflow:hidden;
+  box-shadow: 14px 18px 40px rgba(15,23,42,.30), inset 2px 2px 5px rgba(255,255,255,.6), inset -4px -4px 10px var(--c-sh-i); }
+.picker-panel.hidden{ display:none; }
+.picker-panel.as-sheet{ left:0; right:0; bottom:0; top:auto !important; width:100%; max-height:86vh; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom); }
+.picker-handle{ width:44px; height:5px; border-radius:99px; background:var(--c-sh-i); margin:10px auto 2px; flex:none; }
+.picker-panel.as-pop .picker-handle{ display:none; }
+.picker-list{ overflow-y:auto; padding:6px 10px 14px; }
+.picker-item{ display:flex; align-items:flex-start; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit; border:none;
+  background:transparent; border-radius:16px; padding:11px 12px; min-height:52px; color:var(--c-text); transition:background .12s; }
+.picker-item:hover, .picker-item.k-active{ background:var(--c-well); }
+.picker-item.sel{ background:rgba(37,99,235,.12); box-shadow: inset 0 0 0 2px var(--c-ring); }
+.picker-item .title{ font-size:13.5px; font-weight:600; line-height:1.35; }
+.picker-item .meta{ margin-left:auto; display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:var(--c-muted); flex:none; }
+.filter-pill{ border:none; cursor:pointer; font-family:inherit; font-size:12px; font-weight:800; padding:7px 13px; border-radius:999px;
+  background:var(--c-well); color:var(--c-muted); box-shadow: inset 3px 3px 6px var(--c-sh-i), inset -2px -2px 5px var(--c-hi); transition:all .13s; }
+.filter-pill.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; box-shadow: inset 2px 2px 4px rgba(0,0,0,.2); }
+
+/* toast */
+#toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); z-index:80; opacity:0; pointer-events:none;
+  background:#0f172a; color:#fff; font-size:13.5px; font-weight:700; padding:12px 22px; border-radius:999px; box-shadow:0 10px 30px rgba(15,23,42,.35); transition:all .28s; max-width:90vw; text-align:center; }
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* validation */
+.field-err .clay-input, .field-err .picker-trigger{ box-shadow: inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.6); }
+.field-err .opt-pill, .field-err .opt-row{ box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.55); }
+.field-err{ animation:shake .4s; }
+.err-txt{ color:#dc2626; font-size:12px; font-weight:700; margin-top:5px; }
+
+/* backgrounds layer */
+#clayBgLayer{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; opacity:.4; transition:opacity .3s; }
+#clayBgLayer svg{ position:absolute; inset:0; width:100%; height:100%; }
+#clayBgLayer img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.bg-orb{ position:absolute; border-radius:50%; filter:blur(70px); opacity:.6; }
+.bg-emoji{ position:absolute; font-size:54px; opacity:.5; filter:drop-shadow(4px 6px 8px rgba(0,0,0,.15)); animation:floaty 7s ease-in-out infinite alternate; user-select:none; }
+@keyframes floaty{ from{ transform:translateY(0) rotate(-6deg);} to{ transform:translateY(-26px) rotate(8deg);} }
+
+/* countdown */
+.cd-unit{ flex:1; min-width:66px; background:var(--c-well); border-radius:18px; padding:10px 6px; text-align:center;
+  box-shadow: inset 4px 4px 9px var(--c-sh-i), inset -3px -3px 7px var(--c-hi); }
+.cd-unit b{ display:block; font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--c-primary); }
+.cd-unit span{ font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-muted); }
+
+/* misc */
+#appWrap{ position:relative; z-index:10; }
+.ghost-link{ background:none; border:none; cursor:pointer; font-family:inherit; color:var(--c-primary); font-weight:700; text-decoration:underline; font-size:inherit; padding:0; }
+.legend-chip{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--c-muted); }
+.kpi{ padding:18px; display:flex; flex-direction:column; gap:6px; }
+.kpi .kpi-val{ font-size:30px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1; }
+.section-title{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.step-num{ display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px; border-radius:50%; font-size:13px; font-weight:800;
+  background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; flex:none; box-shadow: 3px 3px 8px var(--c-sh-o); }
+.q-label{ font-weight:700; font-size:14.5px; line-height:1.45; }
+.hint{ font-size:12px; color:var(--c-muted); }
+.tbl-scroll{ overflow-x:auto; border-radius:18px; }
+.scroll-thin::-webkit-scrollbar{ height:8px; width:8px; }
+.scroll-thin::-webkit-scrollbar-thumb{ background:var(--c-sh-i); border-radius:99px; }
+.scroll-thin::-webkit-scrollbar-track{ background:transparent; }
+
+/* ============ PRINT-READY OFFICIAL REPORT ============ */
+#printArea{ display:none; color:#0f172a; font-family:'Inter',sans-serif; }
+@media print{
+  @page{ size:letter; margin:14mm; }
+  #clayBgLayer,#topHeader,#publicView,#adminView,#siteFooter,#loginModal,#renameModal,#toast,#returnPill,#pickerPanel,.picker-backdrop,.no-print{ display:none !important; }
+  #appWrap{ display:none !important; }
+  #printArea{ display:block !important; }
+  body{ background:#fff !important; }
+  .p-head{ display:flex; gap:14px; align-items:center; border-bottom:3px double #0f172a; padding-bottom:10px; margin-bottom:12px; }
+  .p-head img{ width:74px; height:74px; object-fit:contain; }
+  .p-title{ font-size:16px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+  .p-card{ border:1px solid #94a3b8; border-radius:6px; padding:10px 12px; margin-bottom:12px; break-inside:avoid; }
+  .p-card h3{ font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; margin-bottom:7px; border-bottom:1px solid #cbd5e1; padding-bottom:4px; }
+  #printArea table{ width:100%; border-collapse:collapse; font-size:10.5px; }
+  #printArea th,#printArea td{ border:1px solid #94a3b8; padding:4px 6px; text-align:left; }
+  #printArea th{ background:#f1f5f9; font-weight:800; }
+  #printArea .num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .p-sig{ display:flex; gap:40px; margin-top:26px; break-inside:avoid; }
+  .p-sig>div{ flex:1; text-align:center; font-size:11px; }
+  .p-sig .role{ font-weight:800; text-decoration:underline; margin-bottom:44px; }
+  .p-sig .name{ font-weight:700; border-top:1px solid #0f172a; padding-top:5px; }
+  .p-foot{ margin-top:14px; font-size:9.5px; text-align:center; color:#475569; border-top:1px solid #cbd5e1; padding-top:7px; }
+}
+</style>
+</head>
+<body data-view="public">
+<div id="clayBgLayer" aria-hidden="true"></div>
+<div id="appWrap">
+<!-- ================= STICKY TOP HEADER ================= -->
+<header id="topHeader" class="sticky top-0 z-40" style="background:var(--c-card); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 4px 18px var(--c-sh-o);">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
+    <img id="hdrLogo" alt="School logo" class="w-10 h-10 rounded-xl object-contain flex-none" style="background:var(--c-pill); padding:3px; box-shadow:3px 3px 8px var(--c-sh-o), inset 1px 1px 2px #fff;"/>
+    <div class="min-w-0">
+      <div id="hdrName" class="font-display font-extrabold text-[14.5px] leading-tight truncate">Schools Division of Aklan — Sample Elementary School</div>
+      <div id="hdrLine" class="text-[11px] leading-tight truncate" style="color:var(--c-muted)">Region VI – Western Visayas</div>
+    </div>
+    <div class="ml-auto flex items-center gap-2 flex-none">
+      <div id="publicHeaderActions" class="flex items-center gap-2">
+        <button id="btnAdminLogin" class="clay-btn clay-btn-ghost !px-4 !text-[13px]" title="Admin Portal" aria-label="Admin login">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span class="hidden sm:inline">Admin</span>
+        </button>
+      </div>
+      <div id="adminHeaderActions" class="hidden items-center gap-2">
+        <span class="badge badge-purple hidden md:inline-flex">🔐 Admin Portal</span>
+        <button id="btnPreviewForm" class="clay-btn clay-btn-ghost !px-4 !text-[13px]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="hidden sm:inline">Preview Public Form</span><span class="sm:hidden">Preview</span>
+        </button>
+        <button id="btnSignOut" class="clay-btn clay-btn-primary !px-4 !text-[13px]">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PUBLIC CSM FORM ================= -->
+<section id="publicView">
+  <div class="max-w-4xl mx-auto px-4 pt-6 pb-14">
+
+    <!-- MASTHEAD -->
+    <div class="clay-card p-5 sm:p-7 mb-5">
+      <div class="flex flex-col sm:flex-row gap-5 items-start">
+        <img id="mhLogo" alt="School logo" class="w-20 h-20 rounded-2xl object-contain flex-none clay-well p-2"/>
+        <div class="flex-1 min-w-0">
+          <div class="text-[10.5px] font-bold uppercase tracking-[.18em]" style="color:var(--c-muted)">Republic of the Philippines · Department of Education</div>
+          <h1 id="mhName" class="font-display text-xl sm:text-2xl font-extrabold leading-tight mt-1">Schools Division of Aklan — Sample Elementary School</h1>
+          <div id="mhAddress" class="text-sm mt-1" style="color:var(--c-muted)">Poblacion, Kalibo, Aklan</div>
+          <div id="mhLine" class="text-[13px] font-semibold mt-0.5" style="color:var(--c-muted)">Region VI – Western Visayas</div>
+          <div class="flex flex-wrap gap-2 mt-3 text-xs">
+            <span class="clay-pill px-3 py-1.5 font-semibold">School ID: <b id="mhSchoolId">114601</b></span>
+            <span class="clay-pill px-3 py-1.5 font-semibold">PSA Approval No.: <b>ARTA-2242-3</b></span>
+            <span class="clay-pill px-3 py-1.5 font-semibold" id="mhSpacWrap">SPAC: <b id="mhSpac">—</b></span>
+          </div>
+        </div>
+        <div class="clay-well p-4 w-full sm:w-auto sm:min-w-[220px]">
+          <label for="controlNoInput" class="text-[10.5px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">Control No. (editable)</label>
+          <input id="controlNoInput" class="clay-input mt-1.5 font-mono font-bold text-center text-[15px] tracking-wide" placeholder="FY26-0001" value="FY26-0001"/>
+          <p class="hint mt-2 text-center">Auto-incrementing · FY 2026</p>
+        </div>
+      </div>
+      <!-- privacy notice -->
+      <div class="clay-well p-4 mt-5">
+        <h2 class="font-display font-extrabold text-sm tracking-wide">🤝 HELP US SERVE YOU BETTER!</h2>
+        <p class="text-[12.5px] leading-relaxed mt-1.5" style="color:var(--c-muted)">
+          Your responses to this Client Satisfaction Measurement (CSM) survey will be kept <b style="color:var(--c-text)">strictly confidential</b> and shall be used solely for the purpose of improving government services in line with the
+          Anti-Red Tape Authority (ARTA) Citizen's Charter requirements. Individual responses are never attributed to identifiable clients; only consolidated totals are reported.
+          Submission is <b style="color:var(--c-text)">voluntary</b>. Reference: <b style="color:var(--c-text)">PSA Approval No. ARTA-2242-3</b> · Republic Act No. 11032 (Ease of Doing Business and Efficient Government Service Delivery Act of 2018).
+        </p>
+      </div>
+    </div>
+
+    <form id="csmForm" novalidate>
+    <div id="formFlow">
+
+      <!-- PART I -->
+      <div class="clay-card p-5 sm:p-7 mb-5">
+        <div class="section-title"><span class="step-num">I</span> Client &amp; Transaction Profile</div>
+        <div class="grid md:grid-cols-2 gap-5 mt-5">
+          <div data-field="clientType">
+            <label class="q-label block mb-2.5">Client Type <span class="text-red-500">*</span></label>
+            <div class="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Client Type">
+              <button type="button" class="opt-pill" data-set="clientType" data-val="Citizen">👤 Citizen</button>
+              <button type="button" class="opt-pill" data-set="clientType" data-val="Business">🏢 Business</button>
+              <button type="button" class="opt-pill" data-set="clientType" data-val="Government">🏛️ Government</button>
+            </div>
+          </div>
+          <div data-field="date">
+            <label for="fDate" class="q-label block mb-2.5">Date <span class="text-red-500">*</span></label>
+            <input type="date" id="fDate" class="clay-input"/>
+          </div>
+          <div data-field="sex">
+            <label class="q-label block mb-2.5">Sex <span class="text-red-500">*</span></label>
+            <div class="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Sex">
+              <button type="button" class="opt-pill" data-set="sex" data-val="Male">♂ Male</button>
+              <button type="button" class="opt-pill" data-set="sex" data-val="Female">♀ Female</button>
+            </div>
+          </div>
+          <div data-field="age">
+            <label for="fAge" class="q-label block mb-2.5">Age <span class="text-red-500">*</span> <span class="hint">(10–110)</span></label>
+            <input type="number" id="fAge" class="clay-input" min="10" max="110" inputmode="numeric" placeholder="e.g. 34"/>
+          </div>
+          <div data-field="region">
+            <label for="fRegion" class="q-label block mb-2.5">Region of Residence <span class="text-red-500">*</span></label>
+            <select id="fRegion" class="clay-input"></select>
+          </div>
+          <div data-field="service">
+            <label class="q-label block mb-2.5">Service Availed <span class="text-red-500">*</span></label>
+            <div id="publicPicker"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART II -->
+      <div class="clay-card p-5 sm:p-7 mb-5">
+        <div class="section-title"><span class="step-num">II</span> Citizen's Charter (CC) Questions</div>
+
+        <div class="mt-5" data-field="cc1">
+          <p class="q-label mb-3">CC1. Do you know what a Citizen's Charter (CC) is, and did you see this office's CC? <span class="text-red-500">*</span></p>
+          <div class="grid gap-2.5" role="radiogroup" aria-label="CC1">
+            <button type="button" class="opt-row" data-set="cc1" data-val="1"><span class="opt-dot"></span>1. I know what a CC is and I saw this office's CC.</button>
+            <button type="button" class="opt-row" data-set="cc1" data-val="2"><span class="opt-dot"></span>2. I know what a CC is but I did NOT see this office's CC.</button>
+            <button type="button" class="opt-row" data-set="cc1" data-val="3"><span class="opt-dot"></span>3. I learned of the CC only when I saw this office's CC.</button>
+            <button type="button" class="opt-row" data-set="cc1" data-val="4"><span class="opt-dot"></span>4. I do not know what a CC is and I did not see one in this office. <span class="hint ml-1">(Auto 'N/A' on CC2 &amp; CC3)</span></button>
+          </div>
+        </div>
+
+        <div class="mt-5" data-field="cc2">
+          <p class="q-label mb-3">CC2. How easy was it to see this office's Citizen's Charter?
+            <span class="text-red-500">*</span>
+            <span id="cc2AutoBadge" class="badge badge-info ml-1 hidden">⚡ Auto N/A</span>
+          </p>
+          <div class="grid gap-2.5" role="radiogroup" aria-label="CC2">
+            <button type="button" class="opt-row" data-set="cc2" data-val="1"><span class="opt-dot"></span>1. Easy to see</button>
+            <button type="button" class="opt-row" data-set="cc2" data-val="2"><span class="opt-dot"></span>2. Somewhat easy to see</button>
+            <button type="button" class="opt-row" data-set="cc2" data-val="3"><span class="opt-dot"></span>3. Difficult to see</button>
+            <button type="button" class="opt-row" data-set="cc2" data-val="4"><span class="opt-dot"></span>4. Not visible at all</button>
+            <button type="button" class="opt-row" data-set="cc2" data-val="5"><span class="opt-dot"></span>5. N/A (Not Applicable)</button>
+          </div>
+        </div>
+
+        <div class="mt-5" data-field="cc3">
+          <p class="q-label mb-3">CC3. How much did the Citizen's Charter help you in your transaction?
+            <span class="text-red-500">*</span>
+            <span id="cc3AutoBadge" class="badge badge-info ml-1 hidden">⚡ Auto N/A</span>
+          </p>
+          <div class="grid gap-2.5" role="radiogroup" aria-label="CC3">
+            <button type="button" class="opt-row" data-set="cc3" data-val="1"><span class="opt-dot"></span>1. Helped very much</button>
+            <button type="button" class="opt-row" data-set="cc3" data-val="2"><span class="opt-dot"></span>2. Somewhat helped</button>
+            <button type="button" class="opt-row" data-set="cc3" data-val="3"><span class="opt-dot"></span>3. Did not help</button>
+            <button type="button" class="opt-row" data-set="cc3" data-val="4"><span class="opt-dot"></span>4. N/A (Not Applicable)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART III -->
+      <div class="clay-card p-5 sm:p-7 mb-5" id="partIII">
+        <div class="flex flex-wrap items-center gap-3 justify-between">
+          <div class="section-title"><span class="step-num">III</span> Service Quality Dimensions (SQD 0–8)</div>
+          <button type="button" id="btnQuickFill" class="clay-btn clay-btn-ghost !py-2 !px-4 !text-[13px]">⚡ Quick-fill: All Strongly Agree</button>
+        </div>
+
+        <!-- scale legend -->
+        <div class="clay-well p-3.5 mt-4 flex flex-wrap gap-x-4 gap-y-2 justify-center">
+          <span class="legend-chip">😄 Strongly Agree (5)</span>
+          <span class="legend-chip">🙂 Agree (4)</span>
+          <span class="legend-chip">😐 Neither Agree nor Disagree (3)</span>
+          <span class="legend-chip">🙁 Disagree (2)</span>
+          <span class="legend-chip">😞 Strongly Disagree (1)</span>
+          <span class="legend-chip">➖ N/A (0)</span>
+        </div>
+
+        <!-- MOBILE / TABLET: stacked cards -->
+        <div id="sqdCards" class="mt-5 grid gap-3.5 lg:hidden"></div>
+
+        <!-- DESKTOP: aligned Likert matrix -->
+        <div id="sqdMatrixWrap" class="mt-5 hidden lg:block">
+          <div class="tbl-scroll scroll-thin">
+            <table class="tbl" id="sqdMatrix" aria-label="Service Quality Dimensions matrix"></table>
+          </div>
+        </div>
+        <div data-field="sqd" class="hidden"><span class="err-txt" id="sqdErr">Please answer all SQD 0–8 statements.</span></div>
+      </div>
+
+      <!-- PART IV -->
+      <div class="clay-card p-5 sm:p-7 mb-5">
+        <div class="section-title"><span class="step-num">IV</span> Suggestions &amp; Receipt</div>
+        <div class="mt-4" data-field="suggestion">
+          <label for="fSuggestion" class="q-label block mb-2.5">Suggestions / Additional Comments <span class="hint">(optional)</span></label>
+          <textarea id="fSuggestion" class="clay-input min-h-[110px] resize-y" placeholder="Tell us how we can serve you better…"></textarea>
+        </div>
+
+        <div id="formErrors" class="clay-well p-4 mt-4 hidden" style="box-shadow: inset 4px 4px 10px rgba(239,68,68,.25), inset -3px -3px 8px rgba(255,255,255,.6);">
+          <p class="font-extrabold text-sm" style="color:#dc2626">⚠ Please complete the following before submitting:</p>
+          <ul id="formErrorList" class="text-[13px] mt-1.5 list-disc pl-5" style="color:#b91c1c"></ul>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mt-5">
+          <button type="button" id="btnClearForm" class="clay-btn clay-btn-ghost flex-1">🧹 Clear Form</button>
+          <button type="submit" id="btnSubmit" class="clay-btn clay-btn-primary flex-1 !py-3.5">✅ Submit CSM Feedback</button>
+        </div>
+      </div>
+    </div>
+    </form>
+
+    <!-- RECEIPT -->
+    <div id="receiptCard" class="clay-card p-6 sm:p-8 hidden text-center">
+      <div class="text-5xl mb-2">🎉</div>
+      <h2 class="font-display text-2xl font-extrabold">Thank you for your feedback!</h2>
+      <p class="mt-1.5 text-sm" style="color:var(--c-muted)">Your CSM response has been recorded. Keep this receipt for your reference.</p>
+      <div class="clay-well p-5 mt-5 text-left max-w-md mx-auto grid gap-3 text-sm">
+        <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">Control No.</span><b id="rcControl" class="font-mono">—</b></div>
+        <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">Date</span><b id="rcDate">—</b></div>
+        <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">Declared Service</span><b id="rcService" class="text-right">—</b></div>
+        <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">SQD 0 Rating</span><b id="rcSqd0">—</b></div>
+      </div>
+      <button type="button" id="btnAnother" class="clay-btn clay-btn-primary mt-6 w-full sm:w-auto">📝 Submit Another Response</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="siteFooter" class="pb-10 pt-2">
+    <div class="max-w-4xl mx-auto px-4 text-center text-[12.5px] leading-relaxed" style="color:var(--c-muted)">
+      <p><b id="ftName" style="color:var(--c-text)">Schools Division of Aklan — Sample Elementary School</b> · FY 2026 DepEd ARTA Client Satisfaction Measurement Portal</p>
+      <p class="mt-1">PSA Approval No. ARTA-2242-3 · RA 11032 Compliance · <button type="button" id="footerAdmin" class="ghost-link">Admin Portal</button></p>
+    </div>
+  </footer>
+</section>
+<!-- ================= ADMIN PORTAL ================= -->
+<section id="adminView" class="hidden">
+  <div class="max-w-7xl mx-auto px-4 pt-6 pb-16">
+
+    <!-- admin masthead -->
+    <div class="clay-card p-5 sm:p-6 mb-5">
+      <div class="flex flex-wrap items-center gap-4 justify-between">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img id="admLogo" alt="" class="w-12 h-12 rounded-xl object-contain flex-none clay-well p-1.5"/>
+          <div class="min-w-0">
+            <h1 class="font-display text-lg sm:text-xl font-extrabold leading-tight">🔐 Admin Portal — FY 2026 Consolidation Dashboard</h1>
+            <p id="admEntity" class="text-[13px] truncate" style="color:var(--c-muted)">—</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="badge badge-ok" id="admSessionBadge">● Session active</span>
+          <span class="badge badge-info" id="admRespBadge">0 responses</span>
+        </div>
+      </div>
+      <nav class="tab-nav mt-5" role="tablist" aria-label="Admin sections">
+        <button class="tab-btn active" data-tab="overview" role="tab">📊 Overview &amp; Analytics</button>
+        <button class="tab-btn" data-tab="consolidation" role="tab">🧮 FY 2026 Consolidation</button>
+        <button class="tab-btn" data-tab="tracker" role="tab">📋 24-Service Tracker</button>
+        <button class="tab-btn" data-tab="exports" role="tab">🖨️ Exports, Print &amp; Guide</button>
+        <button class="tab-btn" data-tab="settings" role="tab">⚙️ Settings &amp; Branding</button>
+      </nav>
+    </div>
+
+    <!-- ========== TAB 1: OVERVIEW & ANALYTICS ========== -->
+    <div id="tab-overview" class="tab-pane">
+      <!-- FY26 window banner -->
+      <div class="clay-card p-5 sm:p-6 mb-5" style="background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(56,189,248,.14)), var(--c-card);">
+        <div class="flex flex-wrap gap-5 items-center justify-between">
+          <div class="min-w-0">
+            <h2 class="font-display font-extrabold text-base sm:text-lg">🗓️ FY 2026 Submission Window</h2>
+            <p class="text-[13px] mt-1.5 leading-relaxed max-w-2xl" style="color:var(--c-muted)">
+              Encoding is open during the <b style="color:var(--c-text)">3rd week of December 2026</b>. Only <b style="color:var(--c-text)">1 consolidated submission per declared service</b> is accepted, sent from your official
+              <b style="color:var(--c-text)">@deped.gov.ph</b> account. Consolidate, validate (<span class="font-mono font-bold">Σ = N</span>), and transmit before the deadline.
+            </p>
+          </div>
+          <div class="flex gap-2.5 w-full sm:w-auto" id="countdown">
+            <div class="cd-unit"><b id="cdD">--</b><span>Days</span></div>
+            <div class="cd-unit"><b id="cdH">--</b><span>Hrs</span></div>
+            <div class="cd-unit"><b id="cdM">--</b><span>Min</span></div>
+            <div class="cd-unit"><b id="cdS">--</b><span>Sec</span></div>
+          </div>
+        </div>
+        <p class="text-[11.5px] font-bold mt-3" style="color:var(--c-muted)">⏱️ Live countdown to <b style="color:var(--c-primary)">December 29, 2026</b> — last day of the FY 2026 CSM consolidation window.</p>
+      </div>
+
+      <!-- KPI strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <div class="clay-card kpi">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">Overall CSM Score <span class="normal-case tracking-normal">(SQD 1–8)</span></span>
+          <span class="kpi-val" id="kpiOverallVal">—</span>
+          <span class="flex items-center gap-2 flex-wrap">
+            <span class="badge" id="kpiOverallBadge">—</span>
+          </span>
+          <span class="hint">((SA + A) ÷ (Total − N/A)) × 100 · benchmark ≥ 80.0%</span>
+        </div>
+        <div class="clay-card kpi">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">SQD 0 Overall Satisfaction</span>
+          <span class="kpi-val" id="kpiSqd0Val">—</span>
+          <span><span class="badge" id="kpiSqd0Badge">—</span></span>
+          <span class="hint">Computed separately from SQD 1–8</span>
+        </div>
+        <div class="clay-card kpi">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">Total Responses</span>
+          <span class="kpi-val" id="kpiResponsesVal">0</span>
+          <span class="text-[12.5px] font-bold" id="kpiCcAware">CC Awareness: —</span>
+          <span class="text-[12.5px] font-bold" id="kpiSplit">—</span>
+        </div>
+        <div class="clay-card kpi">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">FY26 Submitted</span>
+          <span class="kpi-val" id="kpiSubmittedVal">0 / 24</span>
+          <span class="badge badge-info" id="kpiSubmittedBadge">Services consolidated</span>
+          <span class="hint">Mark services submitted in Tab 2</span>
+        </div>
+      </div>
+
+      <!-- charts -->
+      <div class="grid lg:grid-cols-2 gap-5 mb-5">
+        <div class="clay-card p-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="section-title">📈 SQD 0–8 Performance</h3>
+            <span class="badge badge-slate">dashed line = 80%</span>
+          </div>
+          <div id="sqdBars" class="mt-4"></div>
+        </div>
+        <div class="clay-card p-5">
+          <h3 class="section-title">🔍 CC1–CC3 Audit</h3>
+          <div id="ccBars" class="mt-4"></div>
+          <div id="ccCallout" class="clay-well p-3.5 mt-3 text-[13px] font-semibold leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- responses log -->
+      <div class="clay-card p-5">
+        <div class="flex flex-wrap items-center gap-3 justify-between">
+          <h3 class="section-title">🗂️ Individual Survey Responses Log</h3>
+          <div class="flex items-center gap-2 w-full sm:w-72">
+            <input id="logSearch" class="clay-input !min-h-[40px] !py-2 !text-[13.5px]" placeholder="Search control no., service, suggestion…"/>
+          </div>
+        </div>
+        <div class="tbl-scroll scroll-thin mt-4">
+          <table class="tbl" id="logTable">
+            <thead><tr>
+              <th>Control No.</th><th>Date</th><th>Client Profile</th><th>Declared Service</th><th>SQD0</th><th>Suggestion</th><th class="text-right">Action</th>
+            </tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+        <p id="logEmpty" class="hidden text-center text-sm py-8 font-semibold" style="color:var(--c-muted)">No responses match your search.</p>
+      </div>
+    </div>
+
+    <!-- ========== TAB 2: FY 2026 CONSOLIDATION ========== -->
+    <div id="tab-consolidation" class="tab-pane hidden">
+      <div class="clay-card p-5 sm:p-6 mb-5">
+        <h3 class="section-title">🧮 Per-Service Consolidation Sheet</h3>
+        <p class="hint mt-1.5">Pick a declared service to generate its frequency tally — ready for encoding into the online Consolidation Form.</p>
+        <div class="mt-4 max-w-2xl" id="adminPicker"></div>
+        <div id="consMeta" class="flex flex-wrap items-center gap-2.5 mt-4"></div>
+      </div>
+
+      <div id="validationBanner" class="mb-5"></div>
+
+      <div id="consBody" class="hidden">
+        <!-- Client Type + Sex -->
+        <div class="grid md:grid-cols-2 gap-5 mb-5">
+          <div class="clay-card p-5">
+            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">Client Type — Frequency Tally</h4>
+            <div class="tbl-scroll"><table class="tbl" id="tallyClientType"></table></div>
+          </div>
+          <div class="clay-card p-5">
+            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">Sex — Frequency Tally</h4>
+            <div class="tbl-scroll"><table class="tbl" id="tallySex"></table></div>
+          </div>
+        </div>
+        <!-- CC1-3 -->
+        <div class="grid md:grid-cols-3 gap-5 mb-5">
+          <div class="clay-card p-5">
+            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">CC1 — Tally</h4>
+            <div class="tbl-scroll"><table class="tbl" id="tallyCC1"></table></div>
+          </div>
+          <div class="clay-card p-5">
+            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">CC2 — Tally</h4>
+            <div class="tbl-scroll"><table class="tbl" id="tallyCC2"></table></div>
+          </div>
+          <div class="clay-card p-5">
+            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">CC3 — Tally</h4>
+            <div class="tbl-scroll"><table class="tbl" id="tallyCC3"></table></div>
+          </div>
+        </div>
+        <!-- SQD matrix -->
+        <div class="clay-card p-5 mb-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h4 class="font-display font-extrabold text-sm uppercase tracking-wide" style="color:var(--c-muted)">SQD 0–8 — Frequency Tally &amp; Score</h4>
+            <span class="legend-chip">Score % = ((SA + A) ÷ (Sum − N/A)) × 100</span>
+          </div>
+          <div class="tbl-scroll scroll-thin mt-3">
+            <table class="tbl" id="tallySQD">
+              <thead><tr>
+                <th>Statement</th><th class="text-right">SA</th><th class="text-right">A</th><th class="text-right">NAD</th><th class="text-right">D</th><th class="text-right">SD</th><th class="text-right">N/A</th><th class="text-right">Sum</th><th class="text-right">Score %</th>
+              </tr></thead>
+              <tbody id="tallySQDBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- actions -->
+        <div class="clay-card p-5">
+          <div class="flex flex-wrap gap-3">
+            <button id="btnCopyTally" class="clay-btn clay-btn-ghost">📋 Copy Tally to Clipboard</button>
+            <button id="btnMarkSubmitted" class="clay-btn clay-btn-primary">🚀 Mark Service as Submitted</button>
+          </div>
+          <div id="submitMeta" class="mt-4 hidden"></div>
+        </div>
+      </div>
+
+      <div id="consPlaceholder" class="clay-card p-8 text-center hidden">
+        <div class="text-4xl mb-2">🧮</div>
+        <p class="font-bold" style="color:var(--c-muted)">Select a declared service above to build its consolidation tally.</p>
+      </div>
+    </div>
+
+    <!-- ========== TAB 3: 24-SERVICE TRACKER ========== -->
+    <div id="tab-tracker" class="tab-pane hidden">
+      <div class="clay-card p-5">
+        <div class="flex flex-wrap items-center gap-3 justify-between">
+          <h3 class="section-title">📋 FY 2026 24-Service Tracker</h3>
+          <div class="flex gap-2 flex-wrap" id="trackerSummary"></div>
+        </div>
+        <div class="tbl-scroll scroll-thin mt-4">
+          <table class="tbl" id="trackerTable">
+            <thead><tr>
+              <th>Code</th><th>Declared Service Title</th><th class="text-right">Clients (N)</th><th>Validation</th><th class="text-right">SQD 1–8 Score</th><th>Status</th><th class="text-right">Actions</th>
+            </tr></thead>
+            <tbody id="trackerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 4: EXPORTS, PRINT & GUIDE ========== -->
+    <div id="tab-exports" class="tab-pane hidden">
+      <div class="grid md:grid-cols-3 gap-5 mb-5">
+        <div class="clay-card p-5 flex flex-col">
+          <div class="text-3xl">📄</div>
+          <h3 class="font-display font-extrabold mt-2">PAS-PAAC Raw CSV</h3>
+          <p class="hint mt-1.5 flex-1">One row per survey response with all Part I–IV fields — the raw dataset for PAS-PAAC encoding and audit.</p>
+          <button id="btnCsvRaw" class="clay-btn clay-btn-primary mt-4">⬇ Export Raw CSV</button>
+        </div>
+        <div class="clay-card p-5 flex flex-col">
+          <div class="text-3xl">📊</div>
+          <h3 class="font-display font-extrabold mt-2">24-Service Consolidated CSV</h3>
+          <p class="hint mt-1.5 flex-1">Per-service frequency tallies (Client Type, Sex, CC1–CC3, SQD 0–8) with scores and submission status.</p>
+          <button id="btnCsvConsolidated" class="clay-btn clay-btn-primary mt-4">⬇ Export Consolidated CSV</button>
+        </div>
+        <div class="clay-card p-5 flex flex-col">
+          <div class="text-3xl">🖨️</div>
+          <h3 class="font-display font-extrabold mt-2">Print Official Summary</h3>
+          <p class="hint mt-1.5 flex-1">Print-ready institutional report with official header, consolidated tables, and signature block.</p>
+          <button id="btnPrint" class="clay-btn clay-btn-primary mt-4">🖨️ Print Official Summary</button>
+        </div>
+      </div>
+
+      <div class="clay-card p-5 sm:p-6">
+        <h3 class="section-title">📖 DepEd Utilization &amp; FY 2026 Consolidation Guide</h3>
+        <div class="grid md:grid-cols-3 gap-4 mt-4">
+          <div class="clay-well p-4">
+            <div class="text-2xl">🏫</div>
+            <h4 class="font-display font-extrabold text-sm mt-2">1 · FY 2026 School Consolidation Rules</h4>
+            <p class="text-[13px] mt-1.5 leading-relaxed" style="color:var(--c-muted)">Each school transmits <b style="color:var(--c-text)">one (1) consolidated submission per declared service</b> — never per respondent. Consolidate all responses for a service into a single sheet and send it from an official <b style="color:var(--c-text)">@deped.gov.ph</b> address within the December 2026 window (deadline <b style="color:var(--c-text)">Dec 29, 2026</b>).</p>
+          </div>
+          <div class="clay-well p-4">
+            <div class="text-2xl">✅</div>
+            <h4 class="font-display font-extrabold text-sm mt-2">2 · The Σ = N Validation Rule</h4>
+            <p class="text-[13px] mt-1.5 leading-relaxed" style="color:var(--c-muted)">Before encoding, every question — Client Type, Sex, CC1, CC2, CC3 and SQD 0–8 — must have option counts (including N/A) that sum <b style="color:var(--c-text)">exactly to the total surveyed clients (Σ = N)</b>. Any mismatch means a missing or duplicated answer; fix it before submitting. Tab 2 runs this check automatically.</p>
+          </div>
+          <div class="clay-well p-4">
+            <div class="text-2xl">⚖️</div>
+            <h4 class="font-display font-extrabold text-sm mt-2">3 · RA 11032 / PAS-PAAC / PBB ≥ 80%</h4>
+            <p class="text-[13px] mt-1.5 leading-relaxed" style="color:var(--c-muted)">Under <b style="color:var(--c-text)">RA 11032</b>, agencies measure client satisfaction through the Citizen's Charter. The ARTA/PAS-PAAC CSM score and the Performance-Based Bonus target a <b style="color:var(--c-text)">≥ 80% passing benchmark</b> — the Overall CSM Score KPI shows exactly where the school stands.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 5: SETTINGS & BRANDING ========== -->
+    <div id="tab-settings" class="tab-pane hidden">
+      <div class="grid lg:grid-cols-2 gap-5">
+
+        <!-- entity personalization -->
+        <div class="clay-card p-5 sm:p-6">
+          <h3 class="section-title">🏫 School / Entity Personalization</h3>
+          <p class="hint mt-1.5">Appears in the sticky header, public masthead, admin header, consolidation sheet, and print report.</p>
+          <div class="grid gap-4 mt-4">
+            <div><label class="q-label block mb-1.5" for="entName">School / Office Name</label><input id="entName" class="clay-input"/></div>
+            <div><label class="q-label block mb-1.5" for="entAddress">Complete Address</label><input id="entAddress" class="clay-input"/></div>
+            <div><label class="q-label block mb-1.5" for="entLine">Region / Division / District Line</label><input id="entLine" class="clay-input"/></div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="q-label block mb-1.5" for="entSchoolId">School ID / Office Code</label><input id="entSchoolId" class="clay-input"/></div>
+              <div><label class="q-label block mb-1.5" for="entSpac">SPAC / Focal Person</label><input id="entSpac" class="clay-input"/></div>
+            </div>
+            <div>
+              <label class="q-label block mb-1.5" for="entEmail">Official DepEd Email</label>
+              <input id="entEmail" class="clay-input" type="email" placeholder="name@deped.gov.ph"/>
+              <p class="hint mt-1">Must use the official <b>@deped.gov.ph</b> domain — logged as sender when marking services submitted.</p>
+            </div>
+            <div>
+              <span class="q-label block mb-2">School Logo</span>
+              <div class="flex items-center gap-3 flex-wrap">
+                <img id="entLogoPreview" alt="" class="w-14 h-14 rounded-xl object-contain clay-well p-1.5"/>
+                <label class="clay-btn clay-btn-ghost cursor-pointer">
+                  📤 Upload logo
+                  <input type="file" id="entLogoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden"/>
+                </label>
+                <button type="button" id="btnLogoReset" class="clay-btn clay-ghost !text-[13px]" style="background:transparent;color:var(--c-muted);text-decoration:underline;">Reset to crest</button>
+              </div>
+              <p class="hint mt-1.5">PNG / JPG / SVG · saved as Data URL in localStorage</p>
+            </div>
+          </div>
+          <!-- live preview -->
+          <div class="clay-well p-4 mt-5">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">Live preview</span>
+            <div class="flex items-center gap-3 mt-2.5">
+              <img id="entLiveLogo" alt="" class="w-11 h-11 rounded-lg object-contain" style="background:var(--c-pill); padding:3px;"/>
+              <div class="min-w-0">
+                <div id="entLiveName" class="font-display font-extrabold text-[14px] leading-tight truncate">—</div>
+                <div id="entLiveSub" class="text-[11.5px] truncate" style="color:var(--c-muted)">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-5 content-start">
+          <!-- theme studio -->
+          <div class="clay-card p-5 sm:p-6">
+            <h3 class="section-title">🎨 3D Clay Theme &amp; Illustrated Background Studio</h3>
+            <p class="text-[13px] font-bold mt-3 mb-2">Clay themes</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="themeSwatches"></div>
+            <p class="text-[13px] font-bold mt-4 mb-2">Illustrated backgrounds</p>
+            <div class="grid grid-cols-2 gap-2.5" id="bgSwatches"></div>
+            <div class="clay-well p-3.5 mt-4 flex items-center gap-3 flex-wrap">
+              <label for="bgOpacity" class="text-[12.5px] font-extrabold flex-none">BG opacity</label>
+              <input type="range" id="bgOpacity" min="10" max="85" step="5" class="flex-1 min-w-[130px] accent-current" style="accent-color:var(--c-primary)"/>
+              <b id="bgOpacityVal" class="text-[13px] font-extrabold w-10 text-right">35%</b>
+            </div>
+            <label class="clay-btn clay-btn-ghost cursor-pointer w-full mt-3">
+              📷 Upload Custom Clay Photo
+              <input type="file" id="bgFile" accept="image/*" class="hidden"/>
+            </label>
+          </div>
+
+          <!-- credentials -->
+          <div class="clay-card p-5 sm:p-6">
+            <h3 class="section-title">🔑 Admin Credentials &amp; Security</h3>
+            <p class="hint mt-1.5">Session lives in <span class="font-mono">sessionStorage</span> — the portal auto-locks when the tab closes.</p>
+            <div class="grid gap-4 mt-4">
+              <div><label class="q-label block mb-1.5" for="curPass">Current Password</label><input id="curPass" type="password" class="clay-input" autocomplete="current-password"/></div>
+              <div class="grid grid-cols-2 gap-4">
+                <div><label class="q-label block mb-1.5" for="newUser">New Username</label><input id="newUser" class="clay-input" placeholder="(keep current)"/></div>
+                <div><label class="q-label block mb-1.5" for="newPass">New Password</label><input id="newPass" type="password" class="clay-input" placeholder="min. 6 chars" autocomplete="new-password"/></div>
+              </div>
+              <p id="credMsg" class="err-txt hidden"></p>
+              <button id="btnSaveCreds" class="clay-btn clay-btn-primary">💾 Save Credentials</button>
+            </div>
+          </div>
+
+          <!-- dataset -->
+          <div class="clay-card p-5 sm:p-6">
+            <h3 class="section-title">🗄️ Dataset Management</h3>
+            <div class="flex flex-wrap gap-3 mt-4">
+              <button id="btnSeed" class="clay-btn clay-btn-ghost">🌱 Load 32 Sample Records</button>
+              <button id="btnClearAll" class="clay-btn clay-btn-danger">🗑️ Clear All Responses</button>
+            </div>
+            <div id="seedConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]">
+              <b>Replace the current dataset with 32 fresh sample responses?</b> Existing responses will be lost.
+              <div class="flex gap-2.5 mt-2.5">
+                <button id="seedYes" class="clay-btn clay-btn-danger !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Yes, load samples</button>
+                <button id="seedNo" class="clay-btn clay-btn-ghost !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Cancel</button>
+              </div>
+            </div>
+            <div id="clearConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]">
+              <b>Delete ALL survey responses?</b> This cannot be undone.
+              <div class="flex gap-2.5 mt-2.5">
+                <button id="clearYes" class="clay-btn clay-btn-danger !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Yes, clear everything</button>
+                <button id="clearNo" class="clay-btn clay-btn-ghost !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Cancel</button>
+              </div>
+            </div>
+            <p class="hint mt-3">Storage: <span class="font-mono" id="dsStats">—</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /#appWrap -->
+
+<!-- floating return pill (admin preview) -->
+<button id="returnPill" class="hidden no-print" style="position:fixed; right:18px; bottom:18px; z-index:50;">
+  <span class="clay-btn clay-btn-primary shadow-lg">↩ Return to Admin Portal</span>
+</button>
+
+<!-- ================= LOGIN MODAL ================= -->
+<div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="clay-card p-7 w-full max-w-sm" id="loginBox">
+    <div class="text-center">
+      <div class="text-4xl">🔐</div>
+      <h2 id="loginTitle" class="font-display text-xl font-extrabold mt-1.5">Admin Login</h2>
+      <p class="hint mt-1">DepEd FY 2026 CSM Consolidation Portal</p>
+    </div>
+    <div class="grid gap-4 mt-5">
+      <div>
+        <label class="q-label block mb-1.5" for="loginUser">Username</label>
+        <input id="loginUser" class="clay-input" autocomplete="username" placeholder="admin"/>
+      </div>
+      <div>
+        <label class="q-label block mb-1.5" for="loginPass">Password</label>
+        <div class="relative">
+          <input id="loginPass" type="password" class="clay-input pr-12" autocomplete="current-password" placeholder="••••••••"/>
+          <button type="button" id="btnTogglePass" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg" aria-label="Show password" style="color:var(--c-muted)">👁️</button>
+        </div>
+      </div>
+      <p id="loginError" class="err-txt hidden text-center"></p>
+      <button id="btnLogin" class="clay-btn clay-btn-primary w-full !py-3">Sign In</button>
+      <button id="btnLoginCancel" class="clay-btn clay-ghost w-full" style="background:transparent;color:var(--c-muted)">Cancel</button>
+    </div>
+    <p class="hint text-center mt-4">Default: <span class="font-mono font-bold">admin / deped2026</span></p>
+  </div>
+</div>
+
+<!-- ================= RENAME MODAL ================= -->
+<div id="renameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+  <div class="clay-card p-6 w-full max-w-md">
+    <h2 id="renameTitle" class="font-display text-lg font-extrabold">✏️ Rename Service</h2>
+    <p class="hint mt-1" id="renameCode">—</p>
+    <label class="q-label block mb-1.5 mt-4" for="renameInput">Declared Service Title</label>
+    <input id="renameInput" class="clay-input"/>
+    <div class="flex gap-3 mt-5">
+      <button id="renameCancel" class="clay-btn clay-btn-ghost flex-1">Cancel</button>
+      <button id="renameSave" class="clay-btn clay-btn-primary flex-1">Save Title</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= PRINT AREA (official report) ================= -->
+<div id="printArea"></div>
+<script>
+/* ================================================================
+   DepEd FY 2026 ARTA CSM Portal & Admin Consolidation Dashboard
+   Single-file app · Vanilla JS · localStorage + sessionStorage
+   ================================================================ */
+'use strict';
+
+/* ---------------- Constants ---------------- */
+const PSA_NO = 'ARTA-2242-3';
+const DEADLINE = new Date('2026-12-29T23:59:59');
+const K = {
+  responses: 'csm26_responses',
+  services:  'csm26_services',
+  entity:    'csm26_entity',
+  prefs:     'csm26_prefs',
+  admin:     'csm26_admin',
+  control:   'csm26_control',
+  session:   'csm26_session'
+};
+
+const SQD_STATEMENTS = [
+  'I am satisfied with the service that I availed.',
+  'I spent a reasonable amount of time for my transaction.',
+  "The office followed the transaction's requirements and steps based on the information provided.",
+  'The steps (including payment) I needed to do for my transaction were easy and simple.',
+  'I easily found information about my transaction from the office or its website.',
+  'I paid a reasonable amount of fees for my transaction.',
+  'I feel the office was fair to everyone, or "walang palakasan", during my transaction.',
+  'I was treated courteously by the staff, and (if asked for help) the staff was helpful.',
+  'I got what I needed from the government office, or (if denied) denial of request was sufficiently explained to me.'
+];
+const SCALE = [
+  { v:5, e:'😄', l:'Strongly Agree', s:'SA' },
+  { v:4, e:'🙂', l:'Agree', s:'A' },
+  { v:3, e:'😐', l:'Neither Agree nor Disagree', s:'NAD' },
+  { v:2, e:'🙁', l:'Disagree', s:'D' },
+  { v:1, e:'😞', l:'Strongly Disagree', s:'SD' },
+  { v:0, e:'➖', l:'N/A', s:'N/A' }
+];
+const CC1_OPTS = [
+  "I know what a CC is and I saw this office's CC.",
+  "I know what a CC is but I did NOT see this office's CC.",
+  'I learned of the CC only when I saw this office\'s CC.',
+  'I do not know what a CC is and I did not see one in this office.'
+];
+const CC2_OPTS = ['Easy to see','Somewhat easy to see','Difficult to see','Not visible at all','N/A (Not Applicable)'];
+const CC3_OPTS = ['Helped very much','Somewhat helped','Did not help','N/A (Not Applicable)'];
+const CLIENT_TYPES = ['Citizen','Business','Government'];
+const SEXES = ['Male','Female'];
+const REGIONS = [
+  'Region I - Ilocos Region','Region II - Cagayan Valley','Region III - Central Luzon','Region IV-A - CALABARZON',
+  'Region IV-B - MIMAROPA','Region V - Bicol Region','Region VI - Western Visayas','Region VII - Central Visayas',
+  'Region VIII - Eastern Visayas','Region IX - Zamboanga Peninsula','Region X - Northern Mindanao','Region XI - Davao Region',
+  'Region XII - SOCCSKSARGEN','Region XIII - Caraga','National Capital Region (NCR)','Cordillera Administrative Region (CAR)',
+  'Bangsamoro Autonomous Region in Muslim Mindanao (BARMM)','Negros Island Region (NIR)'
+];
+const SERVICES_SEED = [
+  { code:'INT-01', title:'Personnel Service Record / Certificate of Employment (COE) Issuance', category:'Internal' },
+  { code:'INT-02', title:'Application for Leave (SL, VL, Maternity/Paternity, etc.)', category:'Internal' },
+  { code:'INT-03', title:'School Supplies / Equipment Issuance', category:'Internal' },
+  { code:'INT-04', title:'MOOE / Cash Advance Liquidation', category:'Internal' },
+  { code:'INT-05', title:'LIS / EBEIS / DepEd Email ICT Support', category:'Internal' },
+  { code:'EXT-01', title:'Enrollment (New & Returning Learners)', category:'External' },
+  { code:'EXT-02', title:'Form SF9 (Learner\'s Report Card) Issuance', category:'External' },
+  { code:'EXT-03', title:'Form SF10 / Form 137 (Records Transfer & Request)', category:'External' },
+  { code:'EXT-04', title:'Certificate of Enrollment / Good Moral Character', category:'External' },
+  { code:'EXT-05', title:'Diploma / Certificate of Completion', category:'External' },
+  { code:'EXT-06', title:'Certificate of Authentication & Verification (CAV) Endorsement', category:'External' },
+  { code:'EXT-07', title:'Transfer-In / Transfer-Out Clearance', category:'External' },
+  { code:'EXT-08', title:'Learning Resources / Textbook Requests', category:'External' },
+  { code:'EXT-09', title:'Use of School Facilities (Rentals & Reservations)', category:'External' },
+  { code:'EXT-10', title:'Brigada Eskwela / Community Partnerships', category:'External' },
+  { code:'EXT-11', title:'PACD Inquiries & Coordination', category:'External' },
+  { code:'EXT-12', title:'Complaints / Child Protection Cases', category:'External' },
+  { code:'EXT-13', title:'Learner Reference Number (LRN) Verification', category:'External' },
+  { code:'EXT-14', title:'ALS Enrollment & Records', category:'External' },
+  { code:'EXT-15', title:'SHS Voucher / ESC Certifications', category:'External' },
+  { code:'EXT-16', title:'School-Based Procurement / Delivery Concerns', category:'External' },
+  { code:'EXT-17', title:'Learner Clearance Issuance', category:'External' },
+  { code:'EXT-18', title:'FOI / Data Requests', category:'External' },
+  { code:'EXT-19', title:'Guidance & Counseling Services', category:'External' }
+];
+const THEMES = [
+  { id:'sky', name:'DepEd Sky Clay', c1:'#2563eb', c2:'#38bdf8' },
+  { id:'tropics', name:'Aklan Tropics Clay', c1:'#059669', c2:'#34d399' },
+  { id:'peach', name:'Warm Peach Clay', c1:'#ea580c', c2:'#fb923c' },
+  { id:'lavender', name:'Twilight Lavender', c1:'#7c3aed', c2:'#a78bfa' }
+];
+const BG_PRESETS = [
+  { id:'school', name:'Aklan School Clay', emoji:'🏫' },
+  { id:'icons', name:'Happy Clay Icons', emoji:'🌈' },
+  { id:'studio', name:'Soft Clay Studio', emoji:'🫧' },
+  { id:'custom', name:'Custom Clay Photo', emoji:'📷' }
+];
+
+/* DepEd-inspired shield / book crest fallback (inline SVG) */
+const CREST = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+<path d="M32 3 L58 11 V31 C58 46 47 57 32 61 C17 57 6 46 6 31 V11 Z" fill="url(#g)"/>
+<path d="M32 7 L54 14 V31 C54 43.5 44.8 53 32 56.5 C19.2 53 10 43.5 10 31 V14 Z" fill="none" stroke="#fff" stroke-width="1.6" opacity=".85"/>
+<circle cx="32" cy="20" r="6.5" fill="#fbbf24"/>
+<g fill="#fff">
+<path d="M14 34 Q23 30 31.4 34.6 L31.4 47 Q23 43 14 46.5 Z"/>
+<path d="M50 34 Q41 30 32.6 34.6 L32.6 47 Q41 43 50 46.5 Z"/>
+</g>
+<path d="M32 34.6 L32 47" stroke="#cbd5e1" stroke-width="1.2"/>
+</svg>`);
+
+/* ---------------- Storage helpers ---------------- */
+const store = {
+  get(key, fb){ try{ const raw = localStorage.getItem(key); return raw === null ? fb : JSON.parse(raw); }catch(e){ return fb; } },
+  set(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ showToast('⚠ Storage full — try a smaller image.'); } },
+  del(key){ try{ localStorage.removeItem(key); }catch(e){} }
+};
+
+/* ---------------- App state ---------------- */
+let responses = [];
+let services = [];
+let entity = {};
+let prefs = {};
+let adminCreds = {};
+let controlCounter = 1;
+let activeTab = 'overview';
+let adminServiceCode = null;
+let previewing = false;
+
+const form = {
+  clientType:null, date:'', sex:null, age:null, region:'Region VI - Western Visayas',
+  serviceCode:null, cc1:null, cc2:null, cc3:null, ccLocked:false,
+  sqd:[null,null,null,null,null,null,null,null,null], suggestion:''
+};
+
+/* ---------------- Small utils ---------------- */
+const $  = (s, r) => (r||document).querySelector(s);
+const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function todayStr(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(iso){ if(!iso) return '—'; const [y,m,d] = iso.split('-'); return `${m}/${d}/${y}`; }
+function controlNo(n){ return 'FY26-' + String(n).padStart(4,'0'); }
+function nextControlValue(){
+  let max = controlCounter;
+  responses.forEach(r => { const m = /FY26-(\d+)/.exec(r.controlNo||''); if(m) max = Math.max(max, parseInt(m[1],10)+1); });
+  return controlNo(max);
+}
+let toastTimer = null;
+function showToast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function downloadFile(name, mime, content){
+  const blob = new Blob(['\uFEFF' + content], { type: mime + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function csvCell(v){ const s = String(v==null?'':v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+function csvRows(rows){ return rows.map(r => r.map(csvCell).join(',')).join('\r\n'); }
+function logoSrc(){ return entity.logo || CREST; }
+function serviceByCode(code){ return services.find(s => s.code === code) || null; }
+function serviceTitle(code){ const s = serviceByCode(code); return s ? s.title : (code || '—'); }
+function responsesFor(code){ return responses.filter(r => r.serviceCode === code); }
+function adjectival(score){
+  if(score >= 95) return { label:'Outstanding', cls:'badge-ok' };
+  if(score >= 90) return { label:'Very Satisfactory', cls:'badge-info' };
+  if(score >= 80) return { label:'Satisfactory', cls:'badge-info' };
+  if(score >= 60) return { label:'Fair', cls:'badge-warn' };
+  return { label:'Poor', cls:'badge-bad' };
+}
+
+/* ---------------- Data statistics ---------------- */
+function dimStat(list, idx){
+  const c = { 5:0, 4:0, 3:0, 2:0, 1:0, 0:0 };
+  list.forEach(r => { const v = (r.sqd || [])[idx]; if (Object.prototype.hasOwnProperty.call(c, v)) c[v]++; else c[0]++; });
+  const n = list.length, na = c[0], valid = n - na;
+  const score = valid > 0 ? ((c[5] + c[4]) / valid) * 100 : 0;
+  return { c, n, na, valid, score };
+}
+function overallStat(list, from, to){
+  let sa=0, a=0, na=0, total=0;
+  for(let i=from; i<=to; i++){
+    const st = dimStat(list, i);
+    sa += st.c[5]; a += st.c[4]; na += st.c[0]; total += st.n;
+  }
+  const valid = total - na;
+  return { sa, a, na, total, valid, score: valid > 0 ? ((sa + a) / valid) * 100 : 0 };
+}
+function freq(list, getter, options){
+  const counts = {}; options.forEach(o => counts[o] = 0);
+  let missing = 0;
+  list.forEach(r => { const v = getter(r); if (Object.prototype.hasOwnProperty.call(counts, String(v))) counts[String(v)]++; else missing++; });
+  return { counts, missing };
+}
+/* Σ = N validation guard for one question: sum of valid option counts must equal N.
+   Values outside the option set (null/undefined/corrupt) are NOT counted → mismatch. */
+function checkSum(list, getter, options){
+  const { counts, missing } = freq(list, getter, options);
+  const sum = Object.values(counts).reduce((x,y)=>x+y,0);
+  return { sum, ok: sum === list.length, counts, missing };
+}
+function validateService(list){
+  const n = list.length;
+  const fails = [];
+  const checks = [
+    ['Client Type', r => r.clientType, CLIENT_TYPES],
+    ['Sex', r => r.sex, SEXES],
+    ['CC1', r => r.cc1, ['1','2','3','4']],
+    ['CC2', r => r.cc2, ['1','2','3','4','5']],
+    ['CC3', r => r.cc3, ['1','2','3','4']]
+  ];
+  checks.forEach(([label, getter, opts]) => {
+    const res = checkSum(list, getter, opts);
+    if(!res.ok) fails.push(label + ` (Σ = ${res.sum}${res.missing ? ', ' + res.missing + ' missing' : ''})`);
+  });
+  for(let i=0; i<9; i++){
+    const res = checkSum(list, r => (r.sqd||[])[i], ['0','1','2','3','4','5']);
+    if(!res.ok) fails.push('SQD ' + i + ` (Σ = ${res.sum}${res.missing ? ', ' + res.missing + ' missing' : ''})`);
+  }
+  return { n, ok: fails.length === 0, fails };
+}
+function serviceStatus(code){
+  const list = responsesFor(code);
+  const svc = serviceByCode(code);
+  if(svc && svc.status && svc.status.submitted) return { key:'submitted', label:'Submitted', cls:'badge-ok', dot:'dot-emerald' };
+  if(list.length === 0) return { key:'nodata', label:'No Data', cls:'badge-slate', dot:'dot-slate' };
+  return { key:'ready', label:'Ready', cls:'badge-warn', dot:'dot-amber' };
+}
+
+/* ---------------- Seed: 24 services & 32 sample responses ---------------- */
+function seedServices(){
+  return SERVICES_SEED.map(s => ({ code:s.code, title:s.title, category:s.category, status:null }));
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const SAMPLE_SUGGESTIONS = [
+  'Please add more signages leading to the registrar window.',
+  'Faster release of certificates would be a great help.',
+  'The staff were very accommodating and explained every step. Thank you!',
+  'Consider opening an additional window during enrollment peak days.',
+  'Online pre-registration would reduce waiting time.',
+  'More chairs in the waiting area, please.',
+  'Post the complete requirements list near the entrance.',
+  'Kindly update the Citizen\'s Charter copy on the bulletin board.',
+  'No complaints — transaction was smooth and courteous.',
+  'A dropbox for forms after office hours would be convenient.',
+  'Please clarify the exact number of days for SF10 release.',
+  'Air conditioning in the guidance office needs checking.'
+];
+function makeSampleResponses(){
+  const rnd = mulberry32(20261229);
+  const weighted = pairs => { let r = rnd(), acc = 0; for(const [w, v] of pairs){ acc += w; if(r < acc) return v; } return pairs[pairs.length-1][1]; };
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const out = [];
+  for(let i = 0; i < 32; i++){
+    const svc = weighted(SERVICES_SEED.map((s, idx) => [idx < 5 ? 2 : 5, s]));
+    const cc1 = weighted([[.55,1],[.20,2],[.15,3],[.10,4]]);
+    let cc2, cc3;
+    if(cc1 === 4){ cc2 = 5; cc3 = 4; }
+    else{
+      cc2 = weighted([[.44,1],[.25,2],[.12,3],[.07,4],[.12,5]]);
+      cc3 = weighted([[.50,1],[.26,2],[.14,3],[.10,4]]);
+    }
+    const sqd = [];
+    for(let d = 0; d < 9; d++){
+      let base = [[.56,5],[.26,4],[.09,3],[.04,2],[.03,1],[.02,0]];
+      if(d === 0) base = [[.64,5],[.24,4],[.06,3],[.03,2],[.02,1],[.01,0]];
+      if(d === 1 || d === 5) base = [[.47,5],[.28,4],[.13,3],[.06,2],[.04,1],[.02,0]];
+      sqd.push(weighted(base));
+    }
+    const dayOffset = Math.floor(rnd() * 105);
+    const dt = new Date(2026, 8, 1); dt.setDate(dt.getDate() + dayOffset);
+    const iso = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    out.push({
+      id: controlNo(i + 1),
+      controlNo: controlNo(i + 1),
+      date: iso,
+      clientType: weighted([[.80,'Citizen'],[.13,'Business'],[.07,'Government']]),
+      sex: weighted([[.53,'Female'],[.47,'Male']]),
+      age: 18 + Math.floor(rnd() * 46),
+      region: rnd() < .68 ? REGIONS[5] : pick(REGIONS),
+      serviceCode: svc.code,
+      cc1, cc2, cc3, sqd,
+      suggestion: rnd() < .34 ? pick(SAMPLE_SUGGESTIONS) : '',
+      submittedAt: new Date(dt.getTime() + 9*3600e3).toISOString()
+    });
+  }
+  return out;
+}
+
+/* ---------------- Load / persist ---------------- */
+function loadAll(){
+  entity = store.get(K.entity, null) || {
+    name:'Schools Division of Aklan — Sample Elementary School',
+    address:'Poblacion, Kalibo, Aklan',
+    line:'Region VI – Western Visayas · Schools Division Office of Aklan',
+    schoolId:'114601',
+    spac:'Juan Dela Cruz, SPAC Focal Person',
+    email:'spac.aklan@deped.gov.ph',
+    logo:''
+  };
+  prefs = store.get(K.prefs, null) || { theme:'sky', bg:'school', opacity:35, customBg:'' };
+  adminCreds = store.get(K.admin, null) || { user:'admin', pass:'deped2026' };
+  services = store.get(K.services, null);
+  if(!services || !Array.isArray(services) || services.length === 0){ services = seedServices(); store.set(K.services, services); }
+  responses = store.get(K.responses, null);
+  if(responses === null){ responses = makeSampleResponses(); store.set(K.responses, responses); }
+  if(!Array.isArray(responses)) responses = [];
+  controlCounter = store.get(K.control, 1);
+  if(typeof controlCounter !== 'number') controlCounter = 1;
+}
+function persistResponses(){ store.set(K.responses, responses); }
+function persistServices(){ store.set(K.services, services); }
+
+/* ---------------- Theme & illustrated backgrounds ---------------- */
+function applyTheme(){ document.documentElement.dataset.theme = prefs.theme || 'sky'; }
+function bgSchoolSVG(){
+  return `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#e9f6ff"/></linearGradient>
+    <linearGradient id="hillG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be7bd"/><stop offset="1" stop-color="#63cd94"/></linearGradient>
+    <linearGradient id="hillG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fdcae"/><stop offset="1" stop-color="#48b984"/></linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#skyG)"/>
+  <circle cx="980" cy="140" r="74" fill="#ffd97a"/>
+  <circle cx="980" cy="140" r="96" fill="#ffd97a" opacity=".35"/>
+  <g fill="#ffffff" opacity=".92">
+    <ellipse cx="230" cy="150" rx="86" ry="40"/><ellipse cx="300" cy="135" rx="64" ry="34"/><ellipse cx="165" cy="140" rx="56" ry="30"/>
+    <ellipse cx="700" cy="95" rx="70" ry="32"/><ellipse cx="760" cy="86" rx="50" ry="26"/>
+  </g>
+  <path d="M0 520 Q220 400 460 500 T920 470 T1200 520 V800 H0 Z" fill="url(#hillG)"/>
+  <path d="M0 620 Q300 520 640 610 T1200 590 V800 H0 Z" fill="url(#hillG2)"/>
+  <g transform="translate(470 380)">
+    <rect x="0" y="70" width="260" height="150" rx="14" fill="#fff6e8"/>
+    <path d="M-18 78 L130 4 L278 78 Z" fill="#ef7d5a"/>
+    <rect x="98" y="130" width="64" height="90" rx="8" fill="#8a5a3b"/>
+    <rect x="24" y="112" width="52" height="46" rx="8" fill="#9fd4ff"/>
+    <rect x="184" y="112" width="52" height="46" rx="8" fill="#9fd4ff"/>
+    <rect x="112" y="18" width="36" height="44" rx="7" fill="#fff6e8"/>
+    <circle cx="130" cy="40" r="10" fill="#ffd97a"/>
+    <rect x="-14" y="214" width="288" height="16" rx="8" fill="#57b98a"/>
+  </g>
+  <g fill="#3f9e73">
+    <circle cx="160" cy="640" r="46"/><circle cx="210" cy="660" r="38"/><circle cx="110" cy="665" r="34"/>
+    <circle cx="1040" cy="620" r="52"/><circle cx="1100" cy="648" r="40"/><circle cx="985" cy="655" r="34"/>
+  </g>
+  <g fill="#8a5a3b"><rect x="152" y="672" width="16" height="40" rx="7"/><rect x="1032" y="660" width="18" height="46" rx="7"/></g>
+</svg>`;
+}
+function bgIconsHTML(){
+  const emojis = ['😊','🌈','🎨','⭐','📚','✏️','🏫','🎉','☀️','🍎','🎒','💛'];
+  const spots = [[6,14],[18,64],[31,26],[44,76],[57,12],[68,55],[79,30],[90,68],[12,88],[84,10],[50,42],[93,44]];
+  return emojis.map((e,i) => {
+    const [x,y] = spots[i];
+    return `<span class="bg-emoji" style="left:${x}%;top:${y}%;animation-delay:${(i%7)*0.6}s;font-size:${40 + (i%4)*12}px">${e}</span>`;
+  }).join('');
+}
+function bgStudioHTML(){
+  const orbs = [
+    ['8%','12%',340,'rgba(56,189,248,.55)'], ['72%','8%',300,'rgba(167,139,250,.5)'],
+    ['58%','58%',380,'rgba(52,211,153,.45)'], ['16%','64%',300,'rgba(251,146,60,.42)'],
+    ['40%','30%',240,'rgba(244,114,182,.38)']
+  ];
+  return orbs.map(([l,t,s,c],i) => `<span class="bg-orb" style="left:${l};top:${t};width:${s}px;height:${s}px;background:${c};animation-delay:${i}s"></span>`).join('');
+}
+function applyBg(){
+  const layer = $('#clayBgLayer');
+  layer.style.opacity = String((prefs.opacity || 35) / 100);
+  const mode = prefs.bg || 'school';
+  if(mode === 'custom' && prefs.customBg){
+    layer.innerHTML = '<img src="' + prefs.customBg + '" alt=""/>';
+  } else if(mode === 'icons'){
+    layer.innerHTML = bgIconsHTML();
+  } else if(mode === 'studio'){
+    layer.innerHTML = bgStudioHTML();
+  } else if(mode === 'custom'){
+    layer.innerHTML = bgStudioHTML();
+  } else {
+    layer.innerHTML = bgSchoolSVG();
+  }
+}
+
+/* ---------------- Entity rendering ---------------- */
+function applyEntity(){
+  const src = logoSrc();
+  ['#hdrLogo','#mhLogo','#admLogo','#entLogoPreview','#entLiveLogo'].forEach(sel => { const el = $(sel); if(el) el.src = src; });
+  const name = entity.name || '—';
+  $('#hdrName').textContent = name;
+  $('#mhName').textContent = name;
+  $('#ftName').textContent = name;
+  $('#mhAddress').textContent = entity.address || '';
+  $('#mhLine').textContent = entity.line || '';
+  $('#hdrLine').textContent = (entity.line || '').split('·')[0].trim();
+  $('#mhSchoolId').textContent = entity.schoolId || '—';
+  $('#mhSpac').textContent = entity.spac || '—';
+  $('#admEntity').textContent = [name, entity.line].filter(Boolean).join(' · ');
+  $('#entLiveName').textContent = name;
+  $('#entLiveSub').textContent = [entity.address, entity.line].filter(Boolean).join(' · ');
+}
+
+/* ---------------- Auth & views ---------------- */
+function isAuthed(){ return sessionStorage.getItem(K.session) === '1'; }
+function setView(view, opts){
+  opts = opts || {};
+  previewing = view === 'public' && isAuthed();
+  document.body.dataset.view = view;
+  $('#publicView').classList.toggle('hidden', view !== 'public');
+  $('#adminView').classList.toggle('hidden', view !== 'admin');
+  $('#siteFooter').classList.toggle('hidden', view !== 'public' || previewing);
+  $('#publicHeaderActions').classList.toggle('hidden', view !== 'public' || isAuthed());
+  $('#adminHeaderActions').classList.toggle('hidden', view !== 'admin');
+  $('#adminHeaderActions').classList.toggle('flex', view === 'admin');
+  $('#returnPill').classList.toggle('hidden', !previewing);
+  if(view === 'admin') renderAdmin();
+  if(!opts.keepScroll) window.scrollTo(0, 0);
+}
+function openLogin(){
+  $('#loginModal').classList.remove('hidden');
+  $('#loginUser').value = ''; $('#loginPass').value = '';
+  $('#loginError').classList.add('hidden');
+  setTimeout(()=>$('#loginUser').focus(), 60);
+}
+function closeLogin(){ $('#loginModal').classList.add('hidden'); }
+function attemptLogin(){
+  const u = $('#loginUser').value.trim();
+  const p = $('#loginPass').value;
+  if(u === adminCreds.user && p === adminCreds.pass){
+    sessionStorage.setItem(K.session, '1');
+    closeLogin();
+    setView('admin');
+    showToast('✅ Welcome to the Admin Portal');
+  } else {
+    const err = $('#loginError');
+    err.textContent = '✖ Invalid username or password. Please try again.';
+    err.classList.remove('hidden');
+    const box = $('#loginBox');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+  }
+}
+function signOut(){
+  sessionStorage.removeItem(K.session);
+  previewing = false;
+  setView('public');
+  showToast('🔒 Signed out — admin session closed');
+}
+</script>
+<script>
+/* ================================================================
+   PUBLIC FORM — searchable service picker, CC logic, SQD, submit
+   ================================================================ */
+
+/* ---------------- Reusable Searchable Service Picker ---------------- */
+const PICKERS = [];
+function createPicker(cfg){
+  const mount = $(cfg.mount);
+  if(!mount) return null;
+  const state = { open:false, code:null, q:'', filter:'All', active:0, results:[] };
+
+  mount.innerHTML =
+    '<button type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">' +
+      '<span class="cat hidden"></span><span class="code-chip hidden"></span>' +
+      '<span class="ptext ph">Select declared service…</span>' +
+      (cfg.mode === 'public' ? '<button type="button" class="picker-clear hidden" aria-label="Clear selection">✕</button>' : '') +
+      '<span class="chev">▾</span>' +
+    '</button>';
+  const trigger = $('.picker-trigger', mount);
+  const clearBtn = $('.picker-clear', mount);
+
+  const panel = document.createElement('div');
+  panel.className = 'picker-panel hidden';
+  panel.innerHTML =
+    '<div class="picker-handle"></div>' +
+    '<div style="padding:10px 12px 4px"><input class="clay-input picker-search" type="search" placeholder="🔍 Search by code, title, or category…" aria-label="Search services"/></div>' +
+    '<div class="flex gap-2 flex-wrap" style="padding:6px 12px 8px" data-filters></div>' +
+    '<div class="picker-list" role="listbox"></div>';
+  document.body.appendChild(panel);
+  const backdrop = document.createElement('div');
+  backdrop.className = 'picker-backdrop hidden';
+  document.body.appendChild(backdrop);
+
+  const searchInput = $('.picker-search', panel);
+  const filterWrap = $('[data-filters]', panel);
+  const listEl = $('.picker-list', panel);
+
+  function counts(){
+    const all = services.length;
+    const ext = services.filter(s => s.category === 'External').length;
+    return { All: all, External: ext, Internal: all - ext };
+  }
+  function renderFilters(){
+    const c = counts();
+    filterWrap.innerHTML = ['All','External','Internal'].map(f =>
+      `<button type="button" class="filter-pill ${state.filter===f?'active':''}" data-filter="${f}">${f} (${c[f]})</button>`
+    ).join('');
+  }
+  function filtered(){
+    const q = state.q.trim().toLowerCase();
+    return services.filter(s => {
+      if(state.filter !== 'All' && s.category !== state.filter) return false;
+      if(!q) return true;
+      return (s.code + ' ' + s.title + ' ' + s.category).toLowerCase().includes(q);
+    });
+  }
+  function renderList(){
+    state.results = filtered();
+    if(state.active >= state.results.length) state.active = Math.max(0, state.results.length - 1);
+    if(state.results.length === 0){
+      listEl.innerHTML = '<p class="text-center text-sm font-semibold py-6" style="color:var(--c-muted)">No services match your search.</p>';
+      return;
+    }
+    const admin = cfg.mode === 'admin';
+    listEl.innerHTML = state.results.map((s, i) => {
+      let meta = '';
+      if(admin){
+        const n = responsesFor(s.code).length;
+        const st = serviceStatus(s.code);
+        meta = `<span class="meta">${n} <span class="dot ${st.dot}" title="${st.label}"></span></span>`;
+      }
+      return `<button type="button" class="picker-item ${state.code===s.code?'sel':''} ${i===state.active?'k-active':''}" data-code="${esc(s.code)}" role="option" aria-selected="${state.code===s.code}">
+        <span class="cat ${s.category==='External'?'cat-ext':'cat-int'}">${s.category}</span>
+        <span class="code-chip">${s.code}</span>
+        <span class="title">${esc(s.title)}</span>${meta}
+      </button>`;
+    }).join('');
+  }
+  function renderTrigger(){
+    const s = state.code ? serviceByCode(state.code) : null;
+    const cat = $('.cat', trigger), code = $('.code-chip', trigger), text = $('.ptext', trigger);
+    if(s){
+      cat.textContent = s.category;
+      cat.className = 'cat ' + (s.category === 'External' ? 'cat-ext' : 'cat-int');
+      code.textContent = s.code; code.classList.remove('hidden');
+      text.textContent = s.title; text.classList.remove('ph');
+      if(clearBtn) clearBtn.classList.remove('hidden');
+    } else {
+      cat.classList.add('hidden'); code.classList.add('hidden');
+      text.textContent = 'Select declared service…'; text.classList.add('ph');
+      if(clearBtn) clearBtn.classList.add('hidden');
+    }
+  }
+  function place(){
+    panel.classList.remove('as-pop','as-sheet');
+    if(window.innerWidth < 768){
+      panel.classList.add('as-sheet');
+      panel.style.top = ''; panel.style.left = '';
+      backdrop.classList.remove('hidden');
+    } else {
+      panel.classList.add('as-pop');
+      backdrop.classList.add('hidden');
+      const r = trigger.getBoundingClientRect();
+      const w = Math.min(430, window.innerWidth - 24);
+      let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 10);
+      let top = r.bottom + 8;
+      panel.style.left = left + 'px';
+      panel.style.width = w + 'px';
+      const estH = Math.min(460, window.innerHeight * 0.62);
+      if(top + estH > window.innerHeight - 10) top = Math.max(10, r.top - estH - 8);
+      panel.style.top = top + 'px';
+    }
+  }
+  function open(){
+    closeAllPickers();
+    state.open = true; state.q = ''; state.active = 0;
+    searchInput.value = '';
+    renderFilters(); renderList(); place();
+    panel.classList.remove('hidden');
+    trigger.classList.add('open');
+    trigger.setAttribute('aria-expanded','true');
+    setTimeout(()=>searchInput.focus(), 40);
+  }
+  function close(){
+    state.open = false;
+    panel.classList.add('hidden');
+    backdrop.classList.add('hidden');
+    trigger.classList.remove('open');
+    trigger.setAttribute('aria-expanded','false');
+  }
+  function choose(code){
+    state.code = code;
+    renderTrigger();
+    close();
+    if(cfg.onChange) cfg.onChange(code);
+  }
+  function clearSel(ev){
+    if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+    state.code = null; renderTrigger();
+    if(cfg.onChange) cfg.onChange(null);
+  }
+  function move(delta){
+    if(!state.results.length) return;
+    state.active = (state.active + delta + state.results.length) % state.results.length;
+    renderList();
+    const el = listEl.querySelector('.k-active');
+    if(el) el.scrollIntoView({ block:'nearest' });
+  }
+
+  trigger.addEventListener('click', e => {
+    if(e.target.closest('.picker-clear')) return;
+    state.open ? close() : open();
+  });
+  if(clearBtn) clearBtn.addEventListener('click', clearSel);
+  backdrop.addEventListener('click', close);
+  searchInput.addEventListener('input', () => { state.q = searchInput.value; state.active = 0; renderList(); });
+  searchInput.addEventListener('keydown', e => {
+    if(e.key === 'ArrowDown'){ e.preventDefault(); move(1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); move(-1); }
+    else if(e.key === 'Enter'){ e.preventDefault(); if(state.results[state.active]) choose(state.results[state.active].code); }
+    else if(e.key === 'Escape'){ e.preventDefault(); close(); trigger.focus(); }
+  });
+  filterWrap.addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]'); if(!b) return;
+    state.filter = b.dataset.filter; state.active = 0;
+    renderFilters(); renderList();
+  });
+  listEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-code]'); if(!b) return;
+    choose(b.dataset.code);
+  });
+  panel.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ close(); trigger.focus(); }
+  });
+  document.addEventListener('click', e => {
+    if(!state.open) return;
+    if(window.innerWidth < 768) return;
+    if(panel.contains(e.target) || trigger.contains(e.target)) return;
+    close();
+  });
+  window.addEventListener('resize', () => { if(state.open) place(); });
+
+  renderTrigger();
+  const api = {
+    set(code){ state.code = code; renderTrigger(); },
+    get(){ return state.code; },
+    refresh(){ renderFilters(); if(state.open) renderList(); },
+    close
+  };
+  PICKERS.push(api);
+  return api;
+}
+function closeAllPickers(){ PICKERS.forEach(p => p.close()); }
+
+let publicPicker = null, adminPicker = null;
+
+/* ---------------- Form state rendering ---------------- */
+function renderPillGroups(){
+  ['clientType','sex'].forEach(g => {
+    $$(`[data-set="${g}"]`).forEach(b => b.classList.toggle('active', String(form[g]) === b.dataset.val));
+  });
+  ['cc1','cc2','cc3'].forEach(g => {
+    $$(`[data-set="${g}"]`).forEach(b => b.classList.toggle('active', String(form[g]) === b.dataset.val));
+  });
+  const locked = form.ccLocked;
+  $$('[data-set="cc2"],[data-set="cc3"]').forEach(b => { b.disabled = locked; });
+  $('#cc2AutoBadge').classList.toggle('hidden', !(locked && form.cc2 === 5));
+  $('#cc3AutoBadge').classList.toggle('hidden', !(locked && form.cc3 === 4));
+}
+function renderSqd(){
+  const cardWrap = $('#sqdCards');
+  cardWrap.innerHTML = SQD_STATEMENTS.map((stmt, i) => `
+    <div class="clay-well sqd-card">
+      <div class="flex gap-2.5 items-start">
+        <span class="sqd-tag">SQD ${i}</span>
+        <p class="text-[14px] font-semibold leading-snug">${esc(stmt)}</p>
+      </div>
+      <div class="sqd-opts" role="radiogroup" aria-label="SQD ${i}">
+        ${SCALE.map(o => `
+          <span class="cell">
+            <button type="button" class="clay-radio ${form.sqd[i]===o.v?'active':''}" data-sqd="${i}" data-val="${o.v}" aria-pressed="${form.sqd[i]===o.v}" title="${o.l} (${o.v})">${o.e}<span class="rl">${o.s}</span></button>
+            <span class="cap">${o.l} (${o.v})</span>
+          </span>`).join('')}
+      </div>
+    </div>`).join('');
+
+  const table = $('#sqdMatrix');
+  table.innerHTML =
+    '<thead><tr><th style="min-width:330px">Service Quality Dimension (Statement)</th>' +
+    SCALE.map(o => `<th class="text-center" style="min-width:74px">${o.e}<br/><span style="font-size:10px">${o.s} (${o.v})</span></th>`).join('') +
+    '</tr></thead><tbody>' +
+    SQD_STATEMENTS.map((stmt, i) => `
+      <tr>
+        <td><span class="sqd-tag mr-2">SQD ${i}</span><span class="font-semibold text-[13px]">${esc(stmt)}</span></td>
+        ${SCALE.map(o => `<td class="text-center"><button type="button" class="clay-radio sm ${form.sqd[i]===o.v?'active':''}" data-sqd="${i}" data-val="${o.v}" aria-pressed="${form.sqd[i]===o.v}" title="${o.l} (${o.v})">${o.e}</button></td>`).join('')}
+      </tr>`).join('') +
+    '</tbody>';
+}
+function setSqd(i, v){
+  form.sqd[i] = (form.sqd[i] === v) ? null : v;
+  renderSqd();
+  clearFieldError('sqd');
+}
+function setCC1(v){
+  form.cc1 = v;
+  if(v === 4){
+    form.ccLocked = true; form.cc2 = 5; form.cc3 = 4;
+  } else {
+    if(form.ccLocked){ form.cc2 = null; form.cc3 = null; }
+    form.ccLocked = false;
+  }
+  renderPillGroups();
+  clearFieldError('cc1'); clearFieldError('cc2'); clearFieldError('cc3');
+}
+function setFieldValue(field, val){
+  form[field] = val;
+  renderPillGroups();
+  clearFieldError(field);
+}
+function clearFieldError(field){
+  const el = document.querySelector(`[data-field="${field}"]`);
+  if(el) el.classList.remove('field-err');
+}
+function markFieldError(field){
+  const el = document.querySelector(`[data-field="${field}"]`);
+  if(el){ el.classList.remove('field-err'); void el.offsetWidth; el.classList.add('field-err'); }
+}
+
+/* ---------------- Validation & submit ---------------- */
+function validateForm(){
+  const errors = [];
+  const add = (field, msg) => errors.push({ field, msg });
+  if(!form.clientType) add('clientType', 'Select your Client Type.');
+  if(!form.date) add('date', 'Enter the transaction Date.');
+  if(!form.sex) add('sex', 'Select your Sex.');
+  const age = parseInt(form.age, 10);
+  if(!form.age || isNaN(age) || age < 10 || age > 110) add('age', 'Enter a valid Age (10–110).');
+  if(!form.region) add('region', 'Select your Region of Residence.');
+  if(!form.serviceCode) add('service', 'Choose your Service Availed.');
+  if(form.cc1 == null) add('cc1', 'Answer CC1 (Citizen\'s Charter awareness).');
+  if(form.cc2 == null) add('cc2', 'Answer CC2.');
+  if(form.cc3 == null) add('cc3', 'Answer CC3.');
+  if(form.sqd.some(v => v == null)) add('sqd', 'Answer all nine SQD 0–8 statements (or mark N/A).');
+  return errors;
+}
+function showFormErrors(errors){
+  const box = $('#formErrors');
+  if(!errors.length){ box.classList.add('hidden'); return; }
+  $('#formErrorList').innerHTML = errors.map(e => `<li>${esc(e.msg)}</li>`).join('');
+  box.classList.remove('hidden');
+}
+function clearFormErrors(){
+  $('#formErrors').classList.add('hidden');
+  $$('.field-err').forEach(el => el.classList.remove('field-err'));
+}
+function resetForm(keepControl){
+  form.clientType = null;
+  form.date = todayStr();
+  form.sex = null;
+  form.age = null;
+  form.region = 'Region VI - Western Visayas';
+  form.serviceCode = null;
+  form.cc1 = null; form.cc2 = null; form.cc3 = null; form.ccLocked = false;
+  form.sqd = [null,null,null,null,null,null,null,null,null];
+  form.suggestion = '';
+  $('#fDate').value = form.date;
+  $('#fAge').value = '';
+  $('#fRegion').value = form.region;
+  $('#fSuggestion').value = '';
+  if(publicPicker) publicPicker.set(null);
+  if(!keepControl) $('#controlNoInput').value = nextControlValue();
+  renderPillGroups(); renderSqd();
+  clearFormErrors();
+}
+function submitForm(){
+  const errors = validateForm();
+  showFormErrors(errors);
+  $$('.field-err').forEach(el => el.classList.remove('field-err'));
+  if(errors.length){
+    errors.forEach(e => markFieldError(e.field));
+    const first = document.querySelector('.field-err');
+    if(first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+    showToast('⚠ Please complete the required fields.');
+    return;
+  }
+  const rawControl = ($('#controlNoInput').value || '').trim() || nextControlValue();
+  const resp = {
+    id: rawControl + '@' + Date.now(),
+    controlNo: rawControl,
+    date: form.date,
+    clientType: form.clientType,
+    sex: form.sex,
+    age: parseInt(form.age, 10),
+    region: form.region,
+    serviceCode: form.serviceCode,
+    cc1: form.cc1,
+    cc2: form.cc2,
+    cc3: form.cc3,
+    sqd: form.sqd.slice(),
+    suggestion: ($('#fSuggestion').value || '').trim(),
+    submittedAt: new Date().toISOString()
+  };
+  responses.push(resp);
+  persistResponses();
+  const m = /FY26-(\d+)/.exec(rawControl);
+  if(m) controlCounter = Math.max(controlCounter, parseInt(m[1], 10) + 1);
+  store.set(K.control, controlCounter);
+
+  // receipt
+  const sqd0 = resp.sqd[0];
+  const sqd0Label = (SCALE.find(o => o.v === sqd0) || { e:'—', l:'—', v:0 });
+  $('#rcControl').textContent = resp.controlNo;
+  $('#rcDate').textContent = fmtDate(resp.date);
+  $('#rcService').textContent = serviceTitle(resp.serviceCode);
+  $('#rcSqd0').textContent = `${sqd0Label.e} ${sqd0Label.l} (${sqd0Label.v})`;
+  $('#formFlow').classList.add('hidden');
+  $('#receiptCard').classList.remove('hidden');
+  $('#receiptCard').scrollIntoView({ behavior:'smooth', block:'start' });
+  if(publicPicker) publicPicker.refresh();
+  if(adminPicker) adminPicker.refresh();
+  showToast('✅ CSM response recorded — ' + resp.controlNo);
+}
+
+/* ---------------- Public form wiring ---------------- */
+function initPublicForm(){
+  // region select
+  $('#fRegion').innerHTML = REGIONS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+  form.date = todayStr();
+  $('#fDate').value = form.date;
+  $('#fRegion').value = form.region;
+  $('#controlNoInput').value = nextControlValue();
+
+  publicPicker = createPicker({
+    mount:'#publicPicker', mode:'public',
+    onChange(code){ form.serviceCode = code; clearFieldError('service'); }
+  });
+
+  document.addEventListener('click', e => {
+    const setBtn = e.target.closest('[data-set]');
+    if(setBtn && !setBtn.disabled){
+      const field = setBtn.dataset.set;
+      const val = setBtn.dataset.val;
+      if(field === 'cc1') setCC1(parseInt(val, 10));
+      else setFieldValue(field, isNaN(Number(val)) ? val : Number(val));
+      return;
+    }
+    const sqdBtn = e.target.closest('[data-sqd]');
+    if(sqdBtn){
+      setSqd(parseInt(sqdBtn.dataset.sqd, 10), parseInt(sqdBtn.dataset.val, 10));
+    }
+  });
+
+  $('#fDate').addEventListener('input', e => { form.date = e.target.value; clearFieldError('date'); });
+  $('#fAge').addEventListener('input', e => { form.age = e.target.value; clearFieldError('age'); });
+  $('#fRegion').addEventListener('change', e => { form.region = e.target.value; clearFieldError('region'); });
+  $('#fSuggestion').addEventListener('input', e => { form.suggestion = e.target.value; });
+
+  $('#btnQuickFill').addEventListener('click', () => {
+    form.sqd = [5,5,5,5,5,5,5,5,5];
+    renderSqd();
+    showToast('⚡ All SQD set to Strongly Agree (5)');
+  });
+  $('#btnClearForm').addEventListener('click', () => {
+    resetForm(false);
+    showToast('🧹 Form cleared');
+  });
+  $('#csmForm').addEventListener('submit', e => { e.preventDefault(); submitForm(); });
+  $('#btnAnother').addEventListener('click', () => {
+    $('#receiptCard').classList.add('hidden');
+    $('#formFlow').classList.remove('hidden');
+    resetForm(false);
+    $('#csmForm').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  renderPillGroups();
+  renderSqd();
+}
+</script>
+<script>
+/* ================================================================
+   ADMIN PORTAL — analytics, consolidation, tracker, exports, settings
+   ================================================================ */
+
+/* ---------------- Tabs ---------------- */
+function switchTab(name){
+  activeTab = name;
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['overview','consolidation','tracker','exports','settings'].forEach(t => {
+    $('#tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  renderAdmin();
+  const nav = $('.tab-nav');
+  if(nav) nav.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function renderAdmin(){
+  $('#admRespBadge').textContent = responses.length + ' response' + (responses.length === 1 ? '' : 's');
+  if(adminPicker) adminPicker.refresh();
+  if(activeTab === 'overview') renderOverview();
+  else if(activeTab === 'consolidation') renderConsolidation();
+  else if(activeTab === 'tracker') renderTracker();
+  else if(activeTab === 'settings') renderSettings();
+}
+
+/* ---------------- Tab 1: Overview & Analytics ---------------- */
+function renderOverview(){
+  const n = responses.length;
+  // KPI 1 — Overall CSM (SQD 1–8)
+  const overall = overallStat(responses, 1, 8);
+  if(n === 0){
+    $('#kpiOverallVal').textContent = '—';
+    $('#kpiOverallBadge').className = 'badge badge-slate';
+    $('#kpiOverallBadge').textContent = 'No data yet';
+    $('#kpiSqd0Val').textContent = '—';
+    $('#kpiSqd0Badge').className = 'badge badge-slate';
+    $('#kpiSqd0Badge').textContent = 'No data yet';
+  } else {
+    $('#kpiOverallVal').textContent = overall.score.toFixed(1) + '%';
+    const adj = adjectival(overall.score);
+    $('#kpiOverallBadge').className = 'badge ' + adj.cls;
+    $('#kpiOverallBadge').textContent = `${adj.label} · ${overall.score >= 80 ? '✔ Passes ≥80%' : '✘ Below 80%'}`;
+    const s0 = dimStat(responses, 0);
+    $('#kpiSqd0Val').textContent = s0.score.toFixed(1) + '%';
+    const adj0 = adjectival(s0.score);
+    $('#kpiSqd0Badge').className = 'badge ' + adj0.cls;
+    $('#kpiSqd0Badge').textContent = adj0.label;
+  }
+  // KPI 3 — responses + CC awareness + split
+  $('#kpiResponsesVal').textContent = n;
+  const aware = n ? responses.filter(r => [1,2,3].includes(r.cc1)).length : 0;
+  $('#kpiCcAware').textContent = 'CC Awareness: ' + (n ? ((aware / n) * 100).toFixed(1) + '% (' + aware + '/' + n + ')' : '—');
+  const males = responses.filter(r => r.sex === 'Male').length;
+  const females = responses.filter(r => r.sex === 'Female').length;
+  $('#kpiSplit').textContent = n
+    ? `♂ ${males} (${((males/n)*100).toFixed(0)}%) · ♀ ${females} (${((females/n)*100).toFixed(0)}%)`
+    : '—';
+  // KPI 4 — submitted
+  const sub = services.filter(s => s.status && s.status.submitted).length;
+  $('#kpiSubmittedVal').textContent = `${sub} / ${services.length}`;
+  $('#kpiSubmittedBadge').textContent = `${services.length - sub} service(s) pending`;
+
+  renderSqdBars();
+  renderCcAudit();
+  renderLog();
+}
+function renderSqdBars(){
+  const wrap = $('#sqdBars');
+  if(responses.length === 0){
+    wrap.innerHTML = '<p class="text-sm font-semibold py-6 text-center" style="color:var(--c-muted)">No responses yet — bars appear once data is encoded.</p>';
+    return;
+  }
+  wrap.innerHTML = SQD_STATEMENTS.map((stmt, i) => {
+    const st = dimStat(responses, i);
+    const sc = st.score;
+    const cls = sc < 60 ? 'verylow' : (sc < 80 ? 'low' : '');
+    const short = stmt.length > 62 ? stmt.slice(0, 62) + '…' : stmt;
+    return `<div class="bar-row">
+      <div class="bar-head">
+        <span>SQD ${i} · <span class="sub">${esc(short)}</span></span>
+        <span>${sc.toFixed(1)}% <span class="sub">(SA ${st.c[5]} · A ${st.c[4]} · N/A ${st.c[0]})</span></span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ${cls}" style="width:${sc.toFixed(1)}%"></div>
+        <div class="bar-bench" style="left:80%"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderCcAudit(){
+  const wrap = $('#ccBars');
+  const callout = $('#ccCallout');
+  const n = responses.length;
+  if(n === 0){
+    wrap.innerHTML = '<p class="text-sm font-semibold py-6 text-center" style="color:var(--c-muted)">No responses yet.</p>';
+    callout.innerHTML = '📊 The CART visibility compliance callout appears once responses are encoded.';
+    return;
+  }
+  const aware = responses.filter(r => [1,2,3].includes(r.cc1)).length;
+  const cc2NA = responses.filter(r => r.cc2 === 5).length;
+  const cc2Applicable = n - cc2NA;
+  const easy = responses.filter(r => r.cc2 === 1 || r.cc2 === 2).length;
+  const cc3NA = responses.filter(r => r.cc3 === 4).length;
+  const cc3Applicable = n - cc3NA;
+  const helped = responses.filter(r => r.cc3 === 1).length;
+  const pct = (a, b) => b > 0 ? (a / b) * 100 : 0;
+  const rows = [
+    ['CC1 · Awareness (knows what a CC is)', pct(aware, n), `${aware}/${n}`],
+    ['CC2 · Easy to see (1–2 of applicable)', pct(easy, cc2Applicable), `${easy}/${cc2Applicable}`],
+    ['CC3 · Helped very much (1 of applicable)', pct(helped, cc3Applicable), `${helped}/${cc3Applicable}`]
+  ];
+  wrap.innerHTML = rows.map(([label, sc, frac]) => {
+    const cls = sc < 60 ? 'verylow' : (sc < 80 ? 'low' : '');
+    return `<div class="bar-row">
+      <div class="bar-head"><span>${esc(label)}</span><span>${sc.toFixed(1)}% <span class="sub">(${frac})</span></span></div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${sc.toFixed(1)}%"></div><div class="bar-bench" style="left:80%"></div></div>
+    </div>`;
+  }).join('');
+  const easyPct = pct(easy, cc2Applicable);
+  if(cc2Applicable === 0){
+    callout.innerHTML = '⚠ <b>CART visibility compliance:</b> no applicable CC2 responses yet.';
+    callout.style.color = 'var(--c-muted)';
+  } else if(easyPct >= 80){
+    callout.innerHTML = `✔ <b>CART visibility compliance: PASS</b> — <b>${easyPct.toFixed(1)}%</b> of applicable clients found the Citizen's Charter easy to see (target ≥ 80%). Keep CART placements highly visible at entrances and waiting areas.`;
+    callout.style.color = '#047857';
+  } else {
+    callout.innerHTML = `⚠ <b>CART visibility compliance: NEEDS ATTENTION</b> — only <b>${easyPct.toFixed(1)}%</b> found the CC easy to see (target ≥ 80%). Reinforce CART signage at the entrance, counters, and website.`;
+    callout.style.color = '#b45309';
+  }
+}
+function sqd0Badge(v){
+  if(v == null) return '<span class="badge badge-slate">—</span>';
+  const o = SCALE.find(s => s.v === v) || { e:'?', l:'?', v:v };
+  const cls = v >= 4 ? 'badge-ok' : (v === 3 ? 'badge-slate' : 'badge-bad');
+  return `<span class="badge ${cls}">${o.e} ${o.l} (${o.v})</span>`;
+}
+function renderLog(){
+  const q = ($('#logSearch').value || '').trim().toLowerCase();
+  let list = responses.slice().sort((a, b) => (b.controlNo || '').localeCompare(a.controlNo || ''));
+  if(q){
+    list = list.filter(r =>
+      (r.controlNo || '').toLowerCase().includes(q) ||
+      (r.date || '').includes(q) ||
+      serviceTitle(r.serviceCode).toLowerCase().includes(q) ||
+      (r.serviceCode || '').toLowerCase().includes(q) ||
+      (r.suggestion || '').toLowerCase().includes(q) ||
+      String(r.clientType || '').toLowerCase().includes(q) ||
+      String(r.sex || '').toLowerCase().includes(q)
+    );
+  }
+  const body = $('#logBody');
+  $('#logEmpty').classList.remove('hidden');
+  if(list.length === 0){
+    body.innerHTML = '';
+    $('#logEmpty').textContent = responses.length === 0
+      ? 'No responses encoded yet — submit via the public form or load sample records.'
+      : 'No responses match your search.';
+    return;
+  }
+  $('#logEmpty').classList.add('hidden');
+  body.innerHTML = list.map(r => `
+    <tr>
+      <td class="font-mono font-bold text-[12.5px]">${esc(r.controlNo)}</td>
+      <td class="whitespace-nowrap">${fmtDate(r.date)}</td>
+      <td class="whitespace-nowrap text-[12.5px]">${esc(r.clientType)} · ${esc(r.sex)} · ${esc(r.age)}y</td>
+      <td><span class="code-chip">${esc(r.serviceCode)}</span><div class="text-[12.5px] font-semibold">${esc(serviceTitle(r.serviceCode))}</div></td>
+      <td>${sqd0Badge(r.sqd && r.sqd[0])}</td>
+      <td class="text-[12.5px] max-w-[220px] truncate" title="${esc(r.suggestion || '')}">${r.suggestion ? esc(r.suggestion) : '<span style="color:var(--c-muted)">—</span>'}</td>
+      <td class="text-right"><button type="button" class="clay-btn clay-btn-danger !min-h-[34px] !py-1 !px-3 !text-[12px]" data-del="${esc(r.id)}">Delete</button></td>
+    </tr>`).join('');
+}
+
+/* ---------------- Tab 2: Consolidation ---------------- */
+function fillTallyTable(el, rows, n){
+  const sum = rows.reduce((acc, r) => acc + r[1], 0);
+  el.innerHTML =
+    '<thead><tr><th>Option</th><th class="text-right">Frequency</th></tr></thead><tbody>' +
+    rows.map(([label, c]) => `<tr><td class="text-[13px]">${esc(label)}</td><td class="num">${c}</td></tr>`).join('') +
+    `<tr class="hl"><td class="font-extrabold">Sum (Σ)</td><td class="num font-extrabold">${sum}</td></tr>` +
+    `<tr class="hl"><td class="font-extrabold">Total clients (N)</td><td class="num font-extrabold">${n}</td></tr>` +
+    '</tbody>';
+}
+function renderConsolidation(){
+  const code = adminServiceCode;
+  const svc = code ? serviceByCode(code) : null;
+  if(adminPicker && code) adminPicker.set(code);
+
+  if(!svc){
+    $('#consBody').classList.add('hidden');
+    $('#consPlaceholder').classList.remove('hidden');
+    $('#validationBanner').innerHTML = '';
+    $('#consMeta').innerHTML = '';
+    return;
+  }
+  $('#consPlaceholder').classList.add('hidden');
+  $('#consBody').classList.remove('hidden');
+
+  const list = responsesFor(code);
+  const n = list.length;
+  const v = validateService(list);
+  const st = serviceStatus(code);
+  const overall = overallStat(list, 1, 8);
+
+  $('#consMeta').innerHTML = `
+    <span class="cat ${svc.category === 'External' ? 'cat-ext' : 'cat-int'}">${svc.category}</span>
+    <span class="code-chip">${esc(svc.code)}</span>
+    <b class="text-[14.5px]">${esc(svc.title)}</b>
+    <span class="badge badge-info">N = ${n}</span>
+    <span class="badge ${n > 0 ? (overall.score >= 80 ? 'badge-ok' : 'badge-warn') : 'badge-slate'}">SQD 1–8: ${n > 0 ? overall.score.toFixed(1) + '%' : '—'}</span>
+    <span class="badge ${st.cls}">${st.label}</span>`;
+
+  // validation guard
+  const vb = $('#validationBanner');
+  if(n === 0){
+    vb.innerHTML = `<div class="clay-card p-4 flex items-center gap-3"><span class="badge badge-slate">N = 0</span><b class="text-sm" style="color:var(--c-muted)">No responses yet for this service — nothing to validate.</b></div>`;
+  } else if(v.ok){
+    vb.innerHTML = `<div class="clay-card p-4 flex items-center gap-3 flex-wrap" style="background:rgba(5,150,105,.14), var(--c-card);">
+      <span class="badge badge-ok" style="font-size:13px">✔ VALID (Σ = N)</span>
+      <b class="text-sm">Every question sums exactly to the total surveyed clients — <span class="font-mono">Σ = N = ${n}</span>. Ready for encoding.</b>
+    </div>`;
+  } else {
+    vb.innerHTML = `<div class="clay-card p-4" style="background:rgba(220,38,38,.12), var(--c-card);">
+      <div class="flex items-center gap-3 flex-wrap"><span class="badge badge-bad" style="font-size:13px">✖ MISMATCH</span>
+      <b class="text-sm">These items do not sum to N = ${n}:</b></div>
+      <ul class="text-[13px] mt-2 list-disc pl-5" style="color:#b91c1c">${v.fails.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  // tally tables
+  fillTallyTable($('#tallyClientType'), CLIENT_TYPES.map(t => [t, list.filter(r => r.clientType === t).length]), n);
+  fillTallyTable($('#tallySex'), SEXES.map(s => [s, list.filter(r => r.sex === s).length]), n);
+  fillTallyTable($('#tallyCC1'), CC1_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc1 === i+1).length]), n);
+  fillTallyTable($('#tallyCC2'), CC2_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc2 === i+1).length]), n);
+  fillTallyTable($('#tallyCC3'), CC3_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc3 === i+1).length]), n);
+
+  // SQD tally
+  $('#tallySQDBody').innerHTML = SQD_STATEMENTS.map((stmt, i) => {
+    const st2 = dimStat(list, i);
+    const c = st2.c;
+    return `<tr>
+      <td class="text-[12.5px]"><span class="sqd-tag mr-1.5" style="min-width:44px">SQD ${i}</span>${esc(stmt)}</td>
+      <td class="num">${c[5]}</td><td class="num">${c[4]}</td><td class="num">${c[3]}</td>
+      <td class="num">${c[2]}</td><td class="num">${c[1]}</td><td class="num">${c[0]}</td>
+      <td class="num font-extrabold">${st2.n}</td>
+      <td class="num font-extrabold" style="color:${st2.score >= 80 ? '#047857' : (st2.score >= 60 ? '#b45309' : '#b91c1c')}">${st2.score.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+
+  // submission meta
+  const meta = $('#submitMeta');
+  if(svc.status && svc.status.submitted){
+    meta.classList.remove('hidden');
+    meta.innerHTML = `<div class="clay-well p-3.5 text-[13px]">
+      ✅ <b>Submitted</b> — consolidated via <span class="font-mono font-bold">${esc(svc.status.email || '—')}</span>
+      on <b>${new Date(svc.status.at).toLocaleString()}</b>.
+      <span class="hint">One submission per declared service; use Mark Submitted again to update the stamp.</span>
+    </div>`;
+  } else {
+    meta.classList.add('hidden');
+    meta.innerHTML = '';
+  }
+}
+function buildTallyText(){
+  const code = adminServiceCode;
+  if(!code) return '';
+  const svc = serviceByCode(code);
+  const list = responsesFor(code);
+  const n = list.length;
+  const v = validateService(list);
+  const lines = [];
+  lines.push('DEPED FY 2026 ARTA CSM — PER-SERVICE CONSOLIDATION TALLY');
+  lines.push('PSA Approval No.: ' + PSA_NO);
+  lines.push('School/Office: ' + entity.name);
+  lines.push('Service: ' + svc.code + ' — ' + svc.title);
+  lines.push('N (total surveyed clients): ' + n);
+  lines.push('Validation: ' + (v.ok ? 'VALID (Σ = N)' : 'MISMATCH — ' + v.fails.join('; ')));
+  lines.push('');
+  const block = (title, rows) => {
+    lines.push(title);
+    rows.forEach(([l, c]) => lines.push('  ' + l + ': ' + c));
+    lines.push('  Sum: ' + rows.reduce((a, r) => a + r[1], 0));
+    lines.push('');
+  };
+  block('CLIENT TYPE', CLIENT_TYPES.map(t => [t, list.filter(r => r.clientType === t).length]));
+  block('SEX', SEXES.map(s => [s, list.filter(r => r.sex === s).length]));
+  block('CC1', CC1_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc1 === i+1).length]));
+  block('CC2', CC2_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc2 === i+1).length]));
+  block('CC3', CC3_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc3 === i+1).length]));
+  lines.push('SQD 0–8 (SA / A / NAD / D / SD / N/A / Sum / Score %)');
+  SQD_STATEMENTS.forEach((stmt, i) => {
+    const st = dimStat(list, i), c = st.c;
+    lines.push(`  SQD ${i} | SA ${c[5]} | A ${c[4]} | NAD ${c[3]} | D ${c[2]} | SD ${c[1]} | N/A ${c[0]} | Sum ${st.n} | ${st.score.toFixed(1)}%  — ${stmt}`);
+  });
+  const ov = overallStat(list, 1, 8);
+  lines.push('');
+  lines.push('OVERALL CSM SCORE (SQD 1–8): ' + ov.score.toFixed(1) + '% — ' + adjectival(ov.score).label);
+  lines.push('Generated: ' + new Date().toLocaleString());
+  return lines.join('\n');
+}
+async function copyTally(){
+  const text = buildTallyText();
+  if(!text){ showToast('Select a service first.'); return; }
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('📋 Tally copied to clipboard');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); showToast('📋 Tally copied to clipboard'); }
+    catch(err){ showToast('⚠ Copy failed — select and copy manually.'); }
+    ta.remove();
+  }
+}
+function markSubmitted(){
+  const code = adminServiceCode;
+  if(!code){ showToast('Select a service first.'); return; }
+  const list = responsesFor(code);
+  if(list.length === 0){ showToast('⚠ No responses to consolidate for this service yet.'); return; }
+  const svc = serviceByCode(code);
+  const email = (entity.email || '').trim();
+  if(!/@deped\.gov\.ph$/i.test(email)){
+    showToast('⚠ Set a valid @deped.gov.ph SPAC email in Settings first.');
+    switchTab('settings');
+    return;
+  }
+  svc.status = { submitted:true, email, at:new Date().toISOString() };
+  persistServices();
+  renderAdmin();
+  showToast('🚀 ' + code + ' marked as submitted via ' + email);
+}
+
+/* ---------------- Tab 3: Tracker ---------------- */
+function renderTracker(){
+  const submitted = services.filter(s => s.status && s.status.submitted).length;
+  const nodata = services.filter(s => responsesFor(s.code).length === 0).length;
+  const ready = services.length - submitted - nodata;
+  $('#trackerSummary').innerHTML = `
+    <span class="badge badge-ok">✔ Submitted ${submitted}</span>
+    <span class="badge badge-warn">● Ready ${ready}</span>
+    <span class="badge badge-slate">○ No Data ${nodata}</span>`;
+  $('#trackerBody').innerHTML = services.map(svc => {
+    const list = responsesFor(svc.code);
+    const v = validateService(list);
+    const ov = overallStat(list, 1, 8);
+    const st = serviceStatus(svc.code);
+    return `<tr>
+      <td><span class="code-chip">${svc.code}</span></td>
+      <td class="text-[13px] font-semibold">${esc(svc.title)}${svc.custom ? ' <span class="badge badge-purple">renamed</span>' : ''}</td>
+      <td class="num">${list.length}</td>
+      <td>${list.length === 0
+        ? '<span class="badge badge-slate">— n/a</span>'
+        : (v.ok ? '<span class="badge badge-ok">✓ Σ=N</span>' : `<span class="badge badge-bad" title="${esc(v.fails.join('; '))}">✗ Err</span>`)}</td>
+      <td class="num font-extrabold">${list.length ? ov.score.toFixed(1) + '%' : '—'}</td>
+      <td><span class="badge ${st.cls}"><span class="dot ${st.dot}"></span>${st.label}</span></td>
+      <td class="text-right whitespace-nowrap">
+        <button type="button" class="clay-btn clay-btn-ghost !min-h-[34px] !py-1 !px-3 !text-[12px]" data-tally="${svc.code}">Tally</button>
+        <button type="button" class="clay-btn clay-btn-ghost !min-h-[34px] !py-1 !px-3 !text-[12px]" data-rename="${svc.code}">Rename</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+let renameCode = null;
+function openRename(code){
+  renameCode = code;
+  const svc = serviceByCode(code);
+  $('#renameCode').textContent = code + ' · current: ' + svc.title;
+  $('#renameInput').value = svc.title;
+  $('#renameModal').classList.remove('hidden');
+  setTimeout(()=>{ $('#renameInput').focus(); $('#renameInput').select(); }, 60);
+}
+function saveRename(){
+  if(!renameCode) return;
+  const val = $('#renameInput').value.trim();
+  if(!val){ showToast('Title cannot be empty.'); return; }
+  const svc = serviceByCode(renameCode);
+  svc.title = val;
+  svc.custom = true;
+  persistServices();
+  $('#renameModal').classList.add('hidden');
+  if(publicPicker) publicPicker.refresh();
+  if(adminPicker) adminPicker.refresh();
+  renderAdmin();
+  showToast('✏️ Service renamed');
+}
+
+/* ---------------- Tab 4: CSV exports & print ---------------- */
+function exportRawCsv(){
+  const head = ['Control No.','Date','Client Type','Sex','Age','Region','Service Code','Declared Service',
+    'CC1','CC2','CC3', ...SQD_STATEMENTS.map((_, i) => 'SQD' + i), 'Suggestion','Submitted At'];
+  const rows = responses.map(r => [
+    r.controlNo, r.date, r.clientType, r.sex, r.age, r.region, r.serviceCode, serviceTitle(r.serviceCode),
+    `${r.cc1}. ${CC1_OPTS[r.cc1-1] || ''}`, `${r.cc2}. ${CC2_OPTS[r.cc2-1] || ''}`, `${r.cc3}. ${CC3_OPTS[r.cc3-1] || ''}`,
+    ...(r.sqd || []).map((v, i) => `${v} (${(SCALE.find(s => s.v === v) || {}).l || '?'})`),
+    r.suggestion || '', r.submittedAt || ''
+  ]);
+  downloadFile('DepEd_FY2026_CSM_PAS-PAAC_Raw.csv', 'text/csv', csvRows([head, ...rows]));
+  showToast('⬇ Raw CSV downloaded (' + responses.length + ' rows)');
+}
+function exportConsolidatedCsv(){
+  const sqdCols = [];
+  for(let i = 0; i < 9; i++) ['SA','A','NAD','D','SD','NA','Sum','Score%'].forEach(m => sqdCols.push(`SQD${i}_${m}`));
+  const head = ['Code','Declared Service','Category','N','Validation',
+    'CT_Citizen','CT_Business','CT_Government','Sex_Male','Sex_Female',
+    'CC1_1','CC1_2','CC1_3','CC1_4','CC2_1','CC2_2','CC2_3','CC2_4','CC2_5','CC3_1','CC3_2','CC3_3','CC3_4',
+    ...sqdCols, 'Overall_SQM_1_8_%','Adjectival','Status','Submitted_Email','Submitted_At'];
+  const rows = services.map(svc => {
+    const list = responsesFor(svc.code);
+    const v = validateService(list);
+    const ov = overallStat(list, 1, 8);
+    const st = serviceStatus(svc.code);
+    const cts = CLIENT_TYPES.map(t => list.filter(r => r.clientType === t).length);
+    const sexes = SEXES.map(s => list.filter(r => r.sex === s).length);
+    const cc1 = [1,2,3,4].map(x => list.filter(r => r.cc1 === x).length);
+    const cc2 = [1,2,3,4,5].map(x => list.filter(r => r.cc2 === x).length);
+    const cc3 = [1,2,3,4].map(x => list.filter(r => r.cc3 === x).length);
+    const sqd = [];
+    for(let i = 0; i < 9; i++){
+      const s = dimStat(list, i), c = s.c;
+      sqd.push(c[5], c[4], c[3], c[2], c[1], c[0], s.n, s.score.toFixed(1));
+    }
+    return [svc.code, svc.title, svc.category, list.length, v.ok ? 'VALID' : 'MISMATCH',
+      ...cts, ...sexes, ...cc1, ...cc2, ...cc3, ...sqd,
+      list.length ? ov.score.toFixed(1) : '', list.length ? adjectival(ov.score).label : '',
+      st.label.toUpperCase(), (svc.status && svc.status.email) || '', (svc.status && svc.status.at) || ''];
+  });
+  downloadFile('DepEd_FY2026_CSM_24Service_Consolidated.csv', 'text/csv', csvRows([head, ...rows]));
+  showToast('⬇ Consolidated CSV downloaded (24 services)');
+}
+function buildPrintArea(){
+  const n = responses.length;
+  const overall = overallStat(responses, 1, 8);
+  const s0 = dimStat(responses, 0);
+  const aware = responses.filter(r => [1,2,3].includes(r.cc1)).length;
+  const submitted = services.filter(s => s.status && s.status.submitted).length;
+  const adj = n ? adjectival(overall.score) : { label:'—' };
+
+  const sqdRows = SQD_STATEMENTS.map((stmt, i) => {
+    const s = dimStat(responses, i), c = s.c;
+    return `<tr><td><b>SQD ${i}</b> ${esc(stmt)}</td>
+      <td class="num">${c[5]}</td><td class="num">${c[4]}</td><td class="num">${c[3]}</td>
+      <td class="num">${c[2]}</td><td class="num">${c[1]}</td><td class="num">${c[0]}</td>
+      <td class="num">${s.n}</td><td class="num"><b>${s.score.toFixed(1)}%</b></td></tr>`;
+  }).join('');
+
+  const svcRows = services.map(svc => {
+    const list = responsesFor(svc.code);
+    const v = validateService(list);
+    const ov = overallStat(list, 1, 8);
+    const st = serviceStatus(svc.code);
+    return `<tr><td>${svc.code}</td><td>${esc(svc.title)}</td><td class="num">${list.length}</td>
+      <td>${list.length === 0 ? '—' : (v.ok ? '✓ Σ=N' : '✗ Err')}</td>
+      <td class="num">${list.length ? ov.score.toFixed(1) + '%' : '—'}</td>
+      <td>${st.label}</td></tr>`;
+  }).join('');
+
+  const ccDist = (title, opts, getter) => {
+    const rows = opts.map((o, i) => `<tr><td>${i+1}. ${esc(o)}</td><td class="num">${list0(getter, i+1)}</td></tr>`).join('');
+    return `<h3>${title}</h3><table>${rows}</table>`;
+    function list0(getter, val){ return responses.filter(r => getter(r) === val).length; }
+  };
+
+  $('#printArea').innerHTML = `
+    <div class="p-head">
+      <img src="${logoSrc()}" alt="Logo"/>
+      <div>
+        <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase">Republic of the Philippines · Department of Education</div>
+        <div class="p-title">${esc(entity.name)}</div>
+        <div style="font-size:11px">${esc(entity.address)}</div>
+        <div style="font-size:11px">${esc(entity.line)}</div>
+      </div>
+      <div style="margin-left:auto;text-align:right;font-size:10.5px;line-height:1.6">
+        <b>School ID:</b> ${esc(entity.schoolId)}<br/>
+        <b>PSA Approval No.:</b> ${PSA_NO}<br/>
+        <b>Survey form:</b> ARTA CSM (FY 2026)<br/>
+        <b>SPAC/Focal:</b> ${esc(entity.spac)}<br/>
+        <b>Printed:</b> ${new Date().toLocaleString()}
+      </div>
+    </div>
+
+    <div class="p-card">
+      <h3>FY 2026 Client Satisfaction Measurement — Official Consolidated Summary</h3>
+      <table>
+        <tr><th>Indicator</th><th>Value</th><th>Remarks</th></tr>
+        <tr><td>Overall CSM Score (SQD 1–8)</td><td class="num"><b>${n ? overall.score.toFixed(1) + '%' : '—'}</b></td><td>${n ? adj.label : 'No data'} · benchmark ≥ 80.0%</td></tr>
+        <tr><td>SQD 0 Overall Satisfaction</td><td class="num"><b>${n ? s0.score.toFixed(1) + '%' : '—'}</b></td><td>${n ? adjectival(s0.score).label : 'No data'}</td></tr>
+        <tr><td>Total Responses Encoded</td><td class="num"><b>${n}</b></td><td>CC Awareness: ${n ? ((aware/n)*100).toFixed(1) + '%' : '—'}</td></tr>
+        <tr><td>Services Submitted (FY26)</td><td class="num"><b>${submitted} / ${services.length}</b></td><td>1 consolidated submission per declared service</td></tr>
+      </table>
+    </div>
+
+    <div class="p-card">
+      <h3>Service Quality Dimensions — Frequency &amp; Score (SA / A / NAD / D / SD / N/A)</h3>
+      <table>
+        <thead><tr><th>Statement</th><th>SA</th><th>A</th><th>NAD</th><th>D</th><th>SD</th><th>N/A</th><th>Sum</th><th>Score %</th></tr></thead>
+        <tbody>${sqdRows}</tbody>
+      </table>
+    </div>
+
+    <div class="p-card">
+      <h3>Citizen's Charter (CC1–CC3) Audit</h3>
+      ${ccDist('CC1 — Awareness of the Citizen\'s Charter', CC1_OPTS, r => r.cc1)}
+      <div style="height:6px"></div>
+      ${ccDist('CC2 — Visibility of the Citizen\'s Charter', CC2_OPTS, r => r.cc2)}
+      <div style="height:6px"></div>
+      ${ccDist('CC3 — Helpfulness of the Citizen\'s Charter', CC3_OPTS, r => r.cc3)}
+    </div>
+
+    <div class="p-card">
+      <h3>24 Declared Services — Consolidation Status</h3>
+      <table>
+        <thead><tr><th>Code</th><th>Declared Service</th><th>N</th><th>Validation</th><th>SQD 1–8</th><th>Status</th></tr></thead>
+        <tbody>${svcRows}</tbody>
+      </table>
+    </div>
+
+    <div class="p-sig">
+      <div><div class="role">Prepared &amp; Consolidated by:<br/>SPAC / Focal Person</div><div class="name">${esc(entity.spac)}</div></div>
+      <div><div class="role">Noted &amp; Approved by:<br/>School Head / Principal</div><div class="name">&nbsp;</div></div>
+    </div>
+    <div class="p-foot">
+      ${esc(entity.name)} · ${esc(entity.address)} · School ID ${esc(entity.schoolId)} · Official email ${esc(entity.email)}<br/>
+      DepEd FY 2026 ARTA Client Satisfaction Measurement Portal · PSA Approval No. ${PSA_NO} · Generated ${new Date().toLocaleString()}
+    </div>`;
+}
+function printReport(){
+  buildPrintArea();
+  window.print();
+}
+
+/* ---------------- Tab 5: Settings ---------------- */
+function renderSettings(){
+  // theme swatches
+  $('#themeSwatches').innerHTML = THEMES.map(t => `
+    <button type="button" class="clay-btn ${prefs.theme === t.id ? 'clay-btn-primary' : 'clay-btn-ghost'} !justify-start !text-[12px] !px-3" data-theme-set="${t.id}" title="${t.name}">
+      <span style="width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,${t.c1},${t.c2});flex:none;box-shadow:inset 1px 1px 2px rgba(255,255,255,.6)"></span>
+      <span class="truncate">${t.name}</span>
+    </button>`).join('');
+  // background swatches
+  $('#bgSwatches').innerHTML = BG_PRESETS.map(b => `
+    <button type="button" class="clay-btn ${prefs.bg === b.id ? 'clay-btn-primary' : 'clay-btn-ghost'} !justify-start !text-[12px] !px-3" data-bg-set="${b.id}">
+      <span class="flex-none">${b.emoji}</span><span class="truncate">${b.name}</span>
+    </button>`).join('');
+  $('#bgOpacity').value = prefs.opacity || 35;
+  $('#bgOpacityVal').textContent = (prefs.opacity || 35) + '%';
+  // dataset stats
+  let bytes = 0;
+  try{ bytes = (localStorage.getItem(K.responses) || '').length + (localStorage.getItem(K.services) || '').length; }catch(e){}
+  $('#dsStats').textContent = `${responses.length} responses · ${services.length} services · ~${(bytes/1024).toFixed(1)} KB in localStorage`;
+}
+function bindSettings(){
+  // entity inputs (live)
+  const map = { entName:'name', entAddress:'address', entLine:'line', entSchoolId:'schoolId', entSpac:'spac', entEmail:'email' };
+  Object.keys(map).forEach(id => {
+    const el = $('#' + id);
+    el.value = entity[map[id]] || '';
+    el.addEventListener('input', () => {
+      entity[map[id]] = el.value;
+      store.set(K.entity, entity);
+      applyEntity();
+      if(id === 'entEmail' && el.value && !/@deped\.gov\.ph$/i.test(el.value)){
+        el.style.boxShadow = 'inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.55)';
+      } else { el.style.boxShadow = ''; }
+    });
+  });
+  // logo upload / reset
+  $('#entLogoFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(file.size > 1_800_000){ showToast('⚠ Image too large — max 1.8 MB.'); e.target.value = ''; return; }
+    const fr = new FileReader();
+    fr.onload = () => { entity.logo = fr.result; store.set(K.entity, entity); applyEntity(); showToast('🏫 Logo updated'); };
+    fr.readAsDataURL(file);
+    e.target.value = '';
+  });
+  $('#btnLogoReset').addEventListener('click', () => { entity.logo = ''; store.set(K.entity, entity); applyEntity(); showToast('Logo reset to crest'); });
+
+  // theme + background studio (delegated)
+  $('#tab-settings').addEventListener('click', e => {
+    const th = e.target.closest('[data-theme-set]');
+    if(th){
+      prefs.theme = th.dataset.themeSet; store.set(K.prefs, prefs);
+      applyTheme(); renderSettings(); showToast('🎨 Theme: ' + (THEMES.find(t => t.id === prefs.theme) || {}).name);
+      return;
+    }
+    const bg = e.target.closest('[data-bg-set]');
+    if(bg){
+      const id = bg.dataset.bgSet;
+      if(id === 'custom' && !prefs.customBg){
+        prefs.bg = 'custom'; store.set(K.prefs, prefs); applyBg(); renderSettings();
+        showToast('📷 Upload a custom clay photo below');
+        return;
+      }
+      prefs.bg = id; store.set(K.prefs, prefs); applyBg(); renderSettings();
+      showToast('🖼️ Background: ' + (BG_PRESETS.find(b => b.id === id) || {}).name);
+    }
+  });
+  $('#bgOpacity').addEventListener('input', e => {
+    prefs.opacity = parseInt(e.target.value, 10) || 35;
+    store.set(K.prefs, prefs);
+    applyBg();
+    $('#bgOpacityVal').textContent = prefs.opacity + '%';
+  });
+  $('#bgFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(file.size > 1_800_000){ showToast('⚠ Image too large — max 1.8 MB.'); e.target.value = ''; return; }
+    const fr = new FileReader();
+    fr.onload = () => {
+      prefs.customBg = fr.result; prefs.bg = 'custom';
+      store.set(K.prefs, prefs); applyBg(); renderSettings();
+      showToast('📷 Custom clay photo applied');
+    };
+    fr.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  // credentials
+  $('#btnSaveCreds').addEventListener('click', () => {
+    const msg = $('#credMsg');
+    const cur = $('#curPass').value;
+    const u = $('#newUser').value.trim();
+    const p = $('#newPass').value;
+    const fail = text => { msg.textContent = text; msg.classList.remove('hidden'); };
+    msg.classList.add('hidden');
+    if(cur !== adminCreds.pass){ fail('✖ Current password is incorrect.'); return; }
+    if(p && p.length < 6){ fail('✖ New password must be at least 6 characters.'); return; }
+    if(!p && !u){ fail('✖ Enter a new username or a new password (min. 6 chars).'); return; }
+    if(u) adminCreds.user = u;
+    if(p) adminCreds.pass = p;
+    store.set(K.admin, adminCreds);
+    $('#curPass').value = ''; $('#newUser').value = ''; $('#newPass').value = '';
+    showToast('🔑 Credentials updated — use them at next login');
+  });
+
+  // dataset management
+  $('#btnSeed').addEventListener('click', () => { $('#clearConfirm').classList.add('hidden'); $('#seedConfirm').classList.remove('hidden'); });
+  $('#seedNo').addEventListener('click', () => $('#seedConfirm').classList.add('hidden'));
+  $('#seedYes').addEventListener('click', () => {
+    responses = makeSampleResponses();
+    controlCounter = 33;
+    store.set(K.control, controlCounter);
+    persistResponses();
+    $('#seedConfirm').classList.add('hidden');
+    renderAdmin();
+    if(publicPicker) publicPicker.refresh();
+    showToast('🌱 Loaded 32 sample records');
+  });
+  $('#btnClearAll').addEventListener('click', () => { $('#seedConfirm').classList.add('hidden'); $('#clearConfirm').classList.remove('hidden'); });
+  $('#clearNo').addEventListener('click', () => $('#clearConfirm').classList.add('hidden'));
+  $('#clearYes').addEventListener('click', () => {
+    responses = [];
+    persistResponses();
+    $('#clearConfirm').classList.add('hidden');
+    renderAdmin();
+    if(publicPicker) publicPicker.refresh();
+    resetForm(false);
+    showToast('🗑️ All responses cleared');
+  });
+}
+
+/* ---------------- Countdown ---------------- */
+function tickCountdown(){
+  const diff = DEADLINE - new Date();
+  const set = (id, v) => { const el = $(id); if(el) el.textContent = v; };
+  if(diff <= 0){
+    set('#cdD','0'); set('#cdH','0'); set('#cdM','0'); set('#cdS','0');
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor(diff / 3600000) % 24;
+  const m = Math.floor(diff / 60000) % 60;
+  const s = Math.floor(diff / 1000) % 60;
+  set('#cdD', String(d)); set('#cdH', String(h).padStart(2,'0'));
+  set('#cdM', String(m).padStart(2,'0')); set('#cdS', String(s).padStart(2,'0'));
+}
+
+/* ---------------- Global wiring & init ---------------- */
+function wireEvents(){
+  // header / auth
+  $('#btnAdminLogin').addEventListener('click', openLogin);
+  $('#footerAdmin').addEventListener('click', openLogin);
+  $('#btnLoginCancel').addEventListener('click', closeLogin);
+  $('#btnLogin').addEventListener('click', attemptLogin);
+  $('#loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') attemptLogin(); });
+  $('#loginUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('#loginPass').focus(); });
+  $('#btnTogglePass').addEventListener('click', () => {
+    const inp = $('#loginPass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    $('#btnTogglePass').textContent = inp.type === 'password' ? '👁️' : '🙈';
+  });
+  $('#loginModal').addEventListener('click', e => { if(e.target === $('#loginModal')) closeLogin(); });
+  $('#btnPreviewForm').addEventListener('click', () => setView('public'));
+  $('#btnSignOut').addEventListener('click', signOut);
+  $('#returnPill').addEventListener('click', () => setView('admin'));
+
+  // tabs
+  $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // overview: search + delete
+  $('#logSearch').addEventListener('input', renderLog);
+  $('#logBody').addEventListener('click', e => {
+    const del = e.target.closest('[data-del]');
+    if(!del) return;
+    const id = del.dataset.del;
+    if(confirm('Delete this response permanently?')){
+      responses = responses.filter(r => r.id !== id);
+      persistResponses();
+      renderAdmin();
+      if(publicPicker) publicPicker.refresh();
+      showToast('🗑️ Response deleted');
+    }
+  });
+
+  // consolidation actions
+  $('#btnCopyTally').addEventListener('click', copyTally);
+  $('#btnMarkSubmitted').addEventListener('click', markSubmitted);
+
+  // tracker actions (delegated)
+  $('#trackerBody').addEventListener('click', e => {
+    const t = e.target.closest('[data-tally]');
+    if(t){
+      adminServiceCode = t.dataset.tally;
+      switchTab('consolidation');
+      if(adminPicker) adminPicker.set(adminServiceCode);
+      renderConsolidation();
+      showToast('🧮 Tally opened for ' + adminServiceCode);
+      return;
+    }
+    const r = e.target.closest('[data-rename]');
+    if(r) openRename(r.dataset.rename);
+  });
+  $('#renameCancel').addEventListener('click', () => $('#renameModal').classList.add('hidden'));
+  $('#renameSave').addEventListener('click', saveRename);
+  $('#renameInput').addEventListener('keydown', e => { if(e.key === 'Enter') saveRename(); });
+  $('#renameModal').addEventListener('click', e => { if(e.target === $('#renameModal')) $('#renameModal').classList.add('hidden'); });
+
+  // exports
+  $('#btnCsvRaw').addEventListener('click', exportRawCsv);
+  $('#btnCsvConsolidated').addEventListener('click', exportConsolidatedCsv);
+  $('#btnPrint').addEventListener('click', printReport);
+  window.addEventListener('beforeprint', buildPrintArea);
+}
+
+function init(){
+  loadAll();
+  applyTheme();
+  applyBg();
+  applyEntity();
+  initPublicForm();
+  adminPicker = createPicker({
+    mount:'#adminPicker', mode:'admin',
+    onChange(code){ adminServiceCode = code; renderConsolidation(); }
+  });
+  wireEvents();
+  bindSettings();
+  renderSettings();
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+  if(isAuthed()) setView('admin');
+  else setView('public');
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
