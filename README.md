@@ -1,1 +1,42 @@
 # CSM2026
+
+DepEd FY 2026 ARTA Client Satisfaction Measurement (CSM) Portal & Admin Consolidation Dashboard — a self-contained single-file web app (`index.html`) with a public ARTA-2242-3 survey form and a password-protected admin consolidation portal.
+
+**Run it:** open `index.html` directly, or serve the folder (`python3 -m http.server`). Admin login: `admin` / `deped2026`.
+
+---
+
+## Multi-school deployment & data isolation
+
+The portal stores everything in browser `localStorage`. That storage is scoped **per browser + per origin** (and one shared bucket per machine for `file://` pages), so by default two schools using the same browser would share one key space. The app therefore **namespaces every dataset under a school instance code**:
+
+```
+csm26::instance              ← which instance this browser is pinned to
+csm26::<instance>::responses ← survey responses (isolated per school)
+csm26::<instance>::services  ← 24 declared services + submit status
+csm26::<instance>::entity    ← school name, address, logo, SPAC email
+csm26::<instance>::prefs     ← theme / background settings
+csm26::<instance>::admin     ← admin credentials (per school)
+```
+
+Schools on **different computers never share data** (localStorage never syncs), and on a **shared browser/PC** each school's data stays in its own namespace — nothing merges or overwrites.
+
+### Ways to deploy for many schools
+
+| Strategy | How | Isolation |
+|---|---|---|
+| **1. Instance codes (built-in)** | Same file for everyone; pin a school with `index.html?school=<code>` (e.g. `?school=114601`) or switch in **Admin → Settings → Data Isolation** | Key-level namespace on any browser |
+| **2. One host per school** | Deploy the same `index.html` to a separate Vercel project/subdomain per school (e.g. `aklan-es.vercel.app`) | Full origin separation — strongest |
+| **3. Backups** | Settings → Dataset → **Export/Import Backup (.json)** — import offers *Replace* or *Merge (dedupe by Control No.)*, applied only to the active instance | Moving data between devices without mixing |
+| **4. Central collection** | localStorage never aggregates across machines: use **Tab 4 CSV exports** (one consolidated file per declared service) for division submission | Server-side by design |
+
+Notes:
+
+- A `?school=` link always pins that instance (safe for division-wide bookmarks); in-app switches clear the parameter so the stored choice wins.
+- Legacy flat keys (`csm26_responses`, …) from earlier versions are migrated automatically into the active instance on first load.
+- Fresh instances are seeded with 32 demo records — run **Clear All Responses** before real encoding.
+- Admin credentials are per-instance and per-browser (sessionStorage), so they are not included in JSON backups.
+
+## Test suites
+
+Regression tests (jsdom) live outside the repo and cover the public form, admin engine, and instance isolation — 162 automated checks in total.

@@ -501,7 +501,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
   <!-- FOOTER -->
   <footer id="siteFooter" class="pb-10 pt-2">
     <div class="max-w-4xl mx-auto px-4 text-center text-[12.5px] leading-relaxed" style="color:var(--c-muted)">
-      <p><b id="ftName" style="color:var(--c-text)">Schools Division of Aklan — Sample Elementary School</b> · FY 2026 DepEd ARTA Client Satisfaction Measurement Portal</p>
+      <p><b id="ftName" style="color:var(--c-text)">Schools Division of Aklan — Sample Elementary School</b> · FY 2026 DepEd ARTA Client Satisfaction Measurement Portal · <span class="font-mono font-bold" style="font-size:11px" id="ftInstance"></span></p>
       <p class="mt-1">PSA Approval No. ARTA-2242-3 · RA 11032 Compliance · <button type="button" id="footerAdmin" class="ghost-link">Admin Portal</button></p>
     </div>
   </footer>
@@ -523,6 +523,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="badge badge-ok" id="admSessionBadge">● Session active</span>
           <span class="badge badge-info" id="admRespBadge">0 responses</span>
+          <span class="badge badge-slate" id="admInstanceBadge">🗄️ instance</span>
         </div>
       </div>
       <nav class="tab-nav mt-5" role="tablist" aria-label="Admin sections">
@@ -758,6 +759,32 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
     <div id="tab-settings" class="tab-pane hidden">
       <div class="grid lg:grid-cols-2 gap-5">
 
+        <!-- multi-school data isolation -->
+        <div class="clay-card p-5 sm:p-6 lg:col-span-2" id="isolationCard">
+          <div class="flex flex-wrap items-center gap-3 justify-between">
+            <h3 class="section-title">🛡️ Data Isolation for Multi-School Use</h3>
+            <span class="badge badge-info" id="instBadge">instance: local</span>
+          </div>
+          <p class="hint mt-1.5 max-w-4xl">
+            Every browser keeps data on its own device, so schools on <b>different computers never share data</b>.
+            On a <b>shared browser or PC</b> (or a downloaded <span class="font-mono">file://</span> copy), each school's dataset is
+            namespaced under its own instance code — responses, branding, credentials and admin password all live in separate
+            key spaces, so two schools can <b>never merge or overwrite each other's data</b>.
+          </p>
+          <code class="block clay-well p-3 mt-3 text-[12px] font-mono overflow-x-auto" id="nsPreview">csm26::local::responses</code>
+          <ul class="text-[13px] mt-3 list-disc pl-5" style="color:var(--c-muted)">
+            <li><b>Pin a school via link:</b> <span class="font-mono">index.html?school=&lt;code&gt;</span> — always opens that instance (safe for division-wide bookmarks).</li>
+            <li><b>Switch instances here:</b> the current dataset stays saved under its own code and is shown again when you switch back.</li>
+            <li>Fresh instances start with 32 demo records — run <b>Clear All Responses</b> below before real encoding.</li>
+          </ul>
+          <div class="flex flex-wrap gap-2.5 mt-4">
+            <input id="instInput" class="clay-input flex-1 min-w-[210px]" placeholder="New instance code — e.g. 114601 or kalibo-es" maxlength="32"/>
+            <button type="button" id="btnUseSchoolId" class="clay-btn clay-btn-ghost">🏫 Use School ID</button>
+            <button type="button" id="btnSwitchInst" class="clay-btn clay-btn-primary">Switch Instance</button>
+          </div>
+          <div id="instConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]"></div>
+        </div>
+
         <!-- entity personalization -->
         <div class="clay-card p-5 sm:p-6">
           <h3 class="section-title">🏫 School / Entity Personalization</h3>
@@ -842,6 +869,13 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
               <button id="btnSeed" class="clay-btn clay-btn-ghost">🌱 Load 32 Sample Records</button>
               <button id="btnClearAll" class="clay-btn clay-btn-danger">🗑️ Clear All Responses</button>
             </div>
+            <div class="flex flex-wrap gap-3 mt-3">
+              <button id="btnExportBackup" class="clay-btn clay-btn-ghost">⬇ Export Backup (.json)</button>
+              <label class="clay-btn clay-btn-ghost cursor-pointer">⬆ Import Backup (.json)
+                <input type="file" id="importFile" accept="application/json,.json" class="hidden"/>
+              </label>
+            </div>
+            <div id="importConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]"></div>
             <div id="seedConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]">
               <b>Replace the current dataset with 32 fresh sample responses?</b> Existing responses will be lost.
               <div class="flex gap-2.5 mt-2.5">
@@ -927,14 +961,67 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 const PSA_NO = 'ARTA-2242-3';
 const DEADLINE = new Date('2026-12-29T23:59:59');
 const K = {
+  responses: 'responses',
+  services:  'services',
+  entity:    'entity',
+  prefs:     'prefs',
+  admin:     'admin',
+  control:   'control',
+  session:   'session'
+};
+
+/* ---------------- Multi-school instance isolation ----------------
+   localStorage is shared per browser + origin (and one file:// bucket
+   per machine), so every school's dataset is namespaced under its own
+   instance code:   csm26::<instance>::responses  etc.
+   Resolution order: ?school= URL param (pin)  →  stored instance  →  'local'.
+   Legacy flat keys (csm26_responses, …) are migrated once into the
+   active instance so existing data is never orphaned or mixed. */
+const INSTANCE_KEY = 'csm26::instance';
+const LEGACY_KEYS = {
   responses: 'csm26_responses',
   services:  'csm26_services',
   entity:    'csm26_entity',
   prefs:     'csm26_prefs',
   admin:     'csm26_admin',
-  control:   'csm26_control',
-  session:   'csm26_session'
+  control:   'csm26_control'
 };
+let INSTANCE = 'local';
+function nsKey(name){ return 'csm26::' + INSTANCE + '::' + name; }
+function slugify(s){
+  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+}
+function resolveInstance(){
+  let param = '';
+  try{ param = slugify(new URLSearchParams(window.location.search).get('school') || new URLSearchParams(window.location.search).get('instance') || ''); }catch(e){}
+  let stored = null;
+  try{ stored = localStorage.getItem(INSTANCE_KEY); }catch(e){}
+  if(param){
+    if(param !== stored){ try{ localStorage.setItem(INSTANCE_KEY, param); }catch(e){} }
+    return param;
+  }
+  return stored || 'local';
+}
+function migrateLegacyKeys(){
+  Object.keys(LEGACY_KEYS).forEach(name => {
+    try{
+      const cur = localStorage.getItem(nsKey(name));
+      const old = localStorage.getItem(LEGACY_KEYS[name]);
+      if(cur === null && old !== null){
+        localStorage.setItem(nsKey(name), old);
+        localStorage.removeItem(LEGACY_KEYS[name]);
+      }
+    }catch(e){}
+  });
+}
+function setInstance(slug){
+  const s = slugify(slug);
+  if(!s) return false;
+  try{ localStorage.setItem(INSTANCE_KEY, s); }catch(e){ return false; }
+  // reload WITHOUT the query string so the stored instance wins afterwards
+  try{ window.location.href = window.location.pathname; }catch(e){ try{ window.location.reload(); }catch(e2){} }
+  return true;
+}
 
 const SQD_STATEMENTS = [
   'I am satisfied with the service that I availed.',
@@ -1025,11 +1112,11 @@ const CREST = 'data:image/svg+xml;utf8,' + encodeURIComponent(
 <path d="M32 34.6 L32 47" stroke="#cbd5e1" stroke-width="1.2"/>
 </svg>`);
 
-/* ---------------- Storage helpers ---------------- */
+/* ---------------- Storage helpers (per-instance namespaced) ---------------- */
 const store = {
-  get(key, fb){ try{ const raw = localStorage.getItem(key); return raw === null ? fb : JSON.parse(raw); }catch(e){ return fb; } },
-  set(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ showToast('⚠ Storage full — try a smaller image.'); } },
-  del(key){ try{ localStorage.removeItem(key); }catch(e){} }
+  get(name, fb){ try{ const raw = localStorage.getItem(nsKey(name)); return raw === null ? fb : JSON.parse(raw); }catch(e){ return fb; } },
+  set(name, val){ try{ localStorage.setItem(nsKey(name), JSON.stringify(val)); }catch(e){ showToast('⚠ Storage full — try a smaller image.'); } },
+  del(name){ try{ localStorage.removeItem(nsKey(name)); }catch(e){} }
 };
 
 /* ---------------- App state ---------------- */
@@ -1067,7 +1154,8 @@ function showToast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
 }
 function downloadFile(name, mime, content){
-  const blob = new Blob(['\uFEFF' + content], { type: mime + ';charset=utf-8' });
+  const bom = /csv/i.test(mime) ? '\uFEFF' : ''; // Excel BOM for CSV only — JSON must stay parseable
+  const blob = new Blob([bom + content], { type: mime + ';charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
@@ -1214,6 +1302,8 @@ function makeSampleResponses(){
 
 /* ---------------- Load / persist ---------------- */
 function loadAll(){
+  INSTANCE = resolveInstance();
+  migrateLegacyKeys();
   entity = store.get(K.entity, null) || {
     name:'Schools Division of Aklan — Sample Elementary School',
     address:'Poblacion, Kalibo, Aklan',
@@ -1323,7 +1413,7 @@ function applyEntity(){
 }
 
 /* ---------------- Auth & views ---------------- */
-function isAuthed(){ return sessionStorage.getItem(K.session) === '1'; }
+function isAuthed(){ return sessionStorage.getItem(nsKey(K.session)) === '1'; }
 function setView(view, opts){
   opts = opts || {};
   previewing = view === 'public' && isAuthed();
@@ -1349,7 +1439,7 @@ function attemptLogin(){
   const u = $('#loginUser').value.trim();
   const p = $('#loginPass').value;
   if(u === adminCreds.user && p === adminCreds.pass){
-    sessionStorage.setItem(K.session, '1');
+    sessionStorage.setItem(nsKey(K.session), '1');
     closeLogin();
     setView('admin');
     showToast('✅ Welcome to the Admin Portal');
@@ -1362,7 +1452,7 @@ function attemptLogin(){
   }
 }
 function signOut(){
-  sessionStorage.removeItem(K.session);
+  sessionStorage.removeItem(nsKey(K.session));
   previewing = false;
   setView('public');
   showToast('🔒 Signed out — admin session closed');
@@ -1805,6 +1895,7 @@ function switchTab(name){
 }
 function renderAdmin(){
   $('#admRespBadge').textContent = responses.length + ' response' + (responses.length === 1 ? '' : 's');
+  $('#admInstanceBadge').textContent = '🗄️ ' + INSTANCE;
   if(adminPicker) adminPicker.refresh();
   if(activeTab === 'overview') renderOverview();
   else if(activeTab === 'consolidation') renderConsolidation();
@@ -2334,8 +2425,14 @@ function renderSettings(){
   $('#bgOpacityVal').textContent = (prefs.opacity || 35) + '%';
   // dataset stats
   let bytes = 0;
-  try{ bytes = (localStorage.getItem(K.responses) || '').length + (localStorage.getItem(K.services) || '').length; }catch(e){}
-  $('#dsStats').textContent = `${responses.length} responses · ${services.length} services · ~${(bytes/1024).toFixed(1)} KB in localStorage`;
+  try{ bytes = (localStorage.getItem(nsKey('responses')) || '').length + (localStorage.getItem(nsKey('services')) || '').length; }catch(e){}
+  $('#dsStats').textContent = `${responses.length} responses · ${services.length} services · ~${(bytes/1024).toFixed(1)} KB · instance "${INSTANCE}"`;
+  // multi-school instance isolation
+  $('#instBadge').textContent = 'instance: ' + INSTANCE;
+  $('#nsPreview').textContent = 'csm26::' + INSTANCE + '::responses   ·   csm26::' + INSTANCE + '::entity   ·   csm26::' + INSTANCE + '::services   ·   …';
+  $('#instInput').value = '';
+  $('#instConfirm').classList.add('hidden');
+  $('#importConfirm').classList.add('hidden');
 }
 function bindSettings(){
   // entity inputs (live)
@@ -2446,6 +2543,116 @@ function bindSettings(){
     resetForm(false);
     showToast('🗑️ All responses cleared');
   });
+
+  /* ---- multi-school instance isolation ---- */
+  $('#btnUseSchoolId').addEventListener('click', () => {
+    const id = String(entity.schoolId || '').trim();
+    if(!id){ showToast('Set a School ID in the personalization form first.'); return; }
+    $('#instInput').value = id;
+    $('#instInput').focus();
+  });
+  $('#btnSwitchInst').addEventListener('click', () => {
+    const target = slugify($('#instInput').value);
+    const msg = $('#instConfirm');
+    if(target.length < 2){ showToast('Enter at least 2 characters (letters, digits, dash).'); return; }
+    if(target === INSTANCE){ showToast('You are already in instance "' + INSTANCE + '".'); return; }
+    msg.classList.remove('hidden');
+    msg.innerHTML = `Switch from instance <b>${esc(INSTANCE)}</b> (${responses.length} responses) to <b>${esc(target)}</b>?
+      Current data stays saved under <b>${esc(INSTANCE)}</b> and will <b>not</b> be shown after switching.
+      <div class="flex gap-2.5 mt-2.5 flex-wrap">
+        <button type="button" id="instYes" class="clay-btn clay-btn-primary !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Yes, switch instance</button>
+        <button type="button" id="instNo" class="clay-btn clay-btn-ghost !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Cancel</button>
+      </div>`;
+    $('#instYes').addEventListener('click', () => {
+      msg.innerHTML = '<b>Switching…</b>';
+      setInstance(target);
+    });
+    $('#instNo').addEventListener('click', () => msg.classList.add('hidden'));
+  });
+
+  /* ---- per-instance backup export / import ---- */
+  $('#btnExportBackup').addEventListener('click', () => {
+    const payload = {
+      schema: 'csm26-backup-1',
+      instance: INSTANCE,
+      exportedAt: new Date().toISOString(),
+      entity, prefs, responses, services,
+      note: 'Admin credentials are per-browser and are not included.'
+    };
+    downloadFile(`CSM26_backup_${INSTANCE}_${todayStr()}.json`, 'application/json', JSON.stringify(payload, null, 2));
+    showToast('⬇ Backup exported for instance "' + INSTANCE + '"');
+  });
+  $('#importFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      let data = null;
+      try{ data = JSON.parse(String(fr.result).replace(/^\uFEFF/, '')); }catch(err){ data = null; }
+      if(!data || data.schema !== 'csm26-backup-1' || !Array.isArray(data.responses)){
+        showToast('✖ Not a valid CSM26 backup file.');
+        return;
+      }
+      showImportConfirm(data);
+    };
+    fr.readAsText(file);
+    e.target.value = '';
+  });
+}
+
+/* ---------------- Backup import confirm & apply ---------------- */
+function showImportConfirm(data){
+  const box = $('#importConfirm');
+  box.classList.remove('hidden');
+  box.innerHTML = `📥 <b>Import backup</b> — from instance <b>${esc(data.instance || '?')}</b>, exported ${esc(String(data.exportedAt || '').slice(0,10))}:
+    <b>${data.responses.length}</b> responses, <b>${Array.isArray(data.services) ? data.services.length : 0}</b> services.
+    This affects <b>only instance "${esc(INSTANCE)}"</b> — other instances are untouched.
+    <div class="flex gap-2.5 mt-2.5 flex-wrap">
+      <button type="button" id="impReplace" class="clay-btn clay-btn-danger !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Replace current data</button>
+      <button type="button" id="impMerge" class="clay-btn clay-btn-primary !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Merge (dedupe by Control No.)</button>
+      <button type="button" id="impCancel" class="clay-btn clay-btn-ghost !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Cancel</button>
+    </div>
+    <p class="hint mt-2"><b>Replace</b> overwrites this instance's responses/services/branding. <b>Merge</b> only adds responses whose id / Control No. is not already present — it never duplicates and never touches other instances.</p>`;
+
+  $('#impReplace').addEventListener('click', () => {
+    responses = data.responses.slice();
+    if(Array.isArray(data.services) && data.services.length) services = data.services.slice();
+    if(data.entity && typeof data.entity === 'object') entity = Object.assign({}, entity, data.entity);
+    if(data.prefs && typeof data.prefs === 'object') prefs = Object.assign({}, prefs, data.prefs);
+    store.set(K.responses, responses);
+    store.set(K.services, services);
+    store.set(K.entity, entity);
+    store.set(K.prefs, prefs);
+    applyTheme(); applyBg(); applyEntity(); syncEntityFields();
+    renderAdmin();
+    if(publicPicker) publicPicker.refresh();
+    if(adminPicker) adminPicker.refresh();
+    box.classList.add('hidden');
+    showToast('📥 Backup imported (replaced) into instance "' + INSTANCE + '"');
+  });
+  $('#impMerge').addEventListener('click', () => {
+    const seen = new Set(responses.map(r => r.id || (r.controlNo + '|' + r.submittedAt)));
+    let added = 0;
+    (data.responses || []).forEach(r => {
+      const key = r.id || (r.controlNo + '|' + r.submittedAt);
+      if(!seen.has(key)){ seen.add(key); responses.push(r); added++; }
+    });
+    (Array.isArray(data.services) ? data.services : []).forEach(s => {
+      if(s && s.code && !serviceByCode(s.code)) services.push(s);
+    });
+    persistResponses();
+    persistServices();
+    renderAdmin();
+    if(publicPicker) publicPicker.refresh();
+    if(adminPicker) adminPicker.refresh();
+    box.classList.add('hidden');
+    showToast('📥 Merge complete — ' + added + ' new response(s) added to "' + INSTANCE + '" (nothing overwritten)');
+  });
+  $('#impCancel').addEventListener('click', () => box.classList.add('hidden'));
+}
+function syncEntityFields(){
+  const map = { entName:'name', entAddress:'address', entLine:'line', entSchoolId:'schoolId', entSpac:'spac', entEmail:'email' };
+  Object.keys(map).forEach(id => { const el = $('#' + id); if(el) el.value = entity[map[id]] || ''; });
 }
 
 /* ---------------- Countdown ---------------- */
@@ -2544,6 +2751,7 @@ function init(){
   wireEvents();
   bindSettings();
   renderSettings();
+  $('#ftInstance').textContent = 'instance: ' + INSTANCE;
   tickCountdown();
   setInterval(tickCountdown, 1000);
   if(isAuthed()) setView('admin');
