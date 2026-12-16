@@ -164,6 +164,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
   background:var(--c-pill); border:none; border-radius:18px; padding:11px 13px; min-height:52px;
   box-shadow: 5px 5px 12px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.85); transition:background-color .15s, box-shadow .15s, filter .15s, transform .15s; }
 .picker-trigger:hover{ filter:brightness(1.04); }
+.picker-trigger .ptext{ flex:1; min-width:0; font-weight:700; font-size:14px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .picker-trigger .chev{ margin-left:auto; flex:none; transition:transform .25s; color:var(--c-muted); font-size:13px; }
 .picker-trigger.open .chev{ transform:rotate(180deg); }
 .picker-trigger .ph{ color:var(--c-muted); font-weight:600; font-size:14px; }
@@ -179,12 +180,12 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .picker-panel.as-sheet{ left:0; right:0; bottom:0; top:auto !important; width:100%; max-height:86vh; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom); }
 .picker-handle{ width:44px; height:5px; border-radius:99px; background:var(--c-sh-i); margin:10px auto 2px; flex:none; }
 .picker-panel.as-pop .picker-handle{ display:none; }
-.picker-list{ overflow-y:auto; padding:6px 10px 14px; }
-.picker-item{ display:flex; align-items:flex-start; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit; border:none;
-  background:transparent; border-radius:16px; padding:11px 12px; min-height:52px; color:var(--c-text); transition:background .12s; }
+.picker-list{ overflow-y:auto; padding:6px 12px 14px; }
+.picker-item{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit; border:none;
+  background:transparent; border-radius:16px; padding:9px 12px; min-height:46px; color:var(--c-text); transition:background-color .12s; }
 .picker-item:hover, .picker-item.k-active{ background:var(--c-well); }
 .picker-item.sel{ background:rgba(37,99,235,.12); box-shadow: inset 0 0 0 2px var(--c-ring); }
-.picker-item .title{ font-size:13.5px; font-weight:600; line-height:1.35; }
+.picker-item .title{ font-size:13px; font-weight:600; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .picker-item .meta{ margin-left:auto; display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:var(--c-muted); flex:none; }
 .filter-pill{ border:none; cursor:pointer; font-family:inherit; font-size:12px; font-weight:800; padding:7px 13px; border-radius:999px;
   background:var(--c-well); color:var(--c-muted); box-shadow: inset 3px 3px 6px var(--c-sh-i), inset -2px -2px 5px var(--c-hi); transition:background-color .13s, color .13s, box-shadow .13s; }
@@ -351,6 +352,11 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 }
 @media (max-width:639px){
   #publicView .clay-card{ padding:16px; }
+  /* data tables fit the screen — no clipped rating badges */
+  .tbl{ font-size:12.5px; }
+  .tbl th{ white-space:normal; padding:8px 6px; font-size:11px; }
+  .tbl td{ padding:8px 6px; }
+  #svcResultsBody .badge{ font-size:10.5px; padding:3px 8px; }
 }
 @media (max-width:400px){
   #topHeader > div{ padding-left:10px; padding-right:10px; }
@@ -382,6 +388,17 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         </button>
       </div>
       <div id="adminHeaderActions" class="hidden items-center gap-2">
+        <!-- bell lives in the sticky header: its z-40 stacking context keeps the panel above the sticky tab bar (z-35), which the masthead card's backdrop-filter context could not -->
+        <div class="relative">
+          <button type="button" id="btnNotif" class="clay-btn clay-btn-ghost !px-3 !py-1.5" title="Notifications" aria-label="Notifications">🔔<span id="notifCount" class="hidden absolute -top-2 -right-2 badge badge-warn !px-1.5 !py-0 !text-[10px] min-w-[18px] text-center leading-[1.4]">0</span></button>
+          <div id="notifPanel" class="hidden absolute right-0 top-full mt-2 w-[330px] max-w-[88vw] clay-card p-4 z-50 text-left">
+            <div class="flex items-center justify-between gap-2">
+              <b class="text-sm font-display">🔔 Notifications</b>
+              <button type="button" id="btnNotifClear" class="ghost-link text-[12px]">✓ Clear all</button>
+            </div>
+            <ul id="notifList" class="mt-2.5 grid gap-2 text-[12.5px]"></ul>
+          </div>
+        </div>
         <span class="badge badge-purple hidden md:inline-flex">🔐 Admin Portal</span>
         <button id="btnPreviewForm" class="clay-btn clay-btn-ghost !px-4 !text-[13px]">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -625,16 +642,6 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <span class="badge badge-slate" id="admInstanceBadge" title="Active data folder (one per school)">🗄️ instance</span>
           <span class="badge badge-slate" id="admCloudBadge" title="Firebase cloud sync state">💾 Local only</span>
           <button type="button" id="btnWhatsNew" class="clay-btn clay-btn-ghost !px-3 !py-1.5 !text-[12.5px]" title="What's new in this version">✨ What's New</button>
-          <div class="relative">
-            <button type="button" id="btnNotif" class="clay-btn clay-btn-ghost !px-3 !py-1.5" title="Notifications" aria-label="Notifications">🔔<span id="notifCount" class="hidden absolute -top-2 -right-2 badge badge-warn !px-1.5 !py-0 !text-[10px] min-w-[18px] text-center leading-[1.4]">0</span></button>
-            <div id="notifPanel" class="hidden absolute right-0 top-full mt-2 w-[330px] max-w-[88vw] clay-card p-4 z-50 text-left">
-              <div class="flex items-center justify-between gap-2">
-                <b class="text-sm font-display">🔔 Notifications</b>
-                <button type="button" id="btnNotifClear" class="ghost-link text-[12px]">✓ Clear all</button>
-              </div>
-              <ul id="notifList" class="mt-2.5 grid gap-2 text-[12.5px]"></ul>
-            </div>
-          </div>
         </div>
       </div>
       <p id="admDataLine" class="text-[12.5px] mt-3 font-semibold" style="color:var(--c-muted)">—</p>
