@@ -405,7 +405,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <img id="mhLogo" alt="School logo" class="w-16 sm:w-[76px] h-16 sm:h-[76px] rounded-2xl object-contain flex-none clay-well p-2"/>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3">
-              <span class="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[.16em] whitespace-nowrap" style="color:var(--c-muted)">Republic of the Philippines · Department of Education</span>
+              <span class="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[.16em]" style="color:var(--c-muted)">Republic of the Philippines · Department of Education</span>
               <span class="hidden sm:block flex-1 h-px" style="background:var(--c-line)"></span>
             </div>
             <h1 id="mhName" class="font-display text-[22px] sm:text-[27px] font-extrabold leading-[1.15] mt-1.5 tracking-tight">Sample Elementary School</h1>
@@ -415,9 +415,9 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
               <span id="mhLine" class="font-semibold">Region VI – Western Visayas</span>
             </div>
             <div class="flex flex-wrap gap-2 mt-3.5 text-[11.5px]">
-              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold" style="color:var(--c-muted)">School ID</span> <b id="mhSchoolId" class="font-mono">114601</b></span>
-              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold" style="color:var(--c-muted)">PSA Approval</span> <b class="font-mono">ARTA-2242-3</b></span>
-              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" id="mhSpacWrap" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold" style="color:var(--c-muted)">SPAC</span> <b id="mhSpac" class="truncate">—</b></span>
+              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">School ID</span> <b id="mhSchoolId" class="font-mono min-w-0 truncate">114601</b></span>
+              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">PSA Approval</span> <b class="font-mono min-w-0 truncate">ARTA-2242-3</b></span>
+              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" id="mhSpacWrap" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">SPAC</span> <b id="mhSpac" class="min-w-0 truncate">—</b></span>
             </div>
           </div>
         </div>
@@ -3137,7 +3137,7 @@ function renderConsolidation(){
   const spComma = spac.indexOf(',');
   const spacName = spComma > -1 ? spac.slice(0, spComma).trim() : spac;
   const spacPos = spComma > -1 ? spac.slice(spComma + 1).trim() : '—';
-  const cell = (label, val) => `<span class="whitespace-nowrap"><span style="color:var(--c-muted)">${label}</span> <b>${esc(val || '—')}</b></span>`;
+  const cell = (label, val) => `<span class="max-w-full"><span style="color:var(--c-muted)">${label}</span> <b>${esc(val || '—')}</b></span>`;
   $('#consHeaderBar').innerHTML = `
     <div class="flex flex-wrap gap-x-6 gap-y-1.5 text-[13.5px]">
       ${cell('School', entity.name)}${cell('School ID', entity.schoolId)}${cell('Division', entity.division)}${cell('Region', entity.line)}
