@@ -292,7 +292,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
   <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
     <img id="hdrLogo" alt="School logo" class="w-10 h-10 rounded-xl object-contain flex-none" style="background:var(--c-pill); padding:3px; box-shadow:3px 3px 8px var(--c-sh-o), inset 1px 1px 2px #fff;"/>
     <div class="min-w-0">
-      <div id="hdrName" class="font-display font-extrabold text-[14.5px] leading-tight truncate">Schools Division of Aklan — Sample Elementary School</div>
+          <div id="hdrName" class="font-display font-extrabold text-[14.5px] leading-tight truncate">Sample Elementary School</div>
       <div id="hdrLine" class="text-[11px] leading-tight truncate" style="color:var(--c-muted)">Region VI – Western Visayas</div>
     </div>
     <div class="ml-auto flex items-center gap-2 flex-none">
@@ -324,7 +324,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         <img id="mhLogo" alt="School logo" class="w-20 h-20 rounded-2xl object-contain flex-none clay-well p-2"/>
         <div class="flex-1 min-w-0">
           <div class="text-[10.5px] font-bold uppercase tracking-[.18em]" style="color:var(--c-muted)">Republic of the Philippines · Department of Education</div>
-          <h1 id="mhName" class="font-display text-xl sm:text-2xl font-extrabold leading-tight mt-1">Schools Division of Aklan — Sample Elementary School</h1>
+          <h1 id="mhName" class="font-display text-xl sm:text-2xl font-extrabold leading-tight mt-1">Sample Elementary School</h1>
           <div id="mhAddress" class="text-sm mt-1" style="color:var(--c-muted)">Poblacion, Kalibo, Aklan</div>
           <div id="mhLine" class="text-[13px] font-semibold mt-0.5" style="color:var(--c-muted)">Region VI – Western Visayas</div>
           <div class="flex flex-wrap gap-2 mt-3 text-xs">
@@ -494,6 +494,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">Declared Service</span><b id="rcService" class="text-right">—</b></div>
         <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">SQD 0 Rating</span><b id="rcSqd0">—</b></div>
       </div>
+      <p id="receiptCloud" class="mt-3 text-[12.5px]" style="color:var(--c-muted)">—</p>
       <button type="button" id="btnAnother" class="clay-btn clay-btn-primary mt-6 w-full sm:w-auto">📝 Submit Another Response</button>
     </div>
   </div>
@@ -501,7 +502,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
   <!-- FOOTER -->
   <footer id="siteFooter" class="pb-10 pt-2">
     <div class="max-w-4xl mx-auto px-4 text-center text-[12.5px] leading-relaxed" style="color:var(--c-muted)">
-      <p><b id="ftName" style="color:var(--c-text)">Schools Division of Aklan — Sample Elementary School</b> · FY 2026 DepEd ARTA Client Satisfaction Measurement Portal · <span class="font-mono font-bold" style="font-size:11px" id="ftInstance"></span></p>
+      <p><b id="ftName" style="color:var(--c-text)">Sample Elementary School</b> · FY 2026 DepEd ARTA Client Satisfaction Measurement Portal · <span class="font-mono font-bold" style="font-size:11px" id="ftInstance"></span></p>
       <p class="mt-1">PSA Approval No. ARTA-2242-3 · RA 11032 Compliance · <button type="button" id="footerAdmin" class="ghost-link">Admin Portal</button></p>
     </div>
   </footer>
@@ -521,23 +522,39 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           </div>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="badge badge-ok" id="admSessionBadge">● Session active</span>
-          <span class="badge badge-info" id="admRespBadge">0 responses</span>
-          <span class="badge badge-slate" id="admInstanceBadge">🗄️ instance</span>
-          <span class="badge badge-slate" id="admCloudBadge">💾 Local only</span>
+          <span class="badge badge-ok" id="admSessionBadge" title="You are logged into the admin portal">● Session active</span>
+          <span class="badge badge-info" id="admRespBadge" title="Responses stored in this school's folder">0 responses</span>
+          <span class="badge badge-slate" id="admInstanceBadge" title="Active data folder (one per school)">🗄️ instance</span>
+          <span class="badge badge-slate" id="admCloudBadge" title="Firebase cloud sync state">💾 Local only</span>
         </div>
       </div>
-      <nav class="tab-nav mt-5" role="tablist" aria-label="Admin sections">
+      <p id="admDataLine" class="text-[12.5px] mt-3 font-semibold" style="color:var(--c-muted)">—</p>
+      <nav class="tab-nav mt-4" role="tablist" aria-label="Admin sections">
         <button class="tab-btn active" data-tab="overview" role="tab">📊 Overview &amp; Analytics</button>
         <button class="tab-btn" data-tab="consolidation" role="tab">🧮 FY 2026 Consolidation</button>
         <button class="tab-btn" data-tab="tracker" role="tab">📋 24-Service Tracker</button>
         <button class="tab-btn" data-tab="exports" role="tab">🖨️ Exports, Print &amp; Guide</button>
         <button class="tab-btn" data-tab="settings" role="tab">⚙️ Settings &amp; Branding</button>
       </nav>
+      <p id="tabHint" class="text-[12.5px] mt-3 leading-relaxed" style="color:var(--c-muted)">📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.</p>
     </div>
 
     <!-- ========== TAB 1: OVERVIEW & ANALYTICS ========== -->
     <div id="tab-overview" class="tab-pane">
+      <!-- orientation: the 3-step workflow -->
+      <div class="clay-card p-4 sm:p-5 mb-5">
+        <h3 class="section-title">🧭 Start here — how this dashboard works</h3>
+        <ol class="mt-3 grid gap-2.5 text-[13px] leading-relaxed list-decimal pl-5" style="color:var(--c-muted)">
+          <li><b style="color:var(--c-text)">Collect</b> — respondents submit from your share link (<span class="font-mono">?school=…&amp;key=…</span>); every response uploads to <span class="font-mono">schools/&lt;id&gt;__&lt;key&gt;</span> in <b style="color:var(--c-text)">your</b> Firebase project.</li>
+          <li><b style="color:var(--c-text)">Sync</b> — opening this dashboard auto-downloads anything new (or use <b>☁️ Sync Now</b> in Settings). Offline submissions queue and send later.</li>
+          <li><b style="color:var(--c-text)">Consolidate &amp; transmit</b> — build the tally (validate <span class="font-mono font-bold">Σ = N</span>), download the CSVs, print the report — before <b style="color:var(--c-text)">Dec 29, 2026</b>.</li>
+        </ol>
+        <div class="flex flex-wrap gap-2 mt-3.5">
+          <button type="button" class="clay-btn clay-btn-ghost !text-[12.5px] !py-2" data-jumpto="consolidation">🧮 Build a tally</button>
+          <button type="button" class="clay-btn clay-btn-ghost !text-[12.5px] !py-2" data-jumpto="exports">🖨️ Download CSVs</button>
+          <button type="button" class="clay-btn clay-btn-ghost !text-[12.5px] !py-2" data-jumpto="settings">⚙️ Cloud &amp; share links</button>
+        </div>
+      </div>
       <!-- FY26 window banner -->
       <div class="clay-card p-5 sm:p-6 mb-5" style="background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(56,189,248,.14)), var(--c-card);">
         <div class="flex flex-wrap gap-5 items-center justify-between">
@@ -579,6 +596,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <span class="kpi-val" id="kpiResponsesVal">0</span>
           <span class="text-[12.5px] font-bold" id="kpiCcAware">CC Awareness: —</span>
           <span class="text-[12.5px] font-bold" id="kpiSplit">—</span>
+          <span class="hint">All responses in this school's folder</span>
         </div>
         <div class="clay-card kpi">
           <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">FY26 Submitted</span>
@@ -586,6 +604,22 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <span class="badge badge-info" id="kpiSubmittedBadge">Services consolidated</span>
           <span class="hint">Mark services submitted in Tab 2</span>
         </div>
+      </div>
+
+      <!-- per-service results (alongside the overall KPIs) -->
+      <div class="clay-card p-5 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="section-title">🎯 Results by Service</h3>
+          <span class="badge badge-slate">SQD 1–8 scores · benchmark ≥ 80%</span>
+        </div>
+        <p class="hint mt-1.5">The overall score is in the KPI strip above — this table breaks the same results down <b>per declared service</b> (N = responses for that service). Grey rows show services with no responses yet.</p>
+        <div class="tbl-scroll scroll-thin mt-4">
+          <table class="tbl" id="svcResults">
+            <thead><tr><th>Declared Service</th><th class="text-right">N</th><th class="text-right">Score %</th><th>Rating</th></tr></thead>
+            <tbody id="svcResultsBody"></tbody>
+          </table>
+        </div>
+        <p id="svcResultsEmpty" class="hidden text-center text-sm py-6 font-semibold" style="color:var(--c-muted)">No responses yet — the per-service table appears once data is encoded.</p>
       </div>
 
       <!-- charts -->
@@ -774,7 +808,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           </p>
           <code class="block clay-well p-3 mt-3 text-[12px] font-mono overflow-x-auto" id="nsPreview">csm26::local::responses</code>
           <ul class="text-[13px] mt-3 list-disc pl-5" style="color:var(--c-muted)">
-            <li><b>Pin a school via link:</b> <span class="font-mono">index.html?school=&lt;code&gt;</span> — always opens that instance (safe for division-wide bookmarks).</li>
+            <li><b>Pin a school via link:</b> <span class="font-mono">index.html?school=&lt;code&gt;</span> — always opens that instance (safe for school-wide bookmarks).</li>
             <li><b>Switch instances here:</b> the current dataset stays saved under its own code and is shown again when you switch back.</li>
             <li>Fresh instances start with 32 demo records — run <b>Clear All Responses</b> below before real encoding.</li>
           </ul>
@@ -844,6 +878,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
             </div>
             <div>
               <button type="button" id="btnCloudSync" class="clay-btn clay-btn-primary">🔄 Sync Now (pull ⇄ push)</button>
+              <p class="hint mt-1.5" id="cloudAuthLine">🔐 Cloud off — no Firebase sign-in needed.</p>
               <p class="hint mt-2.5" id="cloudQueueStats">—</p>
               <div class="flex flex-wrap items-center gap-2 mt-3">
                 <input id="cloudKey" class="clay-input flex-1 min-w-[180px]" placeholder="No access key — create one to segregate by School ID" readonly>
@@ -885,7 +920,7 @@ service cloud.firestore {
           <div class="grid gap-4 mt-4">
             <div><label class="q-label block mb-1.5" for="entName">School / Office Name</label><input id="entName" class="clay-input"/></div>
             <div><label class="q-label block mb-1.5" for="entAddress">Complete Address</label><input id="entAddress" class="clay-input"/></div>
-            <div><label class="q-label block mb-1.5" for="entLine">Region / Division / District Line</label><input id="entLine" class="clay-input"/></div>
+            <div><label class="q-label block mb-1.5" for="entLine">Region / District Line</label><input id="entLine" class="clay-input"/></div>
             <div class="grid grid-cols-2 gap-4">
               <div><label class="q-label block mb-1.5" for="entSchoolId">School ID / Office Code</label><input id="entSchoolId" class="clay-input"/></div>
               <div><label class="q-label block mb-1.5" for="entSpac">SPAC / Focal Person</label><input id="entSpac" class="clay-input"/></div>
@@ -1023,7 +1058,7 @@ service cloud.firestore {
       <button id="btnLoginCancel" class="clay-btn clay-ghost w-full" style="background:transparent;color:var(--c-muted)">Cancel</button>
     </div>
     <p class="hint text-center mt-4" id="loginHint">Default owner: <span class="font-mono font-bold">admin / deped2026</span></p>
-    <p class="hint text-center mt-1">School accounts are created by your division admin.</p>
+            <p class="hint text-center mt-1">School accounts are created by the school admin (portal owner).</p>
   </div>
 </div>
 
@@ -1407,9 +1442,9 @@ function loadAll(){
   INSTANCE = resolveInstance();
   migrateLegacyKeys();
   entity = store.get(K.entity, null) || {
-    name:'Schools Division of Aklan — Sample Elementary School',
+    name:'Sample Elementary School',
     address:'Poblacion, Kalibo, Aklan',
-    line:'Region VI – Western Visayas · Schools Division Office of Aklan',
+    line:'Region VI – Western Visayas · Kalibo, Aklan',
     schoolId:'114601',
     spac:'Juan Dela Cruz, SPAC Focal Person',
     email:'spac.aklan@deped.gov.ph',
@@ -1700,33 +1735,63 @@ function loadFirebaseSdk(){
   });
   return cloudSdkPromise;
 }
+let cloudInitPromise = null;
 async function initCloud(){
   if(!cloudEnabled) return false;
   if(cloudReady && cloudDb) return true;
-  try{
-    await loadFirebaseSdk();
-    if(!window.firebase.apps.length) window.firebase.initializeApp(cloudCfg);
-    cloudDb = window.firebase.firestore();
-    try{
-      const p = cloudDb.enablePersistence({ synchronizeTabs: true });
-      if(p && typeof p.catch === 'function') p.catch(() => {});
-    }catch(e){}
-    // anonymous sign-in: gives every device a UID so rules can require request.auth != null
-    try{
-      if(window.firebase.auth){
-        const auth = window.firebase.auth();
-        if(!auth.currentUser){
-          cloudAuthErr = null;
-          await auth.signInAnonymously().catch(err => { cloudAuthErr = (err && err.code) || String(err); });
-        }
-        if(!cloudAuthErr && !window.firebase.auth().currentUser) cloudAuthErr = 'signed-out';
+  if(!cloudInitPromise){
+    // single-flight: concurrent callers (boot + auto-sync + submit) share one init
+    cloudInitPromise = (async () => {
+      try{
+        await loadFirebaseSdk();
+        if(!window.firebase.apps.length) window.firebase.initializeApp(cloudCfg);
+        cloudDb = window.firebase.firestore();
+        try{
+          const p = cloudDb.enablePersistence({ synchronizeTabs: true });
+          if(p && typeof p.catch === 'function') p.catch(() => {});
+        }catch(e){}
+        // anonymous sign-in: gives every device a UID so rules can require request.auth != null
+        try{
+          if(window.firebase.auth){
+            const auth = window.firebase.auth();
+            if(!auth.currentUser){
+              cloudAuthErr = null;
+              await auth.signInAnonymously().catch(err => { cloudAuthErr = (err && err.code) || String(err); });
+            }
+            if(!cloudAuthErr && !window.firebase.auth().currentUser) cloudAuthErr = 'signed-out';
+          }
+        }catch(e){ cloudAuthErr = (e && e.code) || String(e && e.message || e); }
+        cloudReady = true;
+        return true;
+      }catch(e){
+        cloudReady = false;
+        return false;
+      }finally{
+        cloudInitPromise = null;
       }
-    }catch(e){ cloudAuthErr = (e && e.code) || String(e && e.message || e); }
-    cloudReady = true;
-    return true;
-  }catch(e){
-    cloudReady = false;
-    return false;
+    })();
+  }
+  return cloudInitPromise;
+}
+/* visible sign-in status — there is no sign-in screen: devices sign in
+   anonymously and silently; this line is where you SEE it happen */
+function updateCloudAuthLine(){
+  const el = $('#cloudAuthLine');
+  if(!el) return;
+  if(!cloudEnabled){ el.textContent = '🔐 Cloud off — no Firebase sign-in needed.'; return; }
+  const uid = getCloudAuthStatus();
+  if(/^[A-Za-z0-9_-]{8,}$/.test(uid)){
+    el.textContent = '🔐 Signed in anonymously as ' + uid + ' — no password; this UID is what Firestore rules check.';
+  }else if(uid === 'auth/operation-not-allowed'){
+    el.textContent = '🔐 Enable Authentication → Sign-in method → Anonymous in the Firebase console.';
+  }else if(uid === 'signed-out'){
+    el.textContent = '🔐 Not signed in yet — signs in automatically on the next sync.';
+  }else if(uid === 'no-auth-sdk'){
+    el.textContent = '🔐 Firebase SDK not loaded yet — signing in shortly…';
+  }else if(!cloudReady){
+    el.textContent = '🔐 Signing in…';
+  }else{
+    el.textContent = '🔐 Status: ' + uid;
   }
 }
 /* anonymous UID for the Test button; null-ish strings = not signed in */
@@ -1881,6 +1946,25 @@ function updateCloudBadge(){
   if(qs) qs.textContent = cloudEnabled
     ? `Project: ${cloudCfg.projectId} · path: schools/${cloudSchoolPath()} · queued uploads: ${cloudQueue().length}`
     : 'Not configured — data stays in this browser only.';
+  updateCloudAuthLine();
+  updateAdminDataLine();
+}
+/* one-line answer to "where is my data?" — shown under the admin badges */
+function updateAdminDataLine(){
+  const el = $('#admDataLine');
+  if(!el) return;
+  const n = typeof responses !== 'undefined' ? responses.length : 0;
+  let s = '📥 ' + n + ' response' + (n === 1 ? '' : 's') + ' in this school’s folder';
+  if(cloudEnabled){
+    const q = cloudQueue().length;
+    const last = store.get('lastSync', '');
+    s += ' · ☁️ schools/' + cloudSchoolPath()
+      + (q ? ' · ⏳ ' + q + ' queued' : '')
+      + (last ? ' · last sync ' + last : ' · not synced yet');
+  }else{
+    s += ' · 💾 saved on this device only (cloud off)';
+  }
+  el.textContent = s;
 }
 async function syncCloudNow(manual){
   if(!cloudEnabled){
@@ -1936,6 +2020,7 @@ async function syncCloudNow(manual){
       }
     }
     await pushMetaCore();
+    store.set('lastSync', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     renderAdmin();
     if(publicPicker) publicPicker.refresh();
     if(adminPicker) adminPicker.refresh();
@@ -2369,7 +2454,20 @@ function submitForm(){
   };
   responses.push(resp);
   persistResponses();
-  if(cloudEnabled) pushResponse(resp); // async upload; queues locally if offline
+  // prove the silent sign-in: receipt shows exactly where the response went
+  const rcCloud = $('#receiptCloud');
+  if(cloudEnabled){
+    if(rcCloud) rcCloud.textContent = '☁️ Signing in & uploading…';
+    pushResponse(resp).then(up => {
+      const uid = getCloudAuthStatus();
+      const auth = /^[A-Za-z0-9_-]{8,}$/.test(uid) ? 'signed in as ' + uid.slice(0, 8) + '…' : 'sign-in: ' + uid;
+      if(rcCloud) rcCloud.textContent = up
+        ? '☁️ Uploaded to schools/' + cloudSchoolPath() + ' · ' + auth
+        : '☁️ Queued (' + cloudQueue().length + ' pending — sends on next sync) · ' + auth;
+    });
+  }else if(rcCloud){
+    rcCloud.textContent = '💾 Saved to this device only (cloud off)';
+  }
   const m = /FY26-(\d+)/.exec(rawControl);
   if(m) controlCounter = Math.max(controlCounter, parseInt(m[1], 10) + 1);
   store.set(K.control, controlCounter);
@@ -2450,12 +2548,21 @@ function initPublicForm(){
    ================================================================ */
 
 /* ---------------- Tabs ---------------- */
+const TAB_HINTS = {
+  overview: '📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.',
+  consolidation: '🧮 Pick a service → review its frequency tally → validate Σ = N → copy the tally or mark the service submitted from your @deped.gov.ph account.',
+  tracker: '📋 All 24 services in one table — see what is consolidated, what is pending, and rename services if needed.',
+  exports: '🖨️ Download the 2 CSVs, print the official report with signatures, or follow the step-by-step consolidation guide.',
+  settings: '⚙️ Branding, themes, credentials, multi-school folders, accounts, and ☁️ cloud sync — owner only.'
+};
 function switchTab(name){
   activeTab = name;
   $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   ['overview','consolidation','tracker','exports','settings'].forEach(t => {
     $('#tab-' + t).classList.toggle('hidden', t !== name);
   });
+  const th = $('#tabHint');
+  if(th) th.textContent = TAB_HINTS[name] || '';
   renderAdmin();
   const nav = $('.tab-nav');
   if(nav) nav.scrollIntoView({ behavior:'smooth', block:'nearest' });
@@ -2508,9 +2615,42 @@ function renderOverview(){
   $('#kpiSubmittedVal').textContent = `${sub} / ${services.length}`;
   $('#kpiSubmittedBadge').textContent = `${services.length - sub} service(s) pending`;
 
+  renderSvcResults();
   renderSqdBars();
   renderCcAudit();
   renderLog();
+}
+/* per-service results: overall row + one row per declared service */
+function renderSvcResults(){
+  const body = $('#svcResultsBody');
+  const empty = $('#svcResultsEmpty');
+  if(!body) return;
+  if(responses.length === 0){
+    body.innerHTML = '';
+    if(empty) empty.classList.remove('hidden');
+    return;
+  }
+  if(empty) empty.classList.add('hidden');
+  const rows = [];
+  const o = overallStat(responses, 1, 8);
+  const ao = adjectival(o.score);
+  rows.push('<tr style="font-weight:800"><td>All services (overall)</td><td class="text-right">' + responses.length
+    + '</td><td class="text-right">' + o.score.toFixed(1)
+    + '</td><td><span class="badge ' + ao.cls + '">' + esc(ao.label) + '</span></td></tr>');
+  services.forEach(svc => {
+    const rs = responses.filter(r => r.serviceCode === svc.code);
+    const label = esc(serviceTitle(svc.code)) + ' <span class="hint">' + esc(svc.code) + '</span>';
+    if(!rs.length){
+      rows.push('<tr style="opacity:.55"><td>' + label + '</td><td class="text-right">0</td><td class="text-right">—</td><td><span class="badge badge-slate">no data</span></td></tr>');
+      return;
+    }
+    const st = overallStat(rs, 1, 8);
+    const a = adjectival(st.score);
+    rows.push('<tr><td>' + label + '</td><td class="text-right">' + rs.length
+      + '</td><td class="text-right">' + st.score.toFixed(1)
+      + '</td><td><span class="badge ' + a.cls + '">' + esc(a.label) + '</span></td></tr>');
+  });
+  body.innerHTML = rows.join('');
 }
 function renderSqdBars(){
   const wrap = $('#sqdBars');
@@ -3227,6 +3367,7 @@ function bindSettings(){
     }catch(e){
       msg.textContent = '✖ ' + (e && e.message ? e.message : e) + ' — check your Firestore rules & project id.';
     }
+    updateCloudBadge(); // refresh the 🔐 auth status line
   });
   $('#btnCloudSync').addEventListener('click', async () => {
     const btn = $('#btnCloudSync');
@@ -3386,6 +3527,7 @@ function wireEvents(){
 
   // tabs
   $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $$('[data-jumpto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jumpto)));
 
   // overview: search + delete
   $('#logSearch').addEventListener('input', renderLog);
@@ -3449,9 +3591,15 @@ function init(){
   handleProvision();
   $('#ftInstance').textContent = 'instance: ' + INSTANCE;
   if(cloudEnabled){
-    // flush any uploads that failed while offline
+    // eager init: sign in anonymously at page open (public form included),
+    // then flush any uploads that failed while offline
     setTimeout(() => {
-      flushCloudQueue().then(n => { if(n > 0){ showToast('☁️ Uploaded ' + n + ' queued item(s)'); updateCloudBadge(); } });
+      initCloud().then(ok => {
+        updateCloudBadge();
+        return ok ? flushCloudQueue() : 0;
+      }).then(n => {
+        if(n > 0){ showToast('☁️ Uploaded ' + n + ' queued item(s)'); updateCloudBadge(); }
+      });
     }, 900);
   }
   tickCountdown();
