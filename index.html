@@ -844,6 +844,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
             </div>
             <div>
               <button type="button" id="btnCloudSync" class="clay-btn clay-btn-primary">🔄 Sync Now (pull ⇄ push)</button>
+              <p class="hint mt-1.5" id="cloudAuthLine">🔐 Cloud off — no Firebase sign-in needed.</p>
               <p class="hint mt-2.5" id="cloudQueueStats">—</p>
               <div class="flex flex-wrap items-center gap-2 mt-3">
                 <input id="cloudKey" class="clay-input flex-1 min-w-[180px]" placeholder="No access key — create one to segregate by School ID" readonly>
@@ -1700,33 +1701,63 @@ function loadFirebaseSdk(){
   });
   return cloudSdkPromise;
 }
+let cloudInitPromise = null;
 async function initCloud(){
   if(!cloudEnabled) return false;
   if(cloudReady && cloudDb) return true;
-  try{
-    await loadFirebaseSdk();
-    if(!window.firebase.apps.length) window.firebase.initializeApp(cloudCfg);
-    cloudDb = window.firebase.firestore();
-    try{
-      const p = cloudDb.enablePersistence({ synchronizeTabs: true });
-      if(p && typeof p.catch === 'function') p.catch(() => {});
-    }catch(e){}
-    // anonymous sign-in: gives every device a UID so rules can require request.auth != null
-    try{
-      if(window.firebase.auth){
-        const auth = window.firebase.auth();
-        if(!auth.currentUser){
-          cloudAuthErr = null;
-          await auth.signInAnonymously().catch(err => { cloudAuthErr = (err && err.code) || String(err); });
-        }
-        if(!cloudAuthErr && !window.firebase.auth().currentUser) cloudAuthErr = 'signed-out';
+  if(!cloudInitPromise){
+    // single-flight: concurrent callers (boot + auto-sync + submit) share one init
+    cloudInitPromise = (async () => {
+      try{
+        await loadFirebaseSdk();
+        if(!window.firebase.apps.length) window.firebase.initializeApp(cloudCfg);
+        cloudDb = window.firebase.firestore();
+        try{
+          const p = cloudDb.enablePersistence({ synchronizeTabs: true });
+          if(p && typeof p.catch === 'function') p.catch(() => {});
+        }catch(e){}
+        // anonymous sign-in: gives every device a UID so rules can require request.auth != null
+        try{
+          if(window.firebase.auth){
+            const auth = window.firebase.auth();
+            if(!auth.currentUser){
+              cloudAuthErr = null;
+              await auth.signInAnonymously().catch(err => { cloudAuthErr = (err && err.code) || String(err); });
+            }
+            if(!cloudAuthErr && !window.firebase.auth().currentUser) cloudAuthErr = 'signed-out';
+          }
+        }catch(e){ cloudAuthErr = (e && e.code) || String(e && e.message || e); }
+        cloudReady = true;
+        return true;
+      }catch(e){
+        cloudReady = false;
+        return false;
+      }finally{
+        cloudInitPromise = null;
       }
-    }catch(e){ cloudAuthErr = (e && e.code) || String(e && e.message || e); }
-    cloudReady = true;
-    return true;
-  }catch(e){
-    cloudReady = false;
-    return false;
+    })();
+  }
+  return cloudInitPromise;
+}
+/* visible sign-in status — there is no sign-in screen: devices sign in
+   anonymously and silently; this line is where you SEE it happen */
+function updateCloudAuthLine(){
+  const el = $('#cloudAuthLine');
+  if(!el) return;
+  if(!cloudEnabled){ el.textContent = '🔐 Cloud off — no Firebase sign-in needed.'; return; }
+  const uid = getCloudAuthStatus();
+  if(/^[A-Za-z0-9_-]{8,}$/.test(uid)){
+    el.textContent = '🔐 Signed in anonymously as ' + uid + ' — no password; this UID is what Firestore rules check.';
+  }else if(uid === 'auth/operation-not-allowed'){
+    el.textContent = '🔐 Enable Authentication → Sign-in method → Anonymous in the Firebase console.';
+  }else if(uid === 'signed-out'){
+    el.textContent = '🔐 Not signed in yet — signs in automatically on the next sync.';
+  }else if(uid === 'no-auth-sdk'){
+    el.textContent = '🔐 Firebase SDK not loaded yet — signing in shortly…';
+  }else if(!cloudReady){
+    el.textContent = '🔐 Signing in…';
+  }else{
+    el.textContent = '🔐 Status: ' + uid;
   }
 }
 /* anonymous UID for the Test button; null-ish strings = not signed in */
@@ -1881,6 +1912,7 @@ function updateCloudBadge(){
   if(qs) qs.textContent = cloudEnabled
     ? `Project: ${cloudCfg.projectId} · path: schools/${cloudSchoolPath()} · queued uploads: ${cloudQueue().length}`
     : 'Not configured — data stays in this browser only.';
+  updateCloudAuthLine();
 }
 async function syncCloudNow(manual){
   if(!cloudEnabled){
@@ -3227,6 +3259,7 @@ function bindSettings(){
     }catch(e){
       msg.textContent = '✖ ' + (e && e.message ? e.message : e) + ' — check your Firestore rules & project id.';
     }
+    updateCloudBadge(); // refresh the 🔐 auth status line
   });
   $('#btnCloudSync').addEventListener('click', async () => {
     const btn = $('#btnCloudSync');
@@ -3449,9 +3482,15 @@ function init(){
   handleProvision();
   $('#ftInstance').textContent = 'instance: ' + INSTANCE;
   if(cloudEnabled){
-    // flush any uploads that failed while offline
+    // eager init: sign in anonymously at page open (public form included),
+    // then flush any uploads that failed while offline
     setTimeout(() => {
-      flushCloudQueue().then(n => { if(n > 0){ showToast('☁️ Uploaded ' + n + ' queued item(s)'); updateCloudBadge(); } });
+      initCloud().then(ok => {
+        updateCloudBadge();
+        return ok ? flushCloudQueue() : 0;
+      }).then(n => {
+        if(n > 0){ showToast('☁️ Uploaded ' + n + ' queued item(s)'); updateCloudBadge(); }
+      });
     }, 900);
   }
   tickCountdown();
