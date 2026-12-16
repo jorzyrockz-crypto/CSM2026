@@ -459,6 +459,18 @@ select.clay-input{ padding-right:36px; }
   .cd-unit{ min-width:0; padding:8px 4px; }
   .cd-unit b{ font-size:20px; }
 }
+/* 🎉 success celebration after a form is submitted */
+#celebrateLayer{ position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden; }
+#celebrateLayer .cf{ position:absolute; top:-14vh; opacity:0; border-radius:2px; animation:cfFall var(--dur,2.6s) cubic-bezier(.2,.6,.4,1) var(--delay,0s) forwards; }
+#celebrateLayer .cf.round{ border-radius:50%; }
+#celebrateLayer .cf.emoji{ top:auto; bottom:-12vh; font-size:26px; line-height:1; background:none !important; animation-name:cfRise; }
+@keyframes cfFall{ 0%{ opacity:1; transform:translate3d(0,0,0) rotate(0deg) scale(1); } 100%{ opacity:0; transform:translate3d(var(--drift,0px),118vh,0) rotate(var(--spin,720deg)) scale(var(--sc,1)); } }
+@keyframes cfRise{ 0%{ opacity:0; transform:translate3d(0,0,0) scale(.45) rotate(-20deg); } 15%{ opacity:1; } 100%{ opacity:0; transform:translate3d(var(--drift,0px),-118vh,0) scale(1.2) rotate(18deg); } }
+#celebrateBanner{ position:fixed; left:50%; top:30%; transform:translate(-50%,-50%); font-size:clamp(64px,18vw,132px); opacity:0; pointer-events:none; z-index:10000; filter:drop-shadow(0 10px 20px rgba(0,0,0,.18)); }
+#celebrateBanner.go{ animation:heroPop 1.6s cubic-bezier(.2,.8,.3,1.3) forwards; }
+@keyframes heroPop{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-25deg); } 35%{ opacity:1; transform:translate(-50%,-50%) scale(1.16) rotate(8deg); } 60%{ transform:translate(-50%,-50%) scale(.94) rotate(-4deg); } 82%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-60%) scale(1.06) rotate(0deg); } }
+.receipt-pop{ animation:receiptPop .55s cubic-bezier(.2,.8,.3,1.2) both; }
+@keyframes receiptPop{ 0%{ opacity:0; transform:scale(.86) translateY(16px); } 62%{ transform:scale(1.025) translateY(-4px); } 100%{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce){
   *, *::before, *::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
@@ -2488,6 +2500,7 @@ async function syncCloudNow(manual){
     await pushMetaCore();
     store.set('lastSync', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     renderAdmin();
+    startCloudWatch();
     if(publicPicker) publicPicker.refresh();
     if(adminPicker) adminPicker.refresh();
     const total = added + pushed + flushed;
@@ -2502,6 +2515,76 @@ async function syncCloudNow(manual){
     cloudSyncing = false;
     updateCloudBadge();
   }
+}
+/* live dashboard: while the admin page is open, new cloud responses appear
+   without a refresh (onSnapshot). Local-only logins cannot read responses,
+   so the listener quietly stops and manual sync still works. */
+let cloudWatchUnsub = null, cloudWatchPath = '';
+function stopCloudWatch(){
+  try{ if(cloudWatchUnsub) cloudWatchUnsub(); }catch(e){}
+  cloudWatchUnsub = null; cloudWatchPath = '';
+}
+function startCloudWatch(){
+  if(!cloudEnabled || !cloudReady || !cloudDb) return;
+  if(!isAuthed() || document.body.dataset.view !== 'admin') return;
+  const path = cloudSchoolPath();
+  if(cloudWatchUnsub && cloudWatchPath === path) return;
+  stopCloudWatch();
+  try{
+    let first = true;
+    const unsub = cSchool().collection('responses').onSnapshot(snap => {
+      let added = 0;
+      snap.docChanges().forEach(ch => {
+        if(ch.type !== 'added') return;
+        const r = ch.doc.data ? ch.doc.data() : null;
+        if(r && r.id && !responses.some(x => x.id === r.id)){ responses.push(r); added++; }
+      });
+      if(added){
+        persistResponses();
+        renderAdmin();
+        if(publicPicker) publicPicker.refresh();
+        if(adminPicker) adminPicker.refresh();
+        if(!first) showToast('📥 New response received' + (added > 1 ? ' (' + added + ')' : '') + ' — no refresh needed');
+      }
+      first = false;
+    }, () => { /* not a listed Google admin, or offline: ignore */ });
+    cloudWatchUnsub = unsub; cloudWatchPath = path;
+  }catch(e){}
+}
+
+/* 🎉 confetti + emoji burst when a response is recorded */
+function celebrate(){
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const old = document.getElementById('celebrateLayer'); if(old) old.remove();
+    const oldB = document.getElementById('celebrateBanner'); if(oldB) oldB.remove();
+    const layer = document.createElement('div');
+    layer.id = 'celebrateLayer'; layer.setAttribute('aria-hidden', 'true');
+    const colors = ['#38bdf8','#a78bfa','#34d399','#fbbf24','#fb7185','#60a5fa','#f472b6','#4ade80'];
+    const emojis = ['🎉','🎊','⭐','✨','💥','📚','😊','🏫'];
+    let html = '';
+    for(let i = 0; i < 90; i++){
+      const round = i % 4 === 0;
+      const size = 7 + Math.round(Math.random() * 9);
+      const h = round ? size : Math.round(size * 1.5);
+      html += '<span class="cf' + (round ? ' round' : '') + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size + 'px;height:' + h + 'px;background:'
+        + colors[i % colors.length] + ';--dur:' + (1.9 + Math.random() * 1.8).toFixed(2) + 's;--delay:' + (Math.random() * 0.6).toFixed(2)
+        + 's;--drift:' + Math.round((Math.random() - 0.5) * 280) + 'px;--spin:' + Math.round((Math.random() * 2 - 1) * 1080) + 'deg'
+        + ';--sc:' + (0.7 + Math.random() * 0.6).toFixed(2) + '"></span>';
+    }
+    for(let i = 0; i < 14; i++){
+      html += '<span class="cf emoji" style="left:' + (4 + Math.random() * 92).toFixed(1) + '%;--dur:' + (1.9 + Math.random() * 1.4).toFixed(2)
+        + 's;--delay:' + (Math.random() * 0.8).toFixed(2) + 's;--drift:' + Math.round((Math.random() - 0.5) * 200) + 'px">' + emojis[i % emojis.length] + '</span>';
+    }
+    layer.innerHTML = html;
+    document.body.appendChild(layer);
+    const banner = document.createElement('div');
+    banner.id = 'celebrateBanner'; banner.setAttribute('aria-hidden', 'true'); banner.textContent = '🎉';
+    document.body.appendChild(banner);
+    void banner.offsetWidth;
+    banner.classList.add('go');
+    setTimeout(() => { try{ layer.remove(); banner.remove(); }catch(e){} }, 4600);
+  }catch(e){}
 }
 
 /* ---------------- Auth & views ---------------- */
@@ -2523,6 +2606,7 @@ function setView(view, opts){
   $('#adminHeaderActions').classList.toggle('hidden', view !== 'admin');
   $('#adminHeaderActions').classList.toggle('flex', view === 'admin');
   $('#returnPill').classList.toggle('hidden', !previewing);
+  if(view !== 'admin') stopCloudWatch();
   if(view === 'admin'){
     renderAdmin();
     // auto sync with the cloud once per page session (silent when nothing new)
@@ -2661,6 +2745,7 @@ async function googleSignIn(){
   }
 }
 function signOut(){
+  stopCloudWatch();
   clearSession();
   applyRole();
   previewing = false;
@@ -3052,8 +3137,12 @@ function submitForm(){
   $('#rcService').textContent = serviceTitle(resp.serviceCode);
   $('#rcSqd0').textContent = `${sqd0Label.e} ${sqd0Label.l} (${sqd0Label.v})`;
   $('#formFlow').classList.add('hidden');
-  $('#receiptCard').classList.remove('hidden');
-  $('#receiptCard').scrollIntoView({ behavior:'smooth', block:'start' });
+  const rc = $('#receiptCard');
+  rc.classList.remove('hidden', 'receipt-pop');
+  void rc.offsetWidth;
+  rc.classList.add('receipt-pop');
+  rc.scrollIntoView({ behavior:'smooth', block:'start' });
+  celebrate();
   if(publicPicker) publicPicker.refresh();
   if(adminPicker) adminPicker.refresh();
   showToast('✅ CSM response recorded — ' + resp.controlNo);
@@ -3105,6 +3194,7 @@ function initPublicForm(){
   $('#csmForm').addEventListener('submit', e => { e.preventDefault(); submitForm(); });
   $('#btnAnother').addEventListener('click', () => {
     $('#receiptCard').classList.add('hidden');
+    $('#receiptCard').classList.remove('receipt-pop');
     $('#formFlow').classList.remove('hidden');
     resetForm(false);
     $('#csmForm').scrollIntoView({ behavior:'smooth', block:'start' });
