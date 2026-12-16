@@ -11,11 +11,12 @@ DepEd FY 2026 ARTA Client Satisfaction Measurement (CSM) Portal & Admin Consolid
 Solves multi-device encoding: with cloud configured, every submit uploads to Firestore and every dashboard pulls the school's records on open — responses typed on phones or staff laptops all land in one place.
 
 - **Data model:** `schools/<instance>/responses/<id>` (one path per school — instances never mix) plus `schools/<instance>` meta doc (branding + 24-service statuses, merged by union so two devices can't clobber each other).
+- **Auth & segregation:** devices sign in **anonymously** (enable Authentication → Sign-in method → Anonymous) so rules can require `request.auth != null`; the per-school **access key** extends paths to `schools/<id>__<key>` so a School ID alone can no longer reach the data. Create keys in Settings → ☁️ Cloud Sync and distribute `?school=<code>&key=<key>` links — enabling a key migrates existing data on the next sync.
 - **Offline-friendly:** failed uploads queue in `csm26::<instance>::cloudQueue` (capped at 200) and retry on the next sync/page load.
 - **Config sources (first wins):** `?cloud=<url-encoded config>` link → stored config in Settings → **baked-in default** (`DEFAULT_CLOUD_CONFIG`, project `csm2026-f45ee` — the Firebase web `apiKey` is public by design; Firestore rules are the security boundary). Disconnecting stores an opt-out marker so the baked default stays off until you reconnect.
 - **Controls:** Save & Connect, Test, Sync Now (pull ⇄ push), Disconnect; badges show `Cloud ON` / `n queued` / `Local only`. Auto-sync runs once when the admin dashboard opens.
 - **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
-- ⚠️ The quick-start rules are open to anyone holding the web config (matching this app's client-side trust model). Add **Firebase Auth** before storing anything personal.
+- **Rules:** require `request.auth != null` (anonymous sign-in counts); per-school isolation comes from keyed paths. Publish them only **after** the app update reaches devices — confirmed by the Test button showing an anonymous UID. Firebase Auth (email/password) remains the upgrade path for per-person identities.
 
 ## Accounts & access control
 

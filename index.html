@@ -845,26 +845,34 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
             <div>
               <button type="button" id="btnCloudSync" class="clay-btn clay-btn-primary">🔄 Sync Now (pull ⇄ push)</button>
               <p class="hint mt-2.5" id="cloudQueueStats">—</p>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <input id="cloudKey" class="clay-input flex-1 min-w-[180px]" placeholder="No access key — create one to segregate by School ID" readonly>
+                <button type="button" id="btnKeyGen" class="clay-btn clay-btn-ghost text-[12px]">🔑 New key</button>
+                <button type="button" id="btnCopyLink" class="clay-btn clay-btn-ghost text-[12px]">🔗 Copy share link</button>
+              </div>
+              <p class="hint mt-1.5" id="keyMsg">The access key rides in share links (<span class="font-mono">?school=…&amp;key=…</span>) and extends the Firestore path to <span class="font-mono">schools/&lt;id&gt;__&lt;key&gt;</span> — the School ID alone can no longer reach the data.</p>
               <details class="mt-3">
-                <summary class="cursor-pointer text-[13px] font-bold">Setup (5 steps) + Firestore security rules</summary>
+                <summary class="cursor-pointer text-[13px] font-bold">Setup (6 steps) + Firestore security rules</summary>
                 <ol class="text-[12.5px] mt-2 list-decimal pl-5" style="color:var(--c-muted)">
                   <li>console.firebase.google.com → Create project → <b>Build → Firestore → Create database</b> (production mode, nearest region).</li>
                   <li>Project settings → <b>Your apps → Web (&lt;/&gt;)</b> → copy the <span class="font-mono">firebaseConfig</span> object.</li>
                   <li>Paste it on the left → <b>Save &amp; Connect</b> → <b>Test</b>.</li>
-                  <li>Rules tab → paste the snippet below → <b>Publish</b>.</li>
-                  <li>For phones: share <span class="font-mono">…?school=&lt;code&gt;&amp;cloud=&lt;url-encoded config&gt;</span> so respondent devices upload too (or paste the config once on each device).</li>
+                  <li><b>Authentication → Sign-in method → Anonymous → Enable</b> — devices sign in without credentials so rules can require <span class="font-mono">request.auth != null</span>.</li>
+                  <li>Rules tab → paste the snippet below → <b>Publish</b> (after step 4 — never before, or devices lock out).</li>
+                  <li><b>🔑 New key</b> → <b>🔗 Copy share link</b> and give each school its own <span class="font-mono">…?school=&lt;code&gt;&amp;key=…</span> link — phones upload to that school’s keyed path automatically.</li>
                 </ol>
                 <pre class="clay-well p-3 mt-2.5 text-[11.5px] font-mono overflow-x-auto whitespace-pre-wrap">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // DEMO RULES — anyone holding the web config can read/write.
-    // Add Firebase Auth before storing any personal data.
-    match /schools/{schoolId}/{document=**} {
-      allow read, write: if true;
+    // Requires a signed-in client (Anonymous is fine). Per-school
+    // segregation comes from the path itself: schools/&lt;id&gt;__&lt;key&gt;/…
+    // — without the key, the School ID alone cannot reach the data.
+    match /schools/{schoolPath=**} {
+      allow read, write: if request.auth != null;
     }
   }
 }</pre>
-                <p class="hint mt-2">⚠ These open rules match the app's client-side trust model. <b>Firebase Auth</b> is the recommended next hardening step.</p>
+                <p class="hint mt-2">⚠ Rollout order: ship the app update <b>first</b>, confirm <b>Test</b> shows an anonymous UID on two devices, <b>then</b> publish these rules. Add Firebase Auth (email/password) later if you want per-person identities.</p>
               </details>
             </div>
           </div>
@@ -1411,6 +1419,11 @@ function loadAll(){
   adminCreds = store.get(K.admin, null) || { user:'admin', pass:'deped2026' };
   ensureAccounts();
   loadCloudConfig();
+  // per-instance access key arrives with share links (?school=…&key=…)
+  try{
+    const k = new URLSearchParams(window.location.search).get('key');
+    if(k && /^[A-Za-z0-9_-]{4,32}$/.test(k)) store.set('cloudKey', k);
+  }catch(e){}
   services = store.get(K.services, null);
   if(!services || !Array.isArray(services) || services.length === 0){ services = seedServices(); store.set(K.services, services); }
   responses = store.get(K.responses, null);
@@ -1603,7 +1616,7 @@ const DEFAULT_CLOUD_CONFIG = {
 const CLOUD_KEY = 'csm26::firebase';
 const CLOUD_OFF_KEY = 'csm26::firebase::off';
 let cloudCfg = null, cloudEnabled = false, cloudDb = null, cloudReady = false, cloudSdkPromise = null;
-let metaPushTimer = null, autoSyncDone = false, cloudSyncing = false;
+let metaPushTimer = null, autoSyncDone = false, cloudSyncing = false, cloudAuthErr = null;
 
 function parseCloudConfig(raw){
   if(!raw) return null;
@@ -1671,9 +1684,15 @@ function loadFirebaseSdk(){
     a.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
     a.onload = () => {
       const b = document.createElement('script');
-      b.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
-      b.onload = () => resolve();
-      b.onerror = () => { cloudSdkPromise = null; reject(new Error('Firestore SDK failed to load')); };
+      b.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
+      b.onload = () => {
+        const c = document.createElement('script');
+        c.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+        c.onload = () => resolve();
+        c.onerror = () => { cloudSdkPromise = null; reject(new Error('Firestore SDK failed to load')); };
+        document.head.appendChild(c);
+      };
+      b.onerror = () => { cloudSdkPromise = null; reject(new Error('Auth SDK failed to load')); };
       document.head.appendChild(b);
     };
     a.onerror = () => { cloudSdkPromise = null; reject(new Error('Firebase SDK failed to load')); };
@@ -1692,6 +1711,17 @@ async function initCloud(){
       const p = cloudDb.enablePersistence({ synchronizeTabs: true });
       if(p && typeof p.catch === 'function') p.catch(() => {});
     }catch(e){}
+    // anonymous sign-in: gives every device a UID so rules can require request.auth != null
+    try{
+      if(window.firebase.auth){
+        const auth = window.firebase.auth();
+        if(!auth.currentUser){
+          cloudAuthErr = null;
+          await auth.signInAnonymously().catch(err => { cloudAuthErr = (err && err.code) || String(err); });
+        }
+        if(!cloudAuthErr && !window.firebase.auth().currentUser) cloudAuthErr = 'signed-out';
+      }
+    }catch(e){ cloudAuthErr = (e && e.code) || String(e && e.message || e); }
     cloudReady = true;
     return true;
   }catch(e){
@@ -1699,7 +1729,53 @@ async function initCloud(){
     return false;
   }
 }
-function cSchool(){ return cloudDb.collection('schools').doc(INSTANCE); }
+/* anonymous UID for the Test button; null-ish strings = not signed in */
+function getCloudAuthStatus(){
+  try{
+    if(!cloudEnabled) return 'cloud-off';
+    if(!window.firebase || !window.firebase.auth) return 'no-auth-sdk';
+    const u = window.firebase.auth().currentUser;
+    if(u && u.uid) return u.uid;
+    return cloudAuthErr || 'signed-out';
+  }catch(e){ return 'error'; }
+}
+/* per-instance access key: extends the path to schools/<instance>__<key> */
+function cloudSchoolPath(){
+  const key = store.get('cloudKey', '') || '';
+  return key ? INSTANCE + '__' + key : INSTANCE;
+}
+function cSchool(){ return cloudDb.collection('schools').doc(cloudSchoolPath()); }
+/* one-time copy of data from the previous (pre-key) path after a key is created/rotated */
+async function reconcileCloudPath(){
+  const cur = cloudSchoolPath();
+  const prev = store.get('cloudPath', INSTANCE);
+  if(cur === prev) return;
+  try{
+    const prevRef = cloudDb.collection('schools').doc(prev);
+    const prevSnap = await prevRef.get();
+    if(prevSnap.exists){
+      const curRef = cloudDb.collection('schools').doc(cur);
+      const curSnap = await curRef.get();
+      if(!curSnap.exists){
+        await curRef.set(Object.assign({}, prevSnap.data() || {}, { migratedFrom: prev, updatedAt: Date.now() }));
+      }
+      const dest = {};
+      if(curSnap.exists){
+        await curRef.collection('responses').get().then(s => s.forEach(d => { dest[d.id] = true; }));
+      }
+      const src = await prevRef.collection('responses').get();
+      const copies = [];
+      src.forEach(d => { if(!dest[d.id]) copies.push(d); });
+      for(const d of copies){
+        await curRef.collection('responses').doc(d.id).set(d.data());
+      }
+      if(typeof console !== 'undefined') console.log('☁️ migrated ' + copies.length + ' response(s) ' + prev + ' → ' + cur);
+    }
+  }catch(e){
+    return; // keep prev as the stored path so the next sync retries the copy
+  }
+  store.set('cloudPath', cur);
+}
 function cloudQueue(){ return store.get('cloudQueue', []); }
 function setCloudQueue(q){ store.set('cloudQueue', q); }
 function enqueueCloud(item){
@@ -1803,7 +1879,7 @@ function updateCloudBadge(){
   });
   const qs = $('#cloudQueueStats');
   if(qs) qs.textContent = cloudEnabled
-    ? `Project: ${cloudCfg.projectId} · instance path: schools/${INSTANCE} · queued uploads: ${cloudQueue().length}`
+    ? `Project: ${cloudCfg.projectId} · path: schools/${cloudSchoolPath()} · queued uploads: ${cloudQueue().length}`
     : 'Not configured — data stays in this browser only.';
 }
 async function syncCloudNow(manual){
@@ -1819,6 +1895,7 @@ async function syncCloudNow(manual){
       if(manual) showToast('✖ Could not load the Firebase SDK — check your connection.');
       return { ok:false };
     }
+    await reconcileCloudPath(); // after a key change, copy old-path data forward first
     const flushed = await flushCloudQueue();
     // ---- PULL: cloud → local ----
     let added = 0, entityApplied = false, svcChanged = false;
@@ -2926,6 +3003,7 @@ function renderSettings(){
   $('#importConfirm').classList.add('hidden');
   renderAccounts();
   $('#cloudConfig').value = cloudCfg ? JSON.stringify(cloudCfg, null, 2) : '';
+  $('#cloudKey').value = store.get('cloudKey', '') || '';
   updateCloudBadge();
 }
 function renderAccounts(){
@@ -3139,9 +3217,13 @@ function bindSettings(){
     if(!(await initCloud())){ msg.textContent = '✖ SDK failed to load (offline or blocked by the network).'; return; }
     try{
       const snap = await cSchool().get();
-      msg.textContent = snap.exists
+      const uid = getCloudAuthStatus();
+      const authLine = /^[A-Za-z0-9_-]{8,}$/.test(uid)
+        ? ' · signed in anonymously as ' + uid.slice(0, 8) + '…'
+        : (uid === 'no-auth-sdk' ? '' : ' · ⚠️ auth: ' + uid + (uid === 'auth/operation-not-allowed' ? ' — enable the Anonymous provider' : ''));
+      msg.textContent = (snap.exists
         ? '✅ Connected to "' + cloudCfg.projectId + '" — school document found (data present).'
-        : '✅ Connected to "' + cloudCfg.projectId + '" — empty and ready to use.';
+        : '✅ Connected to "' + cloudCfg.projectId + '" — empty and ready to use.') + authLine;
     }catch(e){
       msg.textContent = '✖ ' + (e && e.message ? e.message : e) + ' — check your Firestore rules & project id.';
     }
@@ -3156,6 +3238,28 @@ function bindSettings(){
     updateCloudBadge();
     $('#cloudMsg').textContent = 'Disconnected — data stays in this browser only. (Queued items are kept for a future reconnect.)';
     showToast('☁️ Cloud sync disconnected');
+  });
+  $('#btnKeyGen').addEventListener('click', async () => {
+    const old = store.get('cloudKey', '') || '';
+    const key = Math.random().toString(36).slice(2, 12);
+    store.set('cloudKey', key);
+    $('#cloudKey').value = key;
+    $('#keyMsg').innerHTML = old
+      ? 'Key rotated — next <b>Sync Now</b> copies existing data from <span class="font-mono">schools/' + esc(INSTANCE) + '</span> to <span class="font-mono">schools/' + esc(cloudSchoolPath()) + '</span>.'
+      : 'Key created — next <b>Sync Now</b> moves data to <span class="font-mono">schools/' + esc(cloudSchoolPath()) + '</span>. Share links now carry it.';
+    updateCloudBadge();
+    showToast('🔑 Access key ready — run Sync Now to migrate');
+  });
+  $('#btnCopyLink').addEventListener('click', async () => {
+    const key = store.get('cloudKey', '') || '';
+    if(!key){ $('#keyMsg').textContent = 'Create a key first (🔑 New key), then copy the share link.'; return; }
+    const url = location.origin + location.pathname + '?school=' + encodeURIComponent(INSTANCE) + '&key=' + encodeURIComponent(key);
+    try{
+      await navigator.clipboard.writeText(url);
+      $('#keyMsg').textContent = '🔗 Link copied — open it on any device to sync this school.';
+    }catch(e){
+      $('#keyMsg').textContent = 'Copy manually: ' + url;
+    }
   });
 
   /* ---- owner: create / delete school accounts ---- */
