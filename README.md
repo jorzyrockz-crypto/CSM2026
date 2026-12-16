@@ -90,4 +90,4 @@ Tab 2 (Consolidation) mirrors the online Consolidation Form **section-for-sectio
 
 ## Test suites
 
-Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 406 automated checks in total.
+Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 410 automated checks in total.
