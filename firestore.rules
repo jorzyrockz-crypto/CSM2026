@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// DepEd FY 2026 CSM Portal — Firestore security rules
+// Project: csm2026-f45ee
+//
+// ROLLOUT ORDER (lockout-safe — follow exactly):
+//   1. Publish the updated index.html to GitHub Pages FIRST (devices still
+//      work while these rules are open).
+//   2. Console → Authentication → Sign-in method → Anonymous → Enable.
+//   3. In the app: Settings → ☁️ Cloud Sync → Test — confirm it shows
+//      "signed in anonymously as …" on at least two devices.
+//   4. ONLY THEN publish these rules:
+//        firebase deploy --only firestore:rules
+//      (or paste this file's contents into Console → Firestore → Rules).
+//
+// What enforces what:
+//   - request.auth != null  → only signed-in clients read/write (Anonymous
+//     counts; every device of the app signs in automatically).
+//   - Per-school segregation comes from the PATH itself: the app writes to
+//     schools/<schoolId>__<accessKey>/… — without the access key, knowing
+//     the School ID alone cannot reach that school's data, and there is no
+//     listing outside a known full path.
+//
+// No composite indexes are required (all reads are plain collection gets).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /schools/{schoolPath=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
