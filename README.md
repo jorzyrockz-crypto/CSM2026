@@ -22,6 +22,7 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 
 - **`manifest.webmanifest`** — installable on Android/iOS/Windows ("Add to Home Screen" / "Install app"), standalone display, theme color `#2563eb`.
 - **Icons** — generated from the in-app crest: `icon-192/512.png` (any), `maskable-512.png` (safe-zone), `apple-touch-icon.png`.
+- **Mobile pass (≤767px)** — clean phone layout: 16px inputs (no iOS zoom), compact 56px top bar, sticky scrollable tab bar, modals as bottom sheets with safe-area padding, a sticky Clear/Submit bar while filling the form, thumb-sized targets, momentum table scrolling, and `prefers-reduced-motion` support.
 - **`sw.js`** — versioned app-shell cache (`csm-pwa-v1`) with network-first navigations, cache-first statics, offline fallback to the cached shell, cache-first Firebase SDK (gstatic) so cloud init works after first load, and `?vcheck=` always bypasses the cache so update detection stays accurate. Old caches are purged on activate.
 - **Registration** — automatic ~1.2 s after load on secure contexts (GitHub Pages ✓, localhost ✓).
 - **Offline behavior** — the shell loads from cache; all data lives in localStorage (and Firestore when cloud sync is on), so encoding and the dashboard keep working with no connection; queued responses upload when back online.
@@ -89,4 +90,4 @@ Tab 2 (Consolidation) mirrors the online Consolidation Form **section-for-sectio
 
 ## Test suites
 
-Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, and instance isolation — 376 automated checks in total.
+Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 398 automated checks in total.

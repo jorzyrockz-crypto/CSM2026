@@ -2,7 +2,7 @@
 <html lang="en" data-theme="sky">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>DepEd FY 2026 ARTA CSM Portal &amp; Consolidation Dashboard</title>
 <meta name="description" content="Department of Education FY 2026 Anti-Red Tape Authority Client Satisfaction Measurement Portal and Admin Consolidation Dashboard (PSA Approval No. ARTA-2242-3)."/>
 <link rel="manifest" href="manifest.webmanifest"/>
@@ -314,6 +314,52 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .rpt-q{ margin-top:16px; }
 .rpt-q:first-child{ margin-top:0; }
 .rpt-q-title{ font-size:13px; font-weight:700; color:var(--c-text); }
+
+/* ================= MOBILE PASS (≤767px) — clean, thumb-friendly ================= */
+@media (max-width:767px){
+  /* no iOS auto-zoom when focusing fields */
+  input, select, textarea{ font-size:16px; }
+
+  /* compact top bar */
+  #topHeader > div{ height:56px; gap:8px; padding-left:12px; padding-right:12px; }
+  #hdrName{ font-size:13.5px; }
+  #adminHeaderActions{ gap:6px; }
+  #adminHeaderActions .clay-btn{ padding:9px 13px; font-size:12.5px; min-height:40px; }
+
+  /* sticky, momentum-scrolling tab bar under the header */
+  .tab-nav{ position:sticky; top:56px; z-index:35; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    background:var(--c-card); border-radius:18px; padding:10px 12px; box-shadow:0 6px 18px var(--c-sh-o); }
+  .tab-nav::-webkit-scrollbar{ display:none; }
+  .tab-btn{ min-height:44px; padding:11px 15px; }
+
+  /* smooth touch scrolling for tables */
+  .tbl-scroll{ -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .tbl-scroll::-webkit-scrollbar{ height:0; }
+
+  /* modals become bottom sheets — easy thumb reach */
+  .modal-backdrop{ align-items:flex-end; padding:0; }
+  .modal-backdrop > .clay-card{ max-width:none; border-radius:26px 26px 0 0; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); max-height:92vh; overflow-y:auto; animation:sheetUp .22s ease-out; }
+  @keyframes sheetUp{ from{ transform:translateY(28px); opacity:.5; } to{ transform:none; opacity:1; } }
+
+  /* sticky action bar — Clear/Submit stay within thumb reach while filling the form */
+  #formActions{ position:sticky; bottom:8px; z-index:25; box-shadow:0 -8px 22px rgba(15,23,42,.12), 0 8px 22px rgba(15,23,42,.10); }
+
+  /* report rows: comfortable tap-height */
+  .rpt-field{ padding:11px 13px; }
+  .rpt-countbox{ min-width:110px; }
+}
+@media (max-width:639px){
+  #publicView .clay-card{ padding:16px; }
+}
+@media (max-width:400px){
+  #topHeader > div{ padding-left:10px; padding-right:10px; }
+  #adminHeaderActions .clay-btn{ padding:8px 11px; font-size:12px; }
+  .cd-unit{ min-width:0; padding:8px 4px; }
+  .cd-unit b{ font-size:20px; }
+}
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
 </style>
 </head>
 <body data-view="public">
@@ -524,10 +570,12 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <ul id="formErrorList" class="text-[13px] mt-1.5 list-disc pl-5" style="color:#b91c1c"></ul>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3 mt-5">
-          <button type="button" id="btnClearForm" class="clay-btn clay-btn-ghost flex-1">🧹 Clear Form</button>
-          <button type="submit" id="btnSubmit" class="clay-btn clay-btn-primary flex-1 !py-3.5">✅ Submit CSM Feedback</button>
-        </div>
+      </div>
+
+      <!-- action bar: own card so it can stick within thumb reach on mobile -->
+      <div id="formActions" class="clay-card p-4 mt-1 flex flex-col sm:flex-row gap-3">
+        <button type="button" id="btnClearForm" class="clay-btn clay-btn-ghost flex-1">🧹 Clear Form</button>
+        <button type="submit" id="btnSubmit" class="clay-btn clay-btn-primary flex-1 !py-3.5">✅ Submit CSM Feedback</button>
       </div>
     </div>
     </form>
@@ -589,15 +637,17 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         </div>
       </div>
       <p id="admDataLine" class="text-[12.5px] mt-3 font-semibold" style="color:var(--c-muted)">—</p>
-      <nav class="tab-nav mt-4" role="tablist" aria-label="Admin sections">
-        <button class="tab-btn active" data-tab="overview" role="tab">📊 Overview &amp; Analytics</button>
-        <button class="tab-btn" data-tab="consolidation" role="tab">🧮 FY 2026 Consolidation</button>
-        <button class="tab-btn" data-tab="tracker" role="tab">📋 24-Service Tracker</button>
-        <button class="tab-btn" data-tab="exports" role="tab">🖨️ Exports, Print &amp; Guide</button>
-        <button class="tab-btn" data-tab="settings" role="tab">⚙️ Settings &amp; Branding</button>
-      </nav>
-      <p id="tabHint" class="text-[12.5px] mt-3 leading-relaxed" style="color:var(--c-muted)">📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.</p>
     </div>
+
+    <!-- tab bar sits OUTSIDE the masthead card so it can stick under the header on mobile -->
+    <nav class="tab-nav mt-4" role="tablist" aria-label="Admin sections">
+      <button class="tab-btn active" data-tab="overview" role="tab">📊 Overview &amp; Analytics</button>
+      <button class="tab-btn" data-tab="consolidation" role="tab">🧮 FY 2026 Consolidation</button>
+      <button class="tab-btn" data-tab="tracker" role="tab">📋 24-Service Tracker</button>
+      <button class="tab-btn" data-tab="exports" role="tab">🖨️ Exports, Print &amp; Guide</button>
+      <button class="tab-btn" data-tab="settings" role="tab">⚙️ Settings &amp; Branding</button>
+    </nav>
+    <p id="tabHint" class="text-[12.5px] mt-3 leading-relaxed" style="color:var(--c-muted)">📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.</p>
 
     <!-- ========== TAB 1: OVERVIEW & ANALYTICS ========== -->
     <div id="tab-overview" class="tab-pane">
@@ -1194,7 +1244,8 @@ const WHATS_NEW = [
   { ver:'2026.12.16d', title:'Official consolidation report view', items:[
     '🧾 Consolidation now mirrors the online report section-for-section: school info bar, Total Transactions, Client Type, Sex, Age Group, Citizen\'s Charter Feedback, SQD0–8',
     '📝 Draft Overall Analysis generated per service — edit it, copy, then encode',
-    '🗂️ New Schools Division field in Settings — shown in the report header'
+    '🗂️ New Schools Division field in Settings — shown in the report header',
+    '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom'
   ]},
   { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
     '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
