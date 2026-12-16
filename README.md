@@ -18,6 +18,13 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 - **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
 - **Rules:** require `request.auth != null` (anonymous sign-in counts); per-school isolation comes from keyed paths. The canonical rules live in [`firestore.rules`](firestore.rules) (with the lockout-safe rollout order in its header) — deploy with `firebase deploy --only firestore:rules` (`firebase.json` + `.firebaserc` included, project `csm2026-f45ee`) or paste the file into Console → Firestore → Rules. Publish only **after** the app update reaches devices — confirmed by the Test button showing an anonymous UID. Firebase Auth (email/password) remains the upgrade path for per-person identities.
 
+## ✨ Logo, What's New & notifications
+
+- **Logo system** — school crest everywhere by default (public header, admin, login modal, What's New, print report, browser favicon); upload a custom logo in Settings → Branding (broken uploads fall back to the crest).
+- **What's New** — versioned changelog that auto-opens once per release; reopen anytime via the ✨ button in the admin masthead.
+- **Update notification** — the app periodically re-fetches its own `index.html` and toasts once when a newer version is published.
+- **🔔 notification center** — bell in the admin masthead: queued uploads, never-synced, sign-in issues, deadline countdown (≤ 14 days), pending services — each item jumps to the right tab; dismiss with Clear all (session-scoped).
+
 ## Accounts & access control
 
 - **Owner account** (bootstrapped as `admin` / `deped2026`): full access — all tabs, instance switching, data import/seeding, credentials, and account management (**Admin → Settings → 👥 Accounts & Access**).
