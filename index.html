@@ -494,6 +494,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">Declared Service</span><b id="rcService" class="text-right">—</b></div>
         <div class="flex justify-between gap-4"><span style="color:var(--c-muted)">SQD 0 Rating</span><b id="rcSqd0">—</b></div>
       </div>
+      <p id="receiptCloud" class="mt-3 text-[12.5px]" style="color:var(--c-muted)">—</p>
       <button type="button" id="btnAnother" class="clay-btn clay-btn-primary mt-6 w-full sm:w-auto">📝 Submit Another Response</button>
     </div>
   </div>
@@ -2401,7 +2402,20 @@ function submitForm(){
   };
   responses.push(resp);
   persistResponses();
-  if(cloudEnabled) pushResponse(resp); // async upload; queues locally if offline
+  // prove the silent sign-in: receipt shows exactly where the response went
+  const rcCloud = $('#receiptCloud');
+  if(cloudEnabled){
+    if(rcCloud) rcCloud.textContent = '☁️ Signing in & uploading…';
+    pushResponse(resp).then(up => {
+      const uid = getCloudAuthStatus();
+      const auth = /^[A-Za-z0-9_-]{8,}$/.test(uid) ? 'signed in as ' + uid.slice(0, 8) + '…' : 'sign-in: ' + uid;
+      if(rcCloud) rcCloud.textContent = up
+        ? '☁️ Uploaded to schools/' + cloudSchoolPath() + ' · ' + auth
+        : '☁️ Queued (' + cloudQueue().length + ' pending — sends on next sync) · ' + auth;
+    });
+  }else if(rcCloud){
+    rcCloud.textContent = '💾 Saved to this device only (cloud off)';
+  }
   const m = /FY26-(\d+)/.exec(rawControl);
   if(m) controlCounter = Math.max(controlCounter, parseInt(m[1], 10) + 1);
   store.set(K.control, controlCounter);
