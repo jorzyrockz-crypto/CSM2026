@@ -522,23 +522,39 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           </div>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="badge badge-ok" id="admSessionBadge">● Session active</span>
-          <span class="badge badge-info" id="admRespBadge">0 responses</span>
-          <span class="badge badge-slate" id="admInstanceBadge">🗄️ instance</span>
-          <span class="badge badge-slate" id="admCloudBadge">💾 Local only</span>
+          <span class="badge badge-ok" id="admSessionBadge" title="You are logged into the admin portal">● Session active</span>
+          <span class="badge badge-info" id="admRespBadge" title="Responses stored in this school's folder">0 responses</span>
+          <span class="badge badge-slate" id="admInstanceBadge" title="Active data folder (one per school)">🗄️ instance</span>
+          <span class="badge badge-slate" id="admCloudBadge" title="Firebase cloud sync state">💾 Local only</span>
         </div>
       </div>
-      <nav class="tab-nav mt-5" role="tablist" aria-label="Admin sections">
+      <p id="admDataLine" class="text-[12.5px] mt-3 font-semibold" style="color:var(--c-muted)">—</p>
+      <nav class="tab-nav mt-4" role="tablist" aria-label="Admin sections">
         <button class="tab-btn active" data-tab="overview" role="tab">📊 Overview &amp; Analytics</button>
         <button class="tab-btn" data-tab="consolidation" role="tab">🧮 FY 2026 Consolidation</button>
         <button class="tab-btn" data-tab="tracker" role="tab">📋 24-Service Tracker</button>
         <button class="tab-btn" data-tab="exports" role="tab">🖨️ Exports, Print &amp; Guide</button>
         <button class="tab-btn" data-tab="settings" role="tab">⚙️ Settings &amp; Branding</button>
       </nav>
+      <p id="tabHint" class="text-[12.5px] mt-3 leading-relaxed" style="color:var(--c-muted)">📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.</p>
     </div>
 
     <!-- ========== TAB 1: OVERVIEW & ANALYTICS ========== -->
     <div id="tab-overview" class="tab-pane">
+      <!-- orientation: the 3-step workflow -->
+      <div class="clay-card p-4 sm:p-5 mb-5">
+        <h3 class="section-title">🧭 Start here — how this dashboard works</h3>
+        <ol class="mt-3 grid gap-2.5 text-[13px] leading-relaxed list-decimal pl-5" style="color:var(--c-muted)">
+          <li><b style="color:var(--c-text)">Collect</b> — respondents submit from your share link (<span class="font-mono">?school=…&amp;key=…</span>); every response uploads to <span class="font-mono">schools/&lt;id&gt;__&lt;key&gt;</span> in <b style="color:var(--c-text)">your</b> Firebase project.</li>
+          <li><b style="color:var(--c-text)">Sync</b> — opening this dashboard auto-downloads anything new (or use <b>☁️ Sync Now</b> in Settings). Offline submissions queue and send later.</li>
+          <li><b style="color:var(--c-text)">Consolidate &amp; transmit</b> — build the tally (validate <span class="font-mono font-bold">Σ = N</span>), download the CSVs, print the report — before <b style="color:var(--c-text)">Dec 29, 2026</b>.</li>
+        </ol>
+        <div class="flex flex-wrap gap-2 mt-3.5">
+          <button type="button" class="clay-btn clay-btn-ghost !text-[12.5px] !py-2" data-jumpto="consolidation">🧮 Build a tally</button>
+          <button type="button" class="clay-btn clay-btn-ghost !text-[12.5px] !py-2" data-jumpto="exports">🖨️ Download CSVs</button>
+          <button type="button" class="clay-btn clay-btn-ghost !text-[12.5px] !py-2" data-jumpto="settings">⚙️ Cloud &amp; share links</button>
+        </div>
+      </div>
       <!-- FY26 window banner -->
       <div class="clay-card p-5 sm:p-6 mb-5" style="background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(56,189,248,.14)), var(--c-card);">
         <div class="flex flex-wrap gap-5 items-center justify-between">
@@ -580,6 +596,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <span class="kpi-val" id="kpiResponsesVal">0</span>
           <span class="text-[12.5px] font-bold" id="kpiCcAware">CC Awareness: —</span>
           <span class="text-[12.5px] font-bold" id="kpiSplit">—</span>
+          <span class="hint">All responses in this school's folder</span>
         </div>
         <div class="clay-card kpi">
           <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">FY26 Submitted</span>
@@ -1914,6 +1931,24 @@ function updateCloudBadge(){
     ? `Project: ${cloudCfg.projectId} · path: schools/${cloudSchoolPath()} · queued uploads: ${cloudQueue().length}`
     : 'Not configured — data stays in this browser only.';
   updateCloudAuthLine();
+  updateAdminDataLine();
+}
+/* one-line answer to "where is my data?" — shown under the admin badges */
+function updateAdminDataLine(){
+  const el = $('#admDataLine');
+  if(!el) return;
+  const n = typeof responses !== 'undefined' ? responses.length : 0;
+  let s = '📥 ' + n + ' response' + (n === 1 ? '' : 's') + ' in this school’s folder';
+  if(cloudEnabled){
+    const q = cloudQueue().length;
+    const last = store.get('lastSync', '');
+    s += ' · ☁️ schools/' + cloudSchoolPath()
+      + (q ? ' · ⏳ ' + q + ' queued' : '')
+      + (last ? ' · last sync ' + last : ' · not synced yet');
+  }else{
+    s += ' · 💾 saved on this device only (cloud off)';
+  }
+  el.textContent = s;
 }
 async function syncCloudNow(manual){
   if(!cloudEnabled){
@@ -1969,6 +2004,7 @@ async function syncCloudNow(manual){
       }
     }
     await pushMetaCore();
+    store.set('lastSync', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     renderAdmin();
     if(publicPicker) publicPicker.refresh();
     if(adminPicker) adminPicker.refresh();
@@ -2496,12 +2532,21 @@ function initPublicForm(){
    ================================================================ */
 
 /* ---------------- Tabs ---------------- */
+const TAB_HINTS = {
+  overview: '📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.',
+  consolidation: '🧮 Pick a service → review its frequency tally → validate Σ = N → copy the tally or mark the service submitted from your @deped.gov.ph account.',
+  tracker: '📋 All 24 services in one table — see what is consolidated, what is pending, and rename services if needed.',
+  exports: '🖨️ Download the 2 CSVs, print the official report with signatures, or follow the step-by-step consolidation guide.',
+  settings: '⚙️ Branding, themes, credentials, multi-school folders, accounts, and ☁️ cloud sync — owner only.'
+};
 function switchTab(name){
   activeTab = name;
   $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   ['overview','consolidation','tracker','exports','settings'].forEach(t => {
     $('#tab-' + t).classList.toggle('hidden', t !== name);
   });
+  const th = $('#tabHint');
+  if(th) th.textContent = TAB_HINTS[name] || '';
   renderAdmin();
   const nav = $('.tab-nav');
   if(nav) nav.scrollIntoView({ behavior:'smooth', block:'nearest' });
@@ -3433,6 +3478,7 @@ function wireEvents(){
 
   // tabs
   $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $$('[data-jumpto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jumpto)));
 
   // overview: search + delete
   $('#logSearch').addEventListener('input', renderLog);
