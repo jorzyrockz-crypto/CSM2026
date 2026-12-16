@@ -41,6 +41,17 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
   `index.html?school=<code>&provision=<user>:<password>:<code>` — opens the site, creates the account on that device, and pops the login box with the username prefilled.
 - Passwords are stored as a lightweight hash. This is client-side **access organization**, not server-grade authentication — anyone with full devtools access to their own machine controls their own browser's storage (which only ever contains *their own* instance's data). For hard multi-user guarantees you need a server backend.
 
+## 🔗 Form-only share link (safe to send to respondents)
+
+Because the admin credentials ship inside the page, shared links must never lead to the portal. Append **`?mode=form`** to any page URL (or use **Admin → Settings → 📋 Copy form link**, which also carries `?school=…&key=…` when a cloud key exists):
+
+```
+https://<your-site>/index.html?mode=form                    ← local mode
+https://<your-site>/index.html?school=<code>&key=<k>&mode=form  ← cloud-keyed school
+```
+
+On a `?mode=form` link the app boots **straight into the public survey**: the **Admin button is hidden**, `openLogin()` is a no-op, and `setView('admin')` is refused — there is no route to the login box or dashboard, even if the browser already has an admin session. Respondents fill the form; submissions save/upload exactly as usual.
+
 ## Multi-school deployment & data isolation
 
 The portal stores everything in browser `localStorage`. That storage is scoped **per browser + per origin** (and one shared bucket per machine for `file://` pages), so by default two schools using the same browser would share one key space. The app therefore **namespaces every dataset under a school instance code**:

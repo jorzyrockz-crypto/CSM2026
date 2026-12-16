@@ -935,6 +935,11 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
                 <button type="button" id="btnCopyLink" class="clay-btn clay-btn-ghost text-[12px]">🔗 Copy share link</button>
               </div>
               <p class="hint mt-1.5" id="keyMsg">The access key rides in share links (<span class="font-mono">?school=…&amp;key=…</span>) and extends the Firestore path to <span class="font-mono">schools/&lt;id&gt;__&lt;key&gt;</span> — the School ID alone can no longer reach the data.</p>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <input id="shareFormUrl" class="clay-input flex-1 min-w-[220px] font-mono !text-[12px]" readonly placeholder="Form-only share link">
+                <button type="button" id="btnCopyFormLink" class="clay-btn clay-btn-ghost text-[12px]">📋 Copy form link</button>
+              </div>
+              <p class="hint mt-1.5" id="shareFormMsg"><b>Form-only link</b> — opens the survey with <b>no Admin button, no login and no admin page</b>. Safe to send to respondents.</p>
               <details class="mt-3">
                 <summary class="cursor-pointer text-[13px] font-bold">Setup (6 steps) + Firestore security rules</summary>
                 <ol class="text-[12.5px] mt-2 list-decimal pl-5" style="color:var(--c-muted)">
@@ -2224,9 +2229,15 @@ async function syncCloudNow(manual){
 
 /* ---------------- Auth & views ---------------- */
 function isAuthed(){ return sessionStorage.getItem(nsKey(K.session)) === '1'; }
+/* Share mode — ?mode=form opens the survey ONLY: no Admin button, no login,
+   no admin page. The admin credentials ship inside this file, so any link we
+   hand to respondents must never expose the portal. */
+const SHARE_MODE = (function(){ try{ return new URLSearchParams(window.location.search).get('mode') === 'form'; }catch(e){ return false; } })();
+
 function setView(view, opts){
   opts = opts || {};
-  previewing = view === 'public' && isAuthed();
+  if(SHARE_MODE && view === 'admin') view = 'public';
+  previewing = !SHARE_MODE && view === 'public' && isAuthed();
   document.body.dataset.view = view;
   $('#publicView').classList.toggle('hidden', view !== 'public');
   $('#adminView').classList.toggle('hidden', view !== 'admin');
@@ -2248,6 +2259,7 @@ function setView(view, opts){
   if(!opts.keepScroll) window.scrollTo(0, 0);
 }
 function openLogin(){
+  if(SHARE_MODE) return; // form-only link: no way into the portal
   $('#loginModal').classList.remove('hidden');
   $('#loginUser').value = ''; $('#loginPass').value = '';
   $('#loginError').classList.add('hidden');
@@ -3303,7 +3315,14 @@ function printReport(){
 }
 
 /* ---------------- Tab 5: Settings ---------------- */
+function formShareUrl(){
+  const key = store.get('cloudKey', '') || '';
+  const base = location.origin + location.pathname;
+  if(key) return base + '?school=' + encodeURIComponent(INSTANCE) + '&key=' + encodeURIComponent(key) + '&mode=form';
+  return base + '?mode=form';
+}
 function renderSettings(){
+  const sf = $('#shareFormUrl'); if(sf) sf.value = formShareUrl();
   // theme swatches
   $('#themeSwatches').innerHTML = THEMES.map(t => `
     <button type="button" class="clay-btn ${prefs.theme === t.id ? 'clay-btn-primary' : 'clay-btn-ghost'} !justify-start !text-[12px] !px-3" data-theme-set="${t.id}" title="${t.name}">
@@ -3589,6 +3608,18 @@ function bindSettings(){
     }
   });
 
+  /* form-only share link: the survey for respondents — never the portal */
+  $('#btnCopyFormLink').addEventListener('click', async () => {
+    const url = formShareUrl();
+    $('#shareFormUrl').value = url;
+    try{
+      await navigator.clipboard.writeText(url);
+      $('#shareFormMsg').innerHTML = '📋 Copied — respondents will see <b>only the form</b>: <span class="font-mono">' + esc(url) + '</span>';
+    }catch(e){
+      $('#shareFormMsg').textContent = 'Copy manually: ' + url;
+    }
+  });
+
   /* ---- owner: create / delete school accounts ---- */
   $('#btnUseCurInst').addEventListener('click', () => { $('#accInst').value = INSTANCE; });
   $('#btnAddAccount').addEventListener('click', () => {
@@ -3812,6 +3843,7 @@ function init(){
   applyRole();
   handleProvision();
   $('#ftInstance').textContent = 'instance: ' + INSTANCE;
+  if(SHARE_MODE) $('#btnAdminLogin').classList.add('hidden');
   if(cloudEnabled){
     // eager init: sign in anonymously at page open (public form included),
     // then flush any uploads that failed while offline
