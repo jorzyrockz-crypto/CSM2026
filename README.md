@@ -12,7 +12,7 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 
 - **Data model:** `schools/<instance>/responses/<id>` (one path per school — instances never mix) plus `schools/<instance>` meta doc (branding + 24-service statuses, merged by union so two devices can't clobber each other).
 - **Offline-friendly:** failed uploads queue in `csm26::<instance>::cloudQueue` (capped at 200) and retry on the next sync/page load.
-- **Config sources:** Settings → ☁️ Cloud Sync (paste `firebaseConfig`) → `?cloud=<url-encoded config>` link (for respondent phones) → `DEFAULT_CLOUD_CONFIG` constant baked into the file.
+- **Config sources (first wins):** `?cloud=<url-encoded config>` link → stored config in Settings → **baked-in default** (`DEFAULT_CLOUD_CONFIG`, project `csm2026-f45ee` — the Firebase web `apiKey` is public by design; Firestore rules are the security boundary). Disconnecting stores an opt-out marker so the baked default stays off until you reconnect.
 - **Controls:** Save & Connect, Test, Sync Now (pull ⇄ push), Disconnect; badges show `Cloud ON` / `n queued` / `Local only`. Auto-sync runs once when the admin dashboard opens.
 - **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
 - ⚠️ The quick-start rules are open to anyone holding the web config (matching this app's client-side trust model). Add **Firebase Auth** before storing anything personal.

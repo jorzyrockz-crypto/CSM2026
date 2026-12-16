@@ -1591,8 +1591,17 @@ function handleProvision(){
    - admin open / Sync Now pulls that school's docs and merges (dedupe by id)
    - failures queue locally (csm26::<instance>::cloudQueue) and retry later
    Config sources (first found wins): ?cloud= URL param → stored key → DEFAULT. */
-const DEFAULT_CLOUD_CONFIG = null; // ← paste a firebaseConfig object here to bake it into this build
+const DEFAULT_CLOUD_CONFIG = {
+  apiKey: 'AIzaSyBaru8NkKqUVuPC3vA09_P98yexEUEj13I',
+  authDomain: 'csm2026-f45ee.firebaseapp.com',
+  projectId: 'csm2026-f45ee',
+  storageBucket: 'csm2026-f45ee.firebasestorage.app',
+  messagingSenderId: '458379349702',
+  appId: '1:458379349702:web:2aaa32eef965f588b751c7',
+  measurementId: 'G-112YDEDSBH'
+}; // baked-in default (project csm2026-f45ee) — every device uploads unless disconnected
 const CLOUD_KEY = 'csm26::firebase';
+const CLOUD_OFF_KEY = 'csm26::firebase::off';
 let cloudCfg = null, cloudEnabled = false, cloudDb = null, cloudReady = false, cloudSdkPromise = null;
 let metaPushTimer = null, autoSyncDone = false, cloudSyncing = false;
 
@@ -1622,25 +1631,36 @@ function loadCloudConfig(){
       let parsed = null;
       try{ parsed = JSON.parse(decodeURIComponent(q)); }catch(e1){ try{ parsed = JSON.parse(q); }catch(e2){} }
       const c = parsed ? parseCloudConfig(JSON.stringify(parsed)) : parseCloudConfig(q);
-      if(c){ cloudCfg = c; try{ localStorage.setItem(CLOUD_KEY, JSON.stringify(c)); }catch(e){} }
+      if(c){
+        cloudCfg = c;
+        try{ localStorage.setItem(CLOUD_KEY, JSON.stringify(c)); localStorage.removeItem(CLOUD_OFF_KEY); }catch(e){}
+      }
     }
   }catch(e){}
   // 2) stored config
   if(!cloudCfg){
     try{ const raw = localStorage.getItem(CLOUD_KEY); if(raw) cloudCfg = parseCloudConfig(raw); }catch(e){}
   }
-  // 3) baked default
-  if(!cloudCfg && DEFAULT_CLOUD_CONFIG) cloudCfg = parseCloudConfig(JSON.stringify(DEFAULT_CLOUD_CONFIG));
+  // 3) baked default (skipped if the owner explicitly disconnected)
+  let cloudOff = false;
+  try{ cloudOff = localStorage.getItem(CLOUD_OFF_KEY) === '1'; }catch(e){}
+  if(!cloudCfg && !cloudOff && DEFAULT_CLOUD_CONFIG) cloudCfg = parseCloudConfig(JSON.stringify(DEFAULT_CLOUD_CONFIG));
   cloudEnabled = !!(cloudCfg && cloudCfg.apiKey && cloudCfg.projectId);
   if(!cloudEnabled) cloudCfg = null;
 }
 function saveCloudConfig(cfg){
-  try{ localStorage.setItem(CLOUD_KEY, JSON.stringify(cfg)); }catch(e){ return false; }
+  try{
+    localStorage.setItem(CLOUD_KEY, JSON.stringify(cfg));
+    localStorage.removeItem(CLOUD_OFF_KEY);
+  }catch(e){ return false; }
   loadCloudConfig();
   return cloudEnabled;
 }
 function disableCloudConfig(){
-  try{ localStorage.removeItem(CLOUD_KEY); }catch(e){}
+  try{
+    localStorage.removeItem(CLOUD_KEY);
+    localStorage.setItem(CLOUD_OFF_KEY, '1'); // remember the opt-out across reloads
+  }catch(e){}
   cloudCfg = null; cloudEnabled = false; cloudReady = false; cloudDb = null;
 }
 function loadFirebaseSdk(){
