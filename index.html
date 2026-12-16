@@ -351,9 +351,9 @@ select.clay-input{ padding-right:36px; }
 #adminView .badge{ font-size:11.5px; }
 
 /* admin tabs: underline navigation instead of pills */
-.tab-nav{ gap:2px; border-bottom:1px solid var(--ink-line); padding:0; border-radius:0; scrollbar-width:none; }
+.tab-nav{ gap:2px; border-bottom:0; box-shadow:inset 0 -1px 0 var(--ink-line); padding:0; border-radius:0; scrollbar-width:none; overflow-y:hidden; }
 .tab-nav::-webkit-scrollbar{ display:none; }
-.tab-btn{ background:transparent; border:none; border-bottom:2px solid transparent; border-radius:0; padding:11px 14px; margin-bottom:-1px; font-weight:600; font-size:13.5px; color:var(--c-muted); }
+.tab-btn{ background:transparent; border:none; border-bottom:2px solid transparent; border-radius:0; padding:11px 14px; margin-bottom:0; font-weight:600; font-size:13.5px; color:var(--c-muted); }
 .tab-btn:hover{ color:var(--c-text); border-color:transparent; }
 .tab-btn.active{ background:transparent; color:var(--c-primary); border-bottom-color:var(--c-primary); box-shadow:none; }
 
@@ -388,7 +388,7 @@ select.clay-input{ padding-right:36px; }
 
   /* sticky, momentum-scrolling tab bar under the header */
   .tab-nav{ position:sticky; top:56px; z-index:35; -webkit-overflow-scrolling:touch; scrollbar-width:none;
-    background:#fff; border-bottom:1px solid var(--ink-line); border-radius:0; padding:0 2px; }
+    background:#fff; border-bottom:0; border-radius:0; padding:0 2px; }
   .tab-nav::-webkit-scrollbar{ display:none; }
   .tab-btn{ min-height:44px; padding:10px 12px; }
 
@@ -1053,7 +1053,7 @@ select.clay-input{ padding-right:36px; }
           <div class="flex flex-wrap gap-2.5 mt-4">
             <input id="instInput" class="clay-input flex-1 min-w-[210px]" placeholder="New instance code — e.g. 114601 or kalibo-es" maxlength="32"/>
             <button type="button" id="btnUseSchoolId" class="clay-btn clay-btn-ghost">🏫 Use School ID</button>
-            <button type="button" id="btnSwitchInst" class="clay-btn clay-btn-primary">Switch Instance</button>
+            <button type="button" id="btnSwitchInst" class="clay-btn clay-btn-primary">Switch School</button>
           </div>
           <div id="instConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]"></div>
         </div>
@@ -3930,13 +3930,18 @@ function formShareUrl(){
   let url = base + '?school=' + encodeURIComponent(INSTANCE);
   if(key) url += '&key=' + encodeURIComponent(key);
   url += '&mode=form';
-  // carry the school's own info in the link itself, so a fresh device shows
-  // the configured form even before the publicForms rules are deployed
-  const cfg = encodeShareCfg();
-  if(cfg && url.length + cfg.length + 5 <= 8000) url += '&cfg=' + cfg;
+  // with the cloud on, the form loads branding + services from the public
+  // copy publicForms/<schoolPath>, so the link stays short. Local-only
+  // schools pack the setup into &cfg= because no cloud copy exists.
+  if(!cloudEnabled){
+    const cfg = encodeShareCfg();
+    if(cfg && url.length + cfg.length + 5 <= 8000) url += '&cfg=' + cfg;
+  }
   return url;
 }
 function openShareModal(){
+  // refresh the public form copy so the short link opens with current setup
+  if(cloudEnabled) pushMeta();
   const url = formShareUrl();
   $('#shareModalUrl').value = url;
   $('#shareModalMsg').textContent = cloudEnabled
@@ -4038,11 +4043,35 @@ function bindSettings(){
     if(!file) return;
     if(file.size > 1_800_000){ showToast('⚠ Image too large — max 1.8 MB.'); e.target.value = ''; return; }
     const fr = new FileReader();
-    fr.onload = () => { entity.logo = fr.result; store.set(K.entity, entity); applyEntity(); showToast('🏫 Logo updated'); };
+    fr.onload = () => {
+      // shrink the logo so it fits in the cloud copy (publicForms) and loads fast on phones
+      const img = new Image();
+      img.onload = () => {
+        let src = fr.result;
+        try{
+          const max = 256;
+          const w0 = img.width || max, h0 = img.height || max;
+          const scale = Math.min(1, max / Math.max(w0, h0));
+          const cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));
+          const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          let out = cv.toDataURL('image/png');
+          if(out.length > 350000) out = cv.toDataURL('image/jpeg', 0.85);
+          if(out.length < src.length) src = out;
+        }catch(err){}
+        entity.logo = src; entity._updatedAt = Date.now();
+        store.set(K.entity, entity); applyEntity(); scheduleCloudMetaPush(); showToast('🏫 Logo updated');
+      };
+      img.onerror = () => {
+        entity.logo = fr.result; entity._updatedAt = Date.now();
+        store.set(K.entity, entity); applyEntity(); scheduleCloudMetaPush(); showToast('🏫 Logo updated');
+      };
+      img.src = fr.result;
+    };
     fr.readAsDataURL(file);
     e.target.value = '';
   });
-  $('#btnLogoReset').addEventListener('click', () => { entity.logo = ''; store.set(K.entity, entity); applyEntity(); showToast('Logo reset to crest'); });
+  $('#btnLogoReset').addEventListener('click', () => { entity.logo = ''; entity._updatedAt = Date.now(); store.set(K.entity, entity); applyEntity(); scheduleCloudMetaPush(); showToast('Logo reset to crest'); });
 
   // theme + background studio (delegated)
   $('#tab-settings').addEventListener('click', e => {
@@ -4259,6 +4288,7 @@ function bindSettings(){
 
   /* form-only share link: the survey for respondents — never the portal */
   $('#btnCopyFormLink').addEventListener('click', async () => {
+    if(cloudEnabled) pushMeta();
     const url = formShareUrl();
     $('#shareFormUrl').value = url;
     try{
