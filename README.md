@@ -16,7 +16,7 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 - **Config sources (first wins):** `?cloud=<url-encoded config>` link → stored config in Settings → **baked-in default** (`DEFAULT_CLOUD_CONFIG`, project `csm2026-f45ee` — the Firebase web `apiKey` is public by design; Firestore rules are the security boundary). Disconnecting stores an opt-out marker so the baked default stays off until you reconnect.
 - **Controls:** Save & Connect, Test, Sync Now (pull ⇄ push), Disconnect; badges show `Cloud ON` / `n queued` / `Local only`. Auto-sync runs once when the admin dashboard opens.
 - **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
-- **Rules:** require `request.auth != null` (anonymous sign-in counts); per-school isolation comes from keyed paths. Publish them only **after** the app update reaches devices — confirmed by the Test button showing an anonymous UID. Firebase Auth (email/password) remains the upgrade path for per-person identities.
+- **Rules:** require `request.auth != null` (anonymous sign-in counts); per-school isolation comes from keyed paths. The canonical rules live in [`firestore.rules`](firestore.rules) (with the lockout-safe rollout order in its header) — deploy with `firebase deploy --only firestore:rules` (`firebase.json` + `.firebaserc` included, project `csm2026-f45ee`) or paste the file into Console → Firestore → Rules. Publish only **after** the app update reaches devices — confirmed by the Test button showing an anonymous UID. Firebase Auth (email/password) remains the upgrade path for per-person identities.
 
 ## Accounts & access control
 
