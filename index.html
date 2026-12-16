@@ -13,17 +13,19 @@
 <meta name="apple-mobile-web-app-title" content="CSM Portal"/>
 <link rel="icon" href="icon-192.png"/>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config={theme:{extend:{fontFamily:{display:['"Plus Jakarta Sans"','Inter','sans-serif'],sans:['Inter','system-ui','sans-serif']}}}};</script>
+<script>tailwind.config={theme:{extend:{fontFamily:{display:['"Archivo"','Inter','sans-serif'],sans:['Inter','system-ui','sans-serif']}}}};</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
 /* ============ THEME TOKENS (4 Clay Themes) ============ */
-:root{ --r-lg:28px; --r-md:20px; }
+:root{ --r-lg:18px; --r-md:12px; }
 *{ -webkit-tap-highlight-color:transparent; }
 html{ scroll-behavior:smooth; }
 body{ margin:0; font-family:'Inter',system-ui,sans-serif; background:linear-gradient(150deg,var(--c-bg),var(--c-bg2)); color:var(--c-text); min-height:100vh; }
-.font-display{ font-family:'Plus Jakarta Sans','Inter',sans-serif; }
+.font-display{ font-family:'Archivo','Inter',sans-serif; letter-spacing:-0.02em; }
+.ic{ width:1em; height:1em; display:inline-block; vertical-align:-0.125em; flex:none; }
 ::selection{ background:var(--c-primary); color:#fff; }
 
 [data-theme="sky"]{ --c-bg:#eef6ff; --c-bg2:#e0eefe; --c-text:#0f1e33; --c-muted:#5b6b84; --c-primary:#2563eb; --c-primary2:#38bdf8; --c-accent:#0ea5e9;
@@ -43,57 +45,46 @@ body{ margin:0; font-family:'Inter',system-ui,sans-serif; background:linear-grad
   --c-sh-o:rgba(145,130,195,.40); --c-sh-i:rgba(160,145,210,.38); --c-hi:rgba(255,255,255,.85);
   --c-bar1:#7c3aed; --c-bar2:#a78bfa; --c-line:rgba(130,110,190,.28); }
 
-/* ============ 3D CLAYMORPHISM ============ */
-.clay-card{ background:var(--c-card); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:var(--r-lg);
-  box-shadow: 10px 14px 30px var(--c-sh-o), -8px -8px 22px var(--c-hi), inset 2px 2px 5px rgba(255,255,255,.65), inset -4px -4px 10px var(--c-sh-i); }
-.clay-well{ background:var(--c-well); border-radius:var(--r-md);
-  box-shadow: inset 6px 6px 14px var(--c-sh-i), inset -4px -4px 10px var(--c-hi); }
-.clay-pill{ background:var(--c-pill); border-radius:999px;
-  box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); }
-.clay-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-weight:700; font-size:14px;
-  padding:11px 20px; min-height:44px; cursor:pointer; border:none; transition:transform .12s, filter .15s; font-family:inherit; }
-.clay-btn:active{ transform:translateY(1px) scale(.985); }
-button:focus-visible, a:focus-visible, [role="tab"]:focus-visible{ outline:3px solid var(--c-ring); outline-offset:2px; }
-.clay-btn-primary{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff;
-  box-shadow: 6px 6px 16px var(--c-sh-o), -4px -4px 10px var(--c-hi), inset 2px 2px 4px rgba(255,255,255,.35); }
-.clay-btn-primary:hover{ filter:brightness(1.06); }
-.clay-btn-ghost{ background:var(--c-pill); color:var(--c-text);
-  box-shadow: 5px 5px 12px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); }
-.clay-btn-ghost:hover{ filter:brightness(1.03); }
-.clay-btn-danger{ background:linear-gradient(135deg,#dc2626,#f87171); color:#fff; box-shadow: 6px 6px 16px rgba(180,80,80,.35), inset 2px 2px 4px rgba(255,255,255,.3); }
-.clay-input{ background:var(--c-well); border:1px solid transparent; border-radius:16px; padding:11px 14px; min-height:44px; width:100%;
-  font-family:inherit; font-size:14.5px; color:var(--c-text); outline:none;
-  box-shadow: inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi); }
-.clay-input:focus{ box-shadow: inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px var(--c-ring); }
+/* ============ FLAT UI ============ */
+.clay-card{ background:#fff; border:1.5px solid var(--c-line); border-radius:var(--r-lg); box-shadow:0 1px 2px rgba(15,23,42,.04); }
+.clay-well{ background:#f8fafc; border:1px solid var(--c-line); border-radius:var(--r-md); }
+.clay-pill{ background:#fff; border:1.5px solid var(--c-line); border-radius:999px; }
+.clay-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; font-weight:700; font-size:14px;
+  padding:11px 20px; min-height:44px; cursor:pointer; border:none; transition:background-color .15s, filter .15s; font-family:inherit; }
+.clay-btn:active{ transform:translateY(1px); }
+button:focus-visible, a:focus-visible, [role="tab"]:focus-visible, [role="button"]:focus-visible{ outline:3px solid var(--c-ring); outline-offset:2px; }
+.clay-btn-primary{ background:var(--c-primary); color:#fff; }
+.clay-btn-primary:hover{ filter:brightness(1.08); }
+.clay-btn-ghost{ background:#fff; color:var(--c-text); border:1.5px solid var(--c-line); }
+.clay-btn-ghost:hover{ background:#f8fafc; filter:none; }
+.clay-btn-danger{ background:#dc2626; color:#fff; }
+.clay-btn-danger:hover{ filter:brightness(1.08); }
+.clay-input{ background:#fff; border:1.5px solid var(--c-line); border-radius:14px; padding:11px 14px; min-height:44px; width:100%;
+  font-family:inherit; font-size:14.5px; color:var(--c-text); outline:none; transition:border-color .15s, box-shadow .15s; }
+.clay-input:hover{ border-color:var(--c-primary2); }
+.clay-input:focus{ border-color:var(--c-primary); box-shadow:0 0 0 3px var(--c-ring); }
 .clay-input::placeholder{ color:var(--c-muted); opacity:.75; }
 select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
 
 /* option pills & rows (Part I / II) */
-.opt-pill{ border:none; cursor:pointer; font-family:inherit; font-weight:700; font-size:14px; padding:11px 20px; min-height:46px; border-radius:999px;
-  background:var(--c-pill); color:var(--c-text); box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8);
-  transition:background-color .15s, color .15s, box-shadow .15s, filter .15s; }
-.opt-pill:hover{ filter:brightness(1.04); }
-.opt-pill.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff;
-  box-shadow: inset 3px 3px 6px rgba(0,0,0,.22), 0 0 0 3px var(--c-ring); }
-.opt-row{ display:flex; align-items:flex-start; gap:11px; text-align:left; width:100%; border:none; cursor:pointer; font-family:inherit;
-  font-size:14.5px; font-weight:500; color:var(--c-text); background:var(--c-pill); border-radius:18px; padding:13px 16px; min-height:48px;
-  box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); transition:background-color .15s, color .15s, box-shadow .15s, filter .15s, transform .15s; }
-.opt-row:hover{ filter:brightness(1.04); }
-.opt-row .opt-dot{ flex:none; width:22px; height:22px; border-radius:50%; margin-top:1px; background:var(--c-well);
-  box-shadow: inset 3px 3px 6px var(--c-sh-i), inset -2px -2px 5px var(--c-hi); transition:background-color .15s, box-shadow .15s; }
-.opt-row.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff;
-  box-shadow: inset 3px 3px 6px rgba(0,0,0,.2), 0 0 0 3px var(--c-ring); }
-.opt-row.active .opt-dot{ background:#fff; box-shadow: inset 0 0 0 5px var(--c-primary); }
+.opt-pill{ border:1.5px solid var(--c-line); cursor:pointer; font-family:inherit; font-weight:700; font-size:14px; padding:11px 20px; min-height:46px; border-radius:999px;
+  background:#fff; color:var(--c-text); transition:background-color .15s, color .15s, border-color .15s; }
+.opt-pill:hover{ border-color:var(--c-primary2); }
+.opt-pill.active{ background:var(--c-primary); border-color:var(--c-primary); color:#fff; box-shadow:0 0 0 3px var(--c-ring); }
+.opt-row{ display:flex; align-items:flex-start; gap:11px; text-align:left; width:100%; border:1.5px solid var(--c-line); cursor:pointer; font-family:inherit;
+  font-size:14.5px; font-weight:500; color:var(--c-text); background:#fff; border-radius:14px; padding:13px 16px; min-height:48px; transition:background-color .15s, color .15s, border-color .15s; }
+.opt-row:hover{ border-color:var(--c-primary2); }
+.opt-row .opt-dot{ flex:none; width:22px; height:22px; border-radius:50%; margin-top:1px; background:#fff; border:1.5px solid var(--c-line); transition:background-color .15s, border-color .15s; }
+.opt-row.active{ background:var(--c-primary); border-color:var(--c-primary); color:#fff; box-shadow:0 0 0 3px var(--c-ring); }
+.opt-row.active .opt-dot{ background:#fff; border-color:#fff; box-shadow: inset 0 0 0 5px var(--c-primary); }
 .opt-row:disabled{ opacity:.65; cursor:not-allowed; }
 
-/* clay radio (SQD) */
-.clay-radio{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:none; cursor:pointer;
-  width:48px; height:48px; border-radius:50%; font-size:19px; line-height:1; background:var(--c-pill);
-  box-shadow: 5px 5px 11px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 2px 2px 3px rgba(255,255,255,.85); transition:background-color .14s, box-shadow .14s, transform .14s, color .14s; }
+/* rating radios (SQD) */
+.clay-radio{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1.5px solid var(--c-line); cursor:pointer;
+  width:48px; height:48px; border-radius:50%; font-size:19px; line-height:1; background:#fff; transition:background-color .14s, border-color .14s, color .14s; }
 .clay-radio .rl{ font-size:8.5px; font-weight:800; letter-spacing:.02em; color:var(--c-muted); }
-.clay-radio:hover{ transform:translateY(-2px); }
-.clay-radio.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); transform:scale(1.07);
-  box-shadow: inset 3px 3px 7px rgba(0,0,0,.28), 0 0 0 3px var(--c-ring), 4px 5px 12px var(--c-sh-o); }
+.clay-radio:hover{ border-color:var(--c-primary2); }
+.clay-radio.active{ background:var(--c-primary); border-color:var(--c-primary); color:#fff; box-shadow:0 0 0 3px var(--c-ring); }
 .clay-radio.active .rl{ color:#fff; }
 .clay-radio.sm{ width:38px; height:38px; font-size:15px; }
 .clay-radio.sm .rl{ display:none; }
@@ -105,18 +96,16 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .sqd-opts .cell{ display:flex; flex-direction:column; align-items:center; gap:5px; }
 .sqd-opts .cell .cap{ font-size:10.5px; font-weight:700; color:var(--c-muted); text-align:center; max-width:86px; }
 .sqd-tag{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:52px; padding:4px 8px; border-radius:999px;
-  font-size:11px; font-weight:800; background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; }
+  font-size:11px; font-weight:800; background:var(--c-primary); color:#fff; }
 
 /* bars */
 .bar-row{ margin-bottom:13px; }
 .bar-head{ display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:5px; gap:8px; }
 .bar-head .sub{ color:var(--c-muted); font-weight:600; }
-.bar-track{ position:relative; height:17px; border-radius:999px; background:var(--c-well);
-  box-shadow: inset 4px 4px 9px var(--c-sh-i), inset -3px -3px 7px var(--c-hi); overflow:visible; }
-.bar-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--c-bar1),var(--c-bar2));
-  box-shadow: inset 2px 2px 4px rgba(255,255,255,.4); transition:width .5s cubic-bezier(.2,.8,.3,1); position:relative; min-width:2px; }
-.bar-fill.low{ background:linear-gradient(90deg,#f59e0b,#fbbf24); }
-.bar-fill.verylow{ background:linear-gradient(90deg,#dc2626,#f87171); }
+.bar-track{ position:relative; height:17px; border-radius:999px; background:#f1f5f9; border:1px solid var(--c-line); overflow:visible; }
+.bar-fill{ height:100%; border-radius:999px; background:var(--c-bar1); transition:width .5s cubic-bezier(.2,.8,.3,1); position:relative; min-width:2px; }
+.bar-fill.low{ background:#f59e0b; }
+.bar-fill.verylow{ background:#dc2626; }
 .bar-bench{ position:absolute; top:-4px; bottom:-4px; width:2px; background:#0f172a; opacity:.55; border-radius:2px; }
 .bar-bench::after{ content:'80%'; position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:9.5px; font-weight:800; color:#0f172a; opacity:.8; }
 
@@ -135,11 +124,14 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .cat{ border-radius:999px; font-size:10px; font-weight:800; padding:3px 9px; letter-spacing:.05em; text-transform:uppercase; flex:none; }
 .cat-ext{ background:rgba(56,189,248,.22); color:#0369a1; }
 .cat-int{ background:rgba(99,102,241,.2); color:#4338ca; }
-.code-chip{ font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:11.5px; font-weight:700; color:var(--c-muted); flex:none; }
+.code-chip{ font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:11.5px; font-weight:700; color:var(--c-muted); flex:none; white-space:nowrap; }
+.svc-kind{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:36px; padding:2px 7px; border-radius:6px; font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; border:1px solid transparent; }
+.svc-kind-int{ background:#e0e7ff; color:#4338ca; border-color:#c7d2fe; }
+.svc-kind-ext{ background:#e0f2fe; color:#0369a1; border-color:#bae6fd; }
 
 /* tables */
 .tbl{ width:100%; border-collapse:collapse; font-size:13.5px; }
-.tbl th{ background:var(--c-well); font-weight:800; text-align:left; padding:10px 10px; color:var(--c-text); font-size:12px; letter-spacing:.02em; white-space:nowrap; }
+.tbl th{ background:#f1f5f9; font-weight:800; text-align:left; padding:10px 10px; color:var(--c-text); font-size:12px; letter-spacing:.02em; white-space:nowrap; }
 .tbl td{ padding:9px 10px; border-bottom:1px solid var(--c-line); vertical-align:middle; }
 .tbl tr:last-child td{ border-bottom:none; }
 .tbl .num{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
@@ -147,49 +139,76 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
 /* tabs */
 .tab-nav{ display:flex; gap:9px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
-.tab-btn{ border:none; cursor:pointer; font-family:inherit; border-radius:999px; padding:10px 17px; font-weight:800; font-size:13.5px; white-space:nowrap;
-  background:var(--c-pill); color:var(--c-text); box-shadow: 4px 4px 10px var(--c-sh-o), -3px -3px 8px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.8); transition:background-color .15s, color .15s, box-shadow .15s, filter .15s; }
-.tab-btn:hover{ filter:brightness(1.04); }
-.tab-btn.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; box-shadow: inset 3px 3px 6px rgba(0,0,0,.22), 0 0 0 3px var(--c-ring); }
+.tab-btn{ border:1.5px solid var(--c-line); cursor:pointer; font-family:inherit; border-radius:999px; padding:10px 17px; font-weight:800; font-size:13.5px; white-space:nowrap;
+  background:#fff; color:var(--c-text); transition:background-color .15s, color .15s, border-color .15s; }
+.tab-btn:hover{ border-color:var(--c-primary2); }
+.tab-btn.active{ background:var(--c-primary); border-color:var(--c-primary); color:#fff; box-shadow:0 0 0 3px var(--c-ring); }
 
 /* modal */
-.modal-backdrop{ position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+.modal-backdrop{ position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.5);
   display:flex; align-items:center; justify-content:center; padding:16px; }
 .modal-backdrop.hidden{ display:none; }
 .shake{ animation:shake .42s cubic-bezier(.36,.07,.19,.97); }
 @keyframes shake{ 10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-7px)} 40%,60%{transform:translateX(7px)} }
 
-/* service picker */
-.picker-trigger{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit;
-  background:var(--c-pill); border:none; border-radius:18px; padding:11px 13px; min-height:52px;
-  box-shadow: 5px 5px 12px var(--c-sh-o), -3px -3px 9px var(--c-hi), inset 1px 1px 2px rgba(255,255,255,.85); transition:background-color .15s, box-shadow .15s, filter .15s, transform .15s; }
-.picker-trigger:hover{ filter:brightness(1.04); }
+/* Flat dialogs: What's New, Login, Rename */
+.modal-backdrop > .flat-sheet{ background:#fff; border:1.5px solid var(--c-line); border-radius:20px; padding:22px; box-shadow:0 18px 48px rgba(15,23,42,.18); }
+.flat-logo{ border-radius:12px; object-fit:contain; padding:4px; flex:none; background:#f8fafc; border:1px solid var(--c-line); }
+.flat-sheet .clay-btn{ border-radius:12px; box-shadow:none; }
+.flat-sheet .clay-btn-primary{ background:var(--c-primary); color:#fff; }
+.flat-sheet .clay-btn-primary:hover{ filter:brightness(1.06); }
+.flat-sheet .clay-btn-ghost{ background:#fff; color:var(--c-text); border:1.5px solid var(--c-line); }
+.flat-sheet .clay-btn-ghost:hover{ background:#f8fafc; filter:none; }
+.wn-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.wn-head-main{ display:flex; align-items:center; gap:12px; min-width:0; }
+.wn-close, .picker-close{ flex:none; width:36px; height:36px; border-radius:10px; border:1px solid var(--c-line); background:#fff; color:var(--c-muted); font-size:14px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.wn-close:hover, .picker-close:hover{ background:#f1f5f9; color:var(--c-text); }
+.wn-list{ display:grid; gap:10px; margin-top:16px; }
+.wn-item{ background:#f8fafc; border:1px solid var(--c-line); border-radius:12px; padding:14px; }
+.wn-item-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.wn-title{ font-size:13.5px; font-weight:800; line-height:1.35; color:var(--c-text); }
+.wn-ver{ flex:none; font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:11px; font-weight:700; color:var(--c-muted); }
+.wn-item ul{ margin:8px 0 0; padding-left:18px; list-style:disc; display:grid; gap:5px; font-size:12.5px; line-height:1.5; color:var(--c-muted); }
+
+/* Notification center — flat redesign */
+#notifPanel{ background:#fff; border:1.5px solid var(--c-line); border-radius:16px; padding:16px; box-shadow:0 18px 48px rgba(15,23,42,.18); }
+#notifPanel .notif-item{ display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left; cursor:pointer; font-family:inherit; font-size:12.5px; line-height:1.4; color:var(--c-text); padding:11px 12px; border:1px solid var(--c-line); border-radius:10px; background:#f8fafc; transition:background-color .12s, border-color .12s; }
+#notifPanel .notif-item:hover{ background:#f1f5f9; border-color:var(--c-primary2); }
+
+/* service picker — flat redesign */
+.picker-trigger{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit; user-select:none;
+  background:#fff; border:1.5px solid var(--c-line); border-radius:14px; padding:11px 13px; min-height:52px;
+  transition:border-color .15s; }
+.picker-trigger:hover{ border-color:var(--c-primary2); }
 .picker-trigger .ptext{ flex:1; min-width:0; font-weight:700; font-size:14px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .picker-trigger .chev{ margin-left:auto; flex:none; transition:transform .25s; color:var(--c-muted); font-size:13px; }
 .picker-trigger.open .chev{ transform:rotate(180deg); }
 .picker-trigger .ph{ color:var(--c-muted); font-weight:600; font-size:14px; }
-.picker-clear{ flex:none; width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; font-size:13px; font-weight:800;
-  background:var(--c-well); color:var(--c-muted); box-shadow: inset 2px 2px 4px var(--c-sh-i), inset -1px -1px 3px var(--c-hi); }
-.picker-clear:hover{ color:#dc2626; }
-.picker-backdrop{ position:fixed; inset:0; z-index:69; background:rgba(15,23,42,.35); backdrop-filter:blur(3px); }
+.picker-clear{ flex:none; width:28px; height:28px; border-radius:8px; border:1.5px solid var(--c-line); cursor:pointer; font-size:12px; font-weight:800; background:#f8fafc; color:var(--c-muted); transition:background-color .12s, color .12s, border-color .12s; }
+.picker-clear:hover{ color:#dc2626; border-color:#fecaca; background:#fef2f2; }
+.picker-backdrop{ position:fixed; inset:0; z-index:69; background:rgba(15,23,42,.45); }
 .picker-backdrop.hidden{ display:none; }
-.picker-panel{ position:fixed; z-index:70; display:flex; flex-direction:column; background:var(--c-card); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-  border-radius:24px; width:min(430px,calc(100vw - 24px)); max-height:70vh; overflow:hidden;
-  box-shadow: 14px 18px 40px rgba(15,23,42,.30), inset 2px 2px 5px rgba(255,255,255,.6), inset -4px -4px 10px var(--c-sh-i); }
+.picker-panel{ position:fixed; z-index:70; display:flex; flex-direction:column; background:#fff;
+  border:1.5px solid var(--c-line); border-radius:18px; width:min(430px,calc(100vw - 24px)); max-height:70vh; overflow:hidden;
+  box-shadow:0 18px 48px rgba(15,23,42,.18); }
 .picker-panel.hidden{ display:none; }
-.picker-panel.as-sheet{ left:0; right:0; bottom:0; top:auto !important; width:100%; max-height:86vh; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom); }
-.picker-handle{ width:44px; height:5px; border-radius:99px; background:var(--c-sh-i); margin:10px auto 2px; flex:none; }
-.picker-panel.as-pop .picker-handle{ display:none; }
-.picker-list{ overflow-y:auto; padding:6px 12px 14px; }
-.picker-item{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; font-family:inherit; border:none;
-  background:transparent; border-radius:16px; padding:9px 12px; min-height:46px; color:var(--c-text); transition:background-color .12s; }
-.picker-item:hover, .picker-item.k-active{ background:var(--c-well); }
-.picker-item.sel{ background:rgba(37,99,235,.12); box-shadow: inset 0 0 0 2px var(--c-ring); }
-.picker-item .title{ font-size:13px; font-weight:600; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.picker-panel.as-sheet{ left:0; right:0; bottom:0; top:auto !important; width:100%; max-height:86vh; border-radius:24px 24px 0 0; border-left:none; border-right:none; border-bottom:none; padding-bottom:env(safe-area-inset-bottom); }
+.picker-head{ position:relative; display:flex; align-items:center; justify-content:center; padding:10px 12px 2px; flex:none; }
+.picker-panel.as-pop .picker-head{ display:none; }
+.picker-handle{ width:44px; height:5px; border-radius:99px; background:var(--c-line); flex:none; }
+.picker-close{ position:absolute; right:8px; top:2px; }
+.picker-list{ overflow-y:auto; padding:4px 0 10px; }
+.picker-item{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; font-family:inherit;
+  background:#fff; border:0; border-bottom:1px solid var(--c-line); border-radius:0; padding:11px 16px; min-height:50px; color:var(--c-text); transition:background-color .12s; }
+.picker-list > .picker-item:last-child{ border-bottom:none; }
+.picker-item:hover, .picker-item.k-active{ background:#f8fafc; }
+.picker-item.sel{ background:rgba(37,99,235,.08); box-shadow: inset 3px 0 0 var(--c-primary); }
+.picker-item .title{ flex:1; min-width:0; font-size:13px; font-weight:600; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .picker-item .meta{ margin-left:auto; display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:var(--c-muted); flex:none; }
-.filter-pill{ border:none; cursor:pointer; font-family:inherit; font-size:12px; font-weight:800; padding:7px 13px; border-radius:999px;
-  background:var(--c-well); color:var(--c-muted); box-shadow: inset 3px 3px 6px var(--c-sh-i), inset -2px -2px 5px var(--c-hi); transition:background-color .13s, color .13s, box-shadow .13s; }
-.filter-pill.active{ background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; box-shadow: inset 2px 2px 4px rgba(0,0,0,.2); }
+.filter-pill{ border:1.5px solid var(--c-line); cursor:pointer; font-family:inherit; font-size:12px; font-weight:800; padding:7px 13px; border-radius:999px;
+  background:#fff; color:var(--c-muted); transition:background-color .13s, color .13s, border-color .13s; }
+.filter-pill:hover{ border-color:var(--c-primary2); color:var(--c-text); }
+.filter-pill.active{ background:var(--c-primary); border-color:var(--c-primary); color:#fff; }
 
 /* toast */
 #toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); z-index:80; opacity:0; pointer-events:none;
@@ -211,8 +230,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 @keyframes floaty{ from{ transform:translateY(0) rotate(-6deg);} to{ transform:translateY(-26px) rotate(8deg);} }
 
 /* countdown */
-.cd-unit{ flex:1; min-width:66px; background:var(--c-well); border-radius:18px; padding:10px 6px; text-align:center;
-  box-shadow: inset 4px 4px 9px var(--c-sh-i), inset -3px -3px 7px var(--c-hi); }
+.cd-unit{ flex:1; min-width:66px; background:#f8fafc; border:1.5px solid var(--c-line); border-radius:14px; padding:10px 6px; text-align:center; }
 .cd-unit b{ display:block; font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--c-primary); }
 .cd-unit span{ font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-muted); }
 
@@ -221,10 +239,10 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .ghost-link{ background:none; border:none; cursor:pointer; font-family:inherit; color:var(--c-primary); font-weight:700; text-decoration:underline; font-size:inherit; padding:0; }
 .legend-chip{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--c-muted); }
 .kpi{ padding:18px; display:flex; flex-direction:column; gap:6px; }
-.kpi .kpi-val{ font-size:30px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1; }
-.section-title{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.kpi .kpi-val{ font-size:32px; font-weight:700; font-family:'Archivo',sans-serif; letter-spacing:-0.03em; line-height:1.1; }
+.section-title{ font-family:'Archivo',sans-serif; font-weight:700; font-size:18px; letter-spacing:-0.02em; display:flex; align-items:center; gap:9px; flex-wrap:nowrap; }
 .step-num{ display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px; border-radius:50%; font-size:13px; font-weight:800;
-  background:linear-gradient(135deg,var(--c-primary),var(--c-primary2)); color:#fff; flex:none; box-shadow: 3px 3px 8px var(--c-sh-o); }
+  background:var(--c-primary); color:#fff; flex:none; }
 .q-label{ font-weight:700; font-size:14.5px; line-height:1.45; }
 .hint{ font-size:12px; color:var(--c-muted); }
 .tbl-scroll{ overflow-x:auto; border-radius:18px; }
@@ -232,61 +250,13 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .scroll-thin::-webkit-scrollbar-thumb{ background:var(--c-sh-i); border-radius:99px; }
 .scroll-thin::-webkit-scrollbar-track{ background:transparent; }
 
-/* ============ REDUCED CLAYMORPHISM ON FORMS ============
-   Form fields & choice controls drop the deep 3D bevels for a
-   soft-flat look: clean borders instead of puffy insets, gentle
-   focus rings, gradient selected states kept for clarity.
-   Form panels (public CSM form + settings) use shallower shadows
-   with flat bordered wells. */
-.clay-input{ background-color:var(--c-pill); border:1.5px solid var(--c-line); border-radius:14px; box-shadow:none; transition:border-color .15s, box-shadow .15s; }
-.clay-input:hover{ border-color:var(--c-primary2); }
-.clay-input:focus{ border-color:var(--c-primary); box-shadow:0 0 0 3px var(--c-ring); }
-.opt-pill{ border:1.5px solid var(--c-line); box-shadow:none; transition:border-color .15s, background .15s, color .15s, transform .12s; }
-.opt-pill:hover{ border-color:var(--c-primary2); }
-.opt-pill.active{ border-color:transparent; box-shadow:0 0 0 3px var(--c-ring); }
-.opt-row{ border:1.5px solid var(--c-line); box-shadow:none; }
-.opt-row:hover{ border-color:var(--c-primary2); }
-.opt-row.active{ border-color:transparent; box-shadow:0 0 0 3px var(--c-ring); }
-.clay-radio{ border:1.5px solid var(--c-line); box-shadow:none; }
-.clay-radio:hover{ transform:none; border-color:var(--c-primary2); }
-.clay-radio.active{ box-shadow:0 0 0 3px var(--c-ring); transform:scale(1.05); }
-.picker-trigger{ border:1.5px solid var(--c-line); box-shadow:none; }
-.picker-trigger:hover{ border-color:var(--c-primary2); }
-.picker-clear{ border:1.5px solid var(--c-line); box-shadow:none; }
-.filter-pill{ border:1.5px solid var(--c-line); box-shadow:none; }
-.filter-pill:hover{ border-color:var(--c-primary2); }
-.filter-pill.active{ border-color:transparent; box-shadow:none; }
-
-/* form surfaces: shallower panels, flat bordered wells & chips */
-#publicView .clay-card, #tab-settings .clay-card{
-  box-shadow: 4px 6px 16px var(--c-sh-o), -2px -2px 8px var(--c-hi);
-}
-#publicView .clay-well, #tab-settings .clay-well{
-  box-shadow:none; border:1.5px solid var(--c-line);
-}
-#publicView .clay-pill{ box-shadow:none; border:1.5px solid var(--c-line); }
-#publicView .clay-btn-ghost{ box-shadow:none; border:1.5px solid var(--c-line); }
-#publicView .clay-btn-primary{ box-shadow:0 4px 12px var(--c-sh-o); }
-
-/* ============ ADMIN: reduced claymorphism (soft-flat, same language as the forms pass) ============ */
-#adminView .clay-card{
-  box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 0 0 1px var(--c-line);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-#adminView .clay-well{ box-shadow:none; border:1.5px solid var(--c-line); }
-#adminView .clay-pill{ box-shadow:none; border:1.5px solid var(--c-line); }
-#adminView .clay-btn-ghost{ box-shadow:none; border:1.5px solid var(--c-line); }
-#adminView .clay-btn-primary{ box-shadow:0 1px 3px rgba(15,23,42,.18); border:1.5px solid rgba(255,255,255,.35); }
-#adminView .clay-btn-danger{ box-shadow:0 1px 3px rgba(180,80,80,.28); border:1.5px solid rgba(255,255,255,.30); }
-#adminView .tab-btn{ box-shadow:none; border:1.5px solid var(--c-line); }
-#adminView .tab-btn.active{ box-shadow:0 0 0 3px var(--c-ring); border-color:transparent; }
-#adminView .cd-unit{ box-shadow:none; border:1.5px solid var(--c-line); }
+/* form surfaces follow the same flat card style */
 
 /* ============ PRINT-READY OFFICIAL REPORT ============ */
 #printArea{ display:none; color:#0f172a; font-family:'Inter',sans-serif; }
 @media print{
   @page{ size:letter; margin:14mm; }
-  #clayBgLayer,#topHeader,#publicView,#adminView,#siteFooter,#loginModal,#renameModal,#toast,#returnPill,#pickerPanel,.picker-backdrop,.no-print{ display:none !important; }
+  #clayBgLayer,#topHeader,#publicView,#adminView,#siteFooter,#loginModal,#renameModal,#shareModal,#toast,#returnPill,#pickerPanel,.picker-backdrop,.no-print{ display:none !important; }
   #appWrap{ display:none !important; }
   #printArea{ display:block !important; }
   body{ background:#fff !important; }
@@ -309,13 +279,98 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 .rpt-sec-head{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--c-muted); padding-bottom:8px; border-bottom:1.5px dashed var(--c-line); }
 .rpt-pill{ display:inline-flex; align-items:center; margin-top:10px; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(37,99,235,.10); color:var(--c-primary); border:1.5px solid rgba(37,99,235,.20); }
 .rpt-grid{ display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
-.rpt-field{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border:1.5px solid var(--c-line); border-radius:14px; background:rgba(255,255,255,.75); box-shadow:0 1px 2px rgba(15,23,42,.04); }
+.rpt-field{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border:1.5px solid var(--c-line); border-radius:14px; background:#fff; }
 .rpt-field .rf-label{ font-size:12.5px; line-height:1.3; color:var(--c-text); opacity:.85; }
 .rpt-field .rf-count{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800; font-size:15.5px; color:var(--c-text); flex:none; }
-.rpt-countbox{ min-width:132px; text-align:center; padding:12px 18px; border:1.5px solid var(--c-line); border-radius:14px; background:rgba(255,255,255,.9); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800; font-size:22px; }
+.rpt-countbox{ min-width:132px; text-align:center; padding:12px 18px; border:1.5px solid var(--c-line); border-radius:14px; background:#fff; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800; font-size:22px; }
 .rpt-q{ margin-top:16px; }
 .rpt-q:first-child{ margin-top:0; }
 .rpt-q-title{ font-size:13px; font-weight:700; color:var(--c-text); }
+
+/* ============ REDESIGN: OFFICIAL RECORD ============ */
+:root{ --ink-line:rgba(15,23,42,.12); --ink-line-strong:rgba(15,23,42,.22); }
+body{ letter-spacing:-0.005em; }
+.clay-card{ border:1px solid var(--ink-line); border-radius:var(--r-lg); box-shadow:none; }
+.clay-well{ background:#f8fafc; border:1px solid var(--ink-line); border-radius:var(--r-md); }
+.clay-pill{ border-color:var(--ink-line); }
+.clay-btn{ border-radius:10px; font-weight:600; font-size:13.5px; padding:10px 18px; letter-spacing:-0.005em; }
+.clay-btn-ghost{ background:#fff; border:1px solid var(--ink-line); }
+.clay-btn-ghost:hover{ background:#f8fafc; }
+.clay-input{ border:1px solid var(--ink-line-strong); border-radius:10px; }
+select.clay-input{ padding-right:36px; }
+.opt-pill{ border-radius:10px; border:1px solid var(--ink-line-strong); font-weight:600; }
+.opt-row{ border:1px solid var(--ink-line-strong); border-radius:10px; font-weight:500; }
+.opt-row .opt-dot{ border-color:var(--ink-line-strong); }
+.opt-row.active, .opt-pill.active, .clay-radio.active{ box-shadow:none; }
+.opt-pill.active{ border-color:var(--c-primary); }
+.clay-radio{ border-color:var(--ink-line-strong); }
+.badge{ border-radius:6px; font-weight:600; padding:3px 8px; }
+.tab-btn{ border-radius:10px; font-weight:600; }
+.filter-pill{ border-color:var(--ink-line-strong); font-weight:600; }
+
+/* header: quiet actions, strong brand */
+#topHeader{ background:#fff !important; border-bottom:1px solid var(--ink-line) !important; }
+#topHeader > div{ height:64px; gap:12px; }
+#hdrLogo{ width:38px; height:38px; border-radius:10px; background:#fff !important; border:1px solid var(--ink-line) !important; padding:3px; }
+#hdrName{ font-family:'Archivo',sans-serif; font-size:15.5px !important; font-weight:700; letter-spacing:-0.025em; }
+#hdrLine{ font-size:11.5px !important; }
+#topHeader .clay-btn{ min-height:40px; padding:8px 12px; border-radius:9px; font-size:13px; }
+#topHeader .clay-btn-ghost{ background:transparent; border-color:transparent; color:var(--c-text); }
+#topHeader .clay-btn-ghost:hover{ background:#f1f5f9; }
+#topHeader .clay-btn-primary{ background:#0f1e33; color:#fff; border:none; padding:9px 16px; }
+#topHeader .clay-btn-primary:hover{ background:var(--c-primary); filter:none; }
+#publicHeaderActions .clay-btn-ghost{ background:#fff; border:1px solid var(--ink-line-strong); }
+#publicHeaderActions .clay-btn-ghost:hover{ background:#f8fafc; }
+#btnNotif{ width:40px; padding:0 !important; }
+#notifPanel{ border:1px solid var(--ink-line); border-radius:12px; box-shadow:0 18px 48px rgba(15,23,42,.16); }
+
+/* public masthead: editorial document header */
+#publicView > div{ padding-top:28px; }
+#mhLogo{ width:64px; height:64px; border-radius:14px; background:#fff; border:1px solid var(--ink-line); padding:7px; }
+#mhIdentity{ gap:18px; }
+#mhIdentity .uppercase{ text-transform:none !important; letter-spacing:0 !important; font-size:12.5px !important; font-weight:500 !important; }
+#mhName{ font-family:'Archivo',sans-serif; font-weight:700; font-size:clamp(25px,3.4vw,34px) !important; letter-spacing:-0.03em; line-height:1.08 !important; margin-top:8px !important; }
+#mhMetaRow{ gap:6px 22px !important; border-top:1px solid var(--ink-line); padding-top:12px; margin-top:16px !important; }
+#mhMetaRow > span{ border:none !important; background:transparent !important; padding:0 !important; border-radius:0 !important; gap:6px !important; }
+#mhMetaRow .micro-label{ text-transform:none !important; letter-spacing:0 !important; font-size:12px !important; font-weight:500 !important; }
+#mhMetaRow b{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
+#publicView .notice{ border:none !important; border-radius:12px !important; background:rgba(15,23,42,.035) !important; padding:16px 18px !important; }
+#publicView .notice h2{ text-transform:none !important; letter-spacing:-0.01em !important; font-size:14px !important; color:var(--c-text) !important; }
+#controlNoInput{ border-radius:9px; }
+
+/* form sections */
+.step-num{ background:transparent; color:var(--c-primary); width:auto; height:auto; border-radius:0; font-family:'Archivo',sans-serif; font-size:15px; font-weight:700; letter-spacing:0; }
+.step-num::after{ content:'/'; margin-left:7px; color:var(--ink-line-strong); }
+.q-label{ font-weight:600; font-size:14px; line-height:1.45; }
+.sqd-tag{ border-radius:6px; font-weight:700; }
+
+/* admin masthead + status meta */
+#adminView > div{ padding-top:28px; }
+#adminView .section-title{ font-size:17px; }
+#admEntity{ font-size:13px; margin-top:2px; }
+#adminView .badge{ font-size:11.5px; }
+
+/* admin tabs: underline navigation instead of pills */
+.tab-nav{ gap:2px; border-bottom:1px solid var(--ink-line); padding:0; border-radius:0; scrollbar-width:none; }
+.tab-nav::-webkit-scrollbar{ display:none; }
+.tab-btn{ background:transparent; border:none; border-bottom:2px solid transparent; border-radius:0; padding:11px 14px; margin-bottom:-1px; font-weight:600; font-size:13.5px; color:var(--c-muted); }
+.tab-btn:hover{ color:var(--c-text); border-color:transparent; }
+.tab-btn.active{ background:transparent; color:var(--c-primary); border-bottom-color:var(--c-primary); box-shadow:none; }
+
+/* KPI cards: calmer labels, bigger numerals */
+.kpi{ padding:20px; gap:7px; }
+.kpi > span:first-child{ text-transform:none !important; letter-spacing:0 !important; font-size:12px !important; font-weight:600 !important; }
+
+/* tables */
+.tbl th{ background:#f8fafc; font-weight:600; font-size:12px; letter-spacing:0; color:var(--c-muted); border-bottom:1px solid var(--ink-line); }
+.tbl td{ border-bottom:1px solid var(--ink-line); }
+.tbl tr.hl td{ background:rgba(37,99,235,.05); }
+
+/* dialogs */
+.modal-backdrop > .flat-sheet{ border:1px solid var(--ink-line); border-radius:16px; box-shadow:0 24px 64px rgba(15,23,42,.2); }
+.flat-logo{ border-color:var(--ink-line); border-radius:10px; background:#fff; }
+.picker-panel{ border:1px solid var(--ink-line); border-radius:14px; }
+.picker-trigger{ border:1px solid var(--ink-line-strong); border-radius:10px; }
 
 /* ================= MOBILE PASS (≤767px) — clean, thumb-friendly ================= */
 @media (max-width:767px){
@@ -324,15 +379,18 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
   /* compact top bar */
   #topHeader > div{ height:56px; gap:8px; padding-left:12px; padding-right:12px; }
+  #hdrLogo{ width:34px; height:34px; }
+  #publicView > div, #adminView > div{ padding-top:18px; }
+  #mhLogo{ width:52px; height:52px; }
   #hdrName{ font-size:13.5px; }
-  #adminHeaderActions{ gap:6px; }
-  #adminHeaderActions .clay-btn{ padding:9px 13px; font-size:12.5px; min-height:40px; }
+  #adminHeaderActions{ gap:2px; }
+  #adminHeaderActions .clay-btn{ padding:8px 10px; font-size:12.5px; min-height:40px; }
 
   /* sticky, momentum-scrolling tab bar under the header */
   .tab-nav{ position:sticky; top:56px; z-index:35; -webkit-overflow-scrolling:touch; scrollbar-width:none;
-    background:var(--c-card); border-radius:18px; padding:10px 12px; box-shadow:0 6px 18px var(--c-sh-o); }
+    background:#fff; border-bottom:1px solid var(--ink-line); border-radius:0; padding:0 2px; }
   .tab-nav::-webkit-scrollbar{ display:none; }
-  .tab-btn{ min-height:44px; padding:11px 15px; }
+  .tab-btn{ min-height:44px; padding:10px 12px; }
 
   /* smooth touch scrolling for tables */
   .tbl-scroll{ -webkit-overflow-scrolling:touch; scrollbar-width:none; }
@@ -340,15 +398,45 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
   /* modals become bottom sheets — easy thumb reach */
   .modal-backdrop{ align-items:flex-end; padding:0; }
-  .modal-backdrop > .clay-card{ max-width:none; border-radius:26px 26px 0 0; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); max-height:92vh; overflow-y:auto; animation:sheetUp .22s ease-out; }
+  /* flat dialog sheets */
+  .modal-backdrop > .flat-sheet{ border-radius:24px 24px 0 0; border-left:none; border-right:none; border-bottom:none; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); max-height:92vh; animation:sheetUp .22s ease-out; }
+
+  /* notification panel fits the screen under the header */
+  #notifPanel{ position:fixed; left:12px; right:12px; top:64px; width:auto; max-width:none; max-height:70vh; overflow-y:auto; }
   @keyframes sheetUp{ from{ transform:translateY(28px); opacity:.5; } to{ transform:none; opacity:1; } }
 
-  /* sticky action bar — Clear/Submit stay within thumb reach while filling the form */
-  #formActions{ position:sticky; bottom:8px; z-index:25; box-shadow:0 -8px 22px rgba(15,23,42,.12), 0 8px 22px rgba(15,23,42,.10); }
+  /* sticky action bar — compact one-row bar, Clear/Submit stay within thumb reach */
+  #publicView #formActions{ position:sticky; bottom:8px; z-index:25; flex-direction:row; align-items:stretch; padding:10px 12px; gap:8px; border-radius:16px; }
+  #publicView #formActions .clay-btn{ flex:1; min-height:44px; padding:10px 12px !important; font-size:13px; line-height:1.2; }
 
   /* report rows: comfortable tap-height */
   .rpt-field{ padding:11px 13px; }
   .rpt-countbox{ min-width:110px; }
+
+  /* inputs: 16px so iOS does not zoom on focus (class rule would beat the element rule above) */
+  .clay-input{ font-size:16px; }
+
+  /* masthead fits 320px: identity fills the card, pills shrink and truncate */
+  #mhIdentity{ width:100%; }
+  #mhMetaRow > span{ min-width:0; }
+
+  /* readable micro labels (masthead pills, Editable chip, SQD radios) */
+  #publicView .micro-label, .clay-radio .rl{ font-size:11px; }
+
+  /* footer admin link + password show button: 44px tap area */
+  #footerAdmin{ display:inline-flex; align-items:center; min-height:44px; }
+  #btnTogglePass{ right:2px; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; }
+
+  /* admin tab: no iOS zoom on log search, settings cards shrink to the screen */
+  #logSearch{ font-size:16px !important; }
+  #tab-settings .grid > *{ min-width:0; }
+  #tab-settings input, #tab-settings textarea, #tab-settings select{ min-width:0; max-width:100%; }
+
+  /* admin tables: readable columns — scroll inside the table box instead of squeezing text */
+  #svcResults{ min-width:400px; }
+  #logTable th, #logTable td:first-child, #trackerTable th, #trackerTable td:first-child{ white-space:nowrap; }
+  #logTable th:nth-child(4), #logTable td:nth-child(4){ min-width:190px; }
+  #trackerTable th:nth-child(2), #trackerTable td:nth-child(2){ min-width:190px; }
 }
 @media (max-width:639px){
   #publicView .clay-card{ padding:16px; }
@@ -358,9 +446,16 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
   .tbl td{ padding:8px 6px; }
   #svcResultsBody .badge{ font-size:10.5px; padding:3px 8px; }
 }
+@media (max-width:639px){
+  /* admin header: keep logo + icons only so the bar stays one calm line */
+  #topHeader > div:has(#adminHeaderActions:not(.hidden)) > .min-w-0{ display:none; }
+  #btnNotif, #btnShareForm, #btnPreviewForm{ width:40px; padding:0 !important; }
+  #adminHeaderActions{ margin-left:auto; }
+}
 @media (max-width:400px){
   #topHeader > div{ padding-left:10px; padding-right:10px; }
-  #adminHeaderActions .clay-btn{ padding:8px 11px; font-size:12px; }
+  #adminHeaderActions .clay-btn{ padding:8px 9px; font-size:12px; }
+  #adminHeaderActions{ gap:0; }
   .cd-unit{ min-width:0; padding:8px 4px; }
   .cd-unit b{ font-size:20px; }
 }
@@ -373,9 +468,9 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 <div id="clayBgLayer" aria-hidden="true"></div>
 <div id="appWrap">
 <!-- ================= STICKY TOP HEADER ================= -->
-<header id="topHeader" class="sticky top-0 z-40" style="background:var(--c-card); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 4px 18px var(--c-sh-o);">
+<header id="topHeader" class="sticky top-0 z-40" style="background:#fff; border-bottom:1.5px solid var(--c-line);">
   <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
-    <img id="hdrLogo" alt="School logo" class="w-10 h-10 rounded-xl object-contain flex-none" style="background:var(--c-pill); padding:3px; box-shadow:3px 3px 8px var(--c-sh-o), inset 1px 1px 2px #fff;"/>
+    <img id="hdrLogo" alt="School logo" class="w-10 h-10 rounded-xl object-contain flex-none" style="background:#f8fafc; padding:3px; border:1px solid var(--c-line);"/>
     <div class="min-w-0">
           <div id="hdrName" class="font-display font-extrabold text-[14.5px] leading-tight truncate">Sample Elementary School</div>
       <div id="hdrLine" class="text-[11px] leading-tight truncate" style="color:var(--c-muted)">Region VI – Western Visayas</div>
@@ -390,8 +485,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
       <div id="adminHeaderActions" class="hidden items-center gap-2">
         <!-- bell lives in the sticky header: its z-40 stacking context keeps the panel above the sticky tab bar (z-35), which the masthead card's backdrop-filter context could not -->
         <div class="relative">
-          <button type="button" id="btnNotif" class="clay-btn clay-btn-ghost !px-3 !py-1.5" title="Notifications" aria-label="Notifications">🔔<span id="notifCount" class="hidden absolute -top-2 -right-2 badge badge-warn !px-1.5 !py-0 !text-[10px] min-w-[18px] text-center leading-[1.4]">0</span></button>
-          <div id="notifPanel" class="hidden absolute right-0 top-full mt-2 w-[330px] max-w-[88vw] clay-card p-4 z-50 text-left">
+          <button type="button" id="btnNotif" class="relative clay-btn clay-btn-ghost !px-3 !py-1.5" title="Notifications" aria-label="Notifications" aria-haspopup="true" aria-controls="notifPanel">🔔<span id="notifCount" class="hidden absolute -top-2 -right-2 badge badge-warn !px-1.5 !py-0 !text-[10px] min-w-[18px] text-center leading-[1.4]">0</span></button>
+          <div id="notifPanel" class="hidden absolute right-0 top-full mt-2 w-[330px] max-w-[88vw] z-50 text-left">
             <div class="flex items-center justify-between gap-2">
               <b class="text-sm font-display">🔔 Notifications</b>
               <button type="button" id="btnNotifClear" class="ghost-link text-[12px]">✓ Clear all</button>
@@ -399,10 +494,13 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
             <ul id="notifList" class="mt-2.5 grid gap-2 text-[12.5px]"></ul>
           </div>
         </div>
-        <span class="badge badge-purple hidden md:inline-flex">🔐 Admin Portal</span>
-        <button id="btnPreviewForm" class="clay-btn clay-btn-ghost !px-4 !text-[13px]">
+        <button type="button" id="btnShareForm" class="clay-btn clay-btn-ghost !px-4 !text-[13px]" title="Share the survey link with respondents">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+        <button id="btnPreviewForm" class="clay-btn clay-btn-ghost !px-4 !text-[13px]" title="Preview the public form" aria-label="Preview the public form">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span class="hidden sm:inline">Preview Public Form</span><span class="sm:hidden">Preview</span>
+          <span class="hidden sm:inline">Preview Public Form</span>
         </button>
         <button id="btnSignOut" class="clay-btn clay-btn-primary !px-4 !text-[13px]">Sign Out</button>
       </div>
@@ -418,12 +516,11 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
     <div class="clay-card p-5 sm:p-7 mb-5">
       <div class="flex flex-col lg:flex-row gap-5 lg:gap-7 items-start">
         <!-- identity block -->
-        <div class="flex items-start gap-4 flex-1 min-w-0">
+        <div id="mhIdentity" class="flex items-start gap-4 flex-1 min-w-0">
           <img id="mhLogo" alt="School logo" class="w-16 sm:w-[76px] h-16 sm:h-[76px] rounded-2xl object-contain flex-none clay-well p-2"/>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3">
               <span class="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[.16em]" style="color:var(--c-muted)">Republic of the Philippines · Department of Education</span>
-              <span class="hidden sm:block flex-1 h-px" style="background:var(--c-line)"></span>
             </div>
             <h1 id="mhName" class="font-display text-[22px] sm:text-[27px] font-extrabold leading-[1.15] mt-1.5 tracking-tight">Sample Elementary School</h1>
             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mt-1.5 text-[13.5px]" style="color:var(--c-muted)">
@@ -431,19 +528,19 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
               <span aria-hidden="true">·</span>
               <span id="mhLine" class="font-semibold">Region VI – Western Visayas</span>
             </div>
-            <div class="flex flex-wrap gap-2 mt-3.5 text-[11.5px]">
-              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">School ID</span> <b id="mhSchoolId" class="font-mono min-w-0 truncate">114601</b></span>
-              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">PSA Approval</span> <b class="font-mono min-w-0 truncate">ARTA-2242-3</b></span>
-              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" id="mhSpacWrap" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">SPAC</span> <b id="mhSpac" class="min-w-0 truncate">—</b></span>
+            <div id="mhMetaRow" class="flex flex-wrap gap-2 mt-3.5 text-[11.5px]">
+              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="micro-label uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">School ID</span> <b id="mhSchoolId" class="font-mono min-w-0 truncate">114601</b></span>
+              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="micro-label uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">PSA Approval</span> <b class="font-mono min-w-0 truncate">ARTA-2242-3</b></span>
+              <span class="inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full font-bold max-w-full" id="mhSpacWrap" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.62)"><span class="micro-label uppercase tracking-wider text-[9.5px] font-extrabold whitespace-nowrap" style="color:var(--c-muted)">SPAC</span> <b id="mhSpac" class="min-w-0 truncate">—</b></span>
             </div>
           </div>
         </div>
         <!-- control number panel -->
         <div class="w-full lg:w-[252px] flex-none">
-          <div class="overflow-hidden rounded-2xl" style="border:1.5px solid var(--c-line); background:rgba(255,255,255,.66); box-shadow:0 1px 2px rgba(15,23,42,.05);">
-            <div class="flex items-center justify-between gap-2 px-4 py-2.5" style="border-bottom:1.5px solid var(--c-line); background:rgba(37,99,235,.06);">
-              <label for="controlNoInput" class="text-[10px] font-extrabold uppercase tracking-[.14em]" style="color:var(--c-muted)">Control No.</label>
-              <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md" style="background:rgba(37,99,235,.14); color:var(--c-primary)">Editable</span>
+          <div class="overflow-hidden rounded-2xl" style="border:1.5px solid var(--c-line); background:#fff;">
+            <div class="flex items-center justify-between gap-2 px-4 py-2.5" style="border-bottom:1px solid var(--ink-line); background:#f8fafc;">
+              <label for="controlNoInput" class="text-[12px] font-semibold" style="color:var(--c-muted)">Control number</label>
+              <span class="text-[11.5px] font-medium" style="color:var(--c-muted)">Editable</span>
             </div>
             <div class="px-4 py-3.5">
               <input id="controlNoInput" class="clay-input !text-center font-mono font-extrabold !text-[17px] tracking-[.05em]" placeholder="FY26-0001" value="FY26-0001"/>
@@ -453,8 +550,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         </div>
       </div>
       <!-- privacy notice -->
-      <div class="mt-5 px-4 sm:px-5 py-4" style="border:1.5px solid var(--c-line); border-left:4px solid var(--c-primary); border-radius:14px; background:rgba(255,255,255,.45);">
-        <h2 class="font-display font-extrabold text-[12px] uppercase tracking-[.12em]" style="color:var(--c-primary)">🤝 Help us serve you better</h2>
+      <div class="notice mt-5 px-4 sm:px-5 py-4">
+        <h2 class="font-display font-extrabold text-[14px]">🤝 Help us serve you better</h2>
         <p class="text-[12.5px] leading-relaxed mt-1.5" style="color:var(--c-muted)">
           Your responses to this Client Satisfaction Measurement (CSM) survey will be kept <b style="color:var(--c-text)">strictly confidential</b> and shall be used solely for the purpose of improving government services in line with the
           Anti-Red Tape Authority (ARTA) Citizen's Charter requirements. Individual responses are never attributed to identifiable clients; only consolidated totals are reported.
@@ -468,7 +565,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
       <!-- PART I -->
       <div class="clay-card p-5 sm:p-7 mb-5">
-        <div class="section-title"><span class="step-num">I</span> Client &amp; Transaction Profile</div>
+        <h2 class="section-title"><span class="step-num">I</span> Client &amp; Transaction Profile</h2>
         <div class="grid md:grid-cols-2 gap-5 mt-5">
           <div data-field="clientType">
             <label class="q-label block mb-2.5">Client Type <span class="text-red-500">*</span></label>
@@ -506,8 +603,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
       <!-- PART II -->
       <div class="clay-card p-5 sm:p-7 mb-5">
-        <div class="section-title"><span class="step-num">II</span> Citizen's Charter (CC) Questions</div>
-
+        <h2 class="section-title"><span class="step-num">II</span> Citizen's Charter (CC) Questions</h2>
         <div class="mt-5" data-field="cc1">
           <p class="q-label mb-3">CC1. Do you know what a Citizen's Charter (CC) is, and did you see this office's CC? <span class="text-red-500">*</span></p>
           <div class="grid gap-2.5" role="radiogroup" aria-label="CC1">
@@ -549,10 +645,9 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
       <!-- PART III -->
       <div class="clay-card p-5 sm:p-7 mb-5" id="partIII">
         <div class="flex flex-wrap items-center gap-3 justify-between">
-          <div class="section-title"><span class="step-num">III</span> Service Quality Dimensions (SQD 0–8)</div>
+          <h2 class="section-title"><span class="step-num">III</span> Service Quality Dimensions (SQD 0–8)</h2>
           <button type="button" id="btnQuickFill" class="clay-btn clay-btn-ghost !py-2 !px-4 !text-[13px]">⚡ Quick-fill: All Strongly Agree</button>
         </div>
-
         <!-- scale legend -->
         <div class="clay-well p-3.5 mt-4 flex flex-wrap gap-x-4 gap-y-2 justify-center">
           <span class="legend-chip">😄 Strongly Agree (5)</span>
@@ -577,17 +672,16 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
       <!-- PART IV -->
       <div class="clay-card p-5 sm:p-7 mb-5">
-        <div class="section-title"><span class="step-num">IV</span> Suggestions &amp; Receipt</div>
+        <h2 class="section-title"><span class="step-num">IV</span> Suggestions &amp; Receipt</h2>
         <div class="mt-4" data-field="suggestion">
           <label for="fSuggestion" class="q-label block mb-2.5">Suggestions / Additional Comments <span class="hint">(optional)</span></label>
           <textarea id="fSuggestion" class="clay-input min-h-[110px] resize-y" placeholder="Tell us how we can serve you better…"></textarea>
         </div>
 
-        <div id="formErrors" class="clay-well p-4 mt-4 hidden" style="border-color:rgba(239,68,68,.55); background:rgba(255,255,255,.6);">
+        <div id="formErrors" class="clay-well p-4 mt-4 hidden" style="border-color:rgba(239,68,68,.55); background:#fff;">
           <p class="font-extrabold text-sm" style="color:#dc2626">⚠ Please complete the following before submitting:</p>
           <ul id="formErrorList" class="text-[13px] mt-1.5 list-disc pl-5" style="color:#b91c1c"></ul>
         </div>
-
       </div>
 
       <!-- action bar: own card so it can stick within thumb reach on mobile -->
@@ -632,8 +726,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         <div class="flex items-center gap-3.5 min-w-0">
           <img id="admLogo" alt="" class="w-12 h-12 rounded-xl object-contain flex-none clay-well p-1.5"/>
           <div class="min-w-0">
-            <h1 class="font-display text-lg sm:text-xl font-extrabold leading-tight">🔐 Admin Portal — FY 2026 Consolidation Dashboard</h1>
-            <p id="admEntity" class="text-[13px] truncate" style="color:var(--c-muted)">—</p>
+            <h1 class="font-display text-xl sm:text-2xl font-bold leading-tight tracking-tight">Consolidation dashboard</h1>
+            <p id="admEntity" class="text-[13px] truncate" style="color:var(--c-muted)">FY 2026 · —</p>
           </div>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -674,7 +768,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
         </div>
       </div>
       <!-- FY26 window banner -->
-      <div class="clay-card p-5 sm:p-6 mb-5" style="background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(56,189,248,.14)), var(--c-card);">
+      <div class="clay-card p-5 sm:p-6 mb-5" style="background:#f6f8fc;">
         <div class="flex flex-wrap gap-5 items-center justify-between">
           <div class="min-w-0">
             <h2 class="font-display font-extrabold text-base sm:text-lg">🗓️ FY 2026 Submission Window</h2>
@@ -1015,14 +1109,14 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
               <div class="flex flex-wrap items-center gap-2 mt-3">
                 <input id="cloudKey" class="clay-input flex-1 min-w-[180px]" placeholder="No access key — create one to segregate by School ID" readonly>
                 <button type="button" id="btnKeyGen" class="clay-btn clay-btn-ghost text-[12px]">🔑 New key</button>
-                <button type="button" id="btnCopyLink" class="clay-btn clay-btn-ghost text-[12px]">🔗 Copy share link</button>
+                <button type="button" id="btnCopyLink" class="clay-btn clay-btn-ghost text-[12px]" title="For your own admin devices">🖥️ Copy admin link</button>
               </div>
-              <p class="hint mt-1.5" id="keyMsg">The access key rides in share links (<span class="font-mono">?school=…&amp;key=…</span>) and extends the Firestore path to <span class="font-mono">schools/&lt;id&gt;__&lt;key&gt;</span> — the School ID alone can no longer reach the data.</p>
+              <p class="hint mt-1.5" id="keyMsg">The key extends the Firestore path to <span class="font-mono">schools/&lt;id&gt;__&lt;key&gt;</span>. The <b>admin link</b> is for your own dashboard devices only. For respondents, use the <b>form link</b> below or the <b>Share</b> button at the top.</p>
               <div class="flex flex-wrap items-center gap-2 mt-3">
                 <input id="shareFormUrl" class="clay-input flex-1 min-w-[220px] font-mono !text-[12px]" readonly placeholder="Form-only share link">
                 <button type="button" id="btnCopyFormLink" class="clay-btn clay-btn-ghost text-[12px]">📋 Copy form link</button>
               </div>
-              <p class="hint mt-1.5" id="shareFormMsg"><b>Form-only link</b> — opens the survey with <b>no Admin button, no login and no admin page</b>. Safe to send to respondents.</p>
+              <p class="hint mt-1.5" id="shareFormMsg"><b>Form link</b> — send this to respondents. It opens the survey with <b>no Admin button, no login and no admin page</b>.</p>
               <details class="mt-3">
                 <summary class="cursor-pointer text-[13px] font-bold">Setup (6 steps) + Firestore security rules</summary>
                 <ol class="text-[12.5px] mt-2 list-decimal pl-5" style="color:var(--c-muted)">
@@ -1031,7 +1125,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
                   <li>Paste it on the left → <b>Save &amp; Connect</b> → <b>Test</b>.</li>
                   <li><b>Authentication → Sign-in method → Anonymous → Enable</b> — devices sign in without credentials so rules can require <span class="font-mono">request.auth != null</span>.</li>
                   <li>Rules tab → paste the snippet below → <b>Publish</b> (after step 4 — never before, or devices lock out).</li>
-                  <li><b>🔑 New key</b> → <b>🔗 Copy share link</b> and give each school its own <span class="font-mono">…?school=&lt;code&gt;&amp;key=…</span> link — phones upload to that school’s keyed path automatically.</li>
+                  <li><b>🔑 New key</b> → <b>🖥️ Copy admin link</b> for your own dashboard devices. For respondents, press <b>Share</b> at the top of the page.</li>
                 </ol>
                 <pre class="clay-well p-3 mt-2.5 text-[11.5px] font-mono overflow-x-auto whitespace-pre-wrap">rules_version = '2';
 service cloud.firestore {
@@ -1085,7 +1179,7 @@ service cloud.firestore {
           <div class="clay-well p-4 mt-5">
             <span class="text-[10.5px] font-extrabold uppercase tracking-widest" style="color:var(--c-muted)">Live preview</span>
             <div class="flex items-center gap-3 mt-2.5">
-              <img id="entLiveLogo" alt="" class="w-11 h-11 rounded-lg object-contain" style="background:var(--c-pill); padding:3px;"/>
+              <img id="entLiveLogo" alt="" class="w-11 h-11 rounded-lg object-contain" style="background:#f8fafc; border:1px solid var(--c-line); padding:3px;"/>
               <div class="min-w-0">
                 <div id="entLiveName" class="font-display font-extrabold text-[14px] leading-tight truncate">—</div>
                 <div id="entLiveSub" class="text-[11.5px] truncate" style="color:var(--c-muted)">—</div>
@@ -1098,7 +1192,7 @@ service cloud.firestore {
           <!-- theme studio -->
           <div class="clay-card p-5 sm:p-6">
             <h3 class="section-title">🎨 3D Clay Theme &amp; Illustrated Background Studio</h3>
-            <p class="text-[13px] font-bold mt-3 mb-2">Clay themes</p>
+            <p class="text-[13px] font-bold mt-3 mb-2">Color themes</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="themeSwatches"></div>
             <p class="text-[13px] font-bold mt-4 mb-2">Illustrated backgrounds</p>
             <div class="grid grid-cols-2 gap-2.5" id="bgSwatches"></div>
@@ -1168,14 +1262,14 @@ service cloud.firestore {
 
 <!-- floating return pill (admin preview) -->
 <button id="returnPill" class="hidden no-print" style="position:fixed; right:18px; bottom:18px; z-index:50;">
-  <span class="clay-btn clay-btn-primary shadow-lg">↩ Return to Admin Portal</span>
+  <span class="clay-btn clay-btn-primary">↩ Return to Admin Portal</span>
 </button>
 
 <!-- ================= LOGIN MODAL ================= -->
 <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-  <div class="clay-card p-7 w-full max-w-sm" id="loginBox">
+  <div class="flat-sheet w-full max-w-sm" id="loginBox">
     <div class="text-center">
-      <img id="loginLogo" alt="" class="w-14 h-14 rounded-xl object-contain clay-well p-1.5 mx-auto"/>
+      <img id="loginLogo" alt="" class="flat-logo w-14 h-14 mx-auto"/>
       <h2 id="loginTitle" class="font-display text-xl font-extrabold mt-1.5">Admin Login</h2>
       <p class="hint mt-1">DepEd FY 2026 CSM Consolidation Portal</p>
     </div>
@@ -1193,7 +1287,12 @@ service cloud.firestore {
       </div>
       <p id="loginError" class="err-txt hidden text-center"></p>
       <button id="btnLogin" class="clay-btn clay-btn-primary w-full !py-3">Sign In</button>
-      <button id="btnLoginCancel" class="clay-btn clay-ghost w-full" style="background:transparent;color:var(--c-muted)">Cancel</button>
+      <div class="flex items-center gap-3"><span class="flex-1 h-px" style="background:var(--c-line)"></span><span class="hint">or</span><span class="flex-1 h-px" style="background:var(--c-line)"></span></div>
+      <button id="btnGoogleLogin" type="button" class="clay-btn clay-btn-ghost w-full !py-3">
+        <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.6C10.2 27.7 10 26.9 10 26c0-.9.2-1.7.5-2.6L2.6 13.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2.1 1.4-4.8 2.3-7.7 2.3-6.3 0-11.6-3.9-13.5-9.2l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+        <span id="btnGoogleLoginTxt">Sign in with Google</span>
+      </button>
+      <button id="btnLoginCancel" class="clay-btn clay-btn-ghost w-full">Cancel</button>
     </div>
     <p class="hint text-center mt-4" id="loginHint">Default owner: <span class="font-mono font-bold">admin / deped2026</span></p>
             <p class="hint text-center mt-1">School accounts are created by the school admin (portal owner).</p>
@@ -1202,25 +1301,40 @@ service cloud.firestore {
 
 <!-- ================= WHAT'S NEW MODAL ================= -->
 <div id="whatsNewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
-  <div class="clay-card p-6 w-full max-w-lg max-h-[85vh] overflow-y-auto">
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <img id="wnLogo" alt="" class="w-12 h-12 rounded-xl object-contain clay-well p-1.5 flex-none"/>
+    <div class="flat-sheet w-full max-w-lg max-h-[85vh] overflow-y-auto">
+    <div class="wn-head">
+      <div class="wn-head-main">
+        <img id="wnLogo" alt="" class="flat-logo w-11 h-11"/>
         <div class="min-w-0">
           <h2 id="wnTitle" class="font-display text-xl font-extrabold leading-tight">✨ What's New</h2>
           <p class="hint" id="wnVer">—</p>
         </div>
       </div>
-      <button type="button" id="btnWhatsNewClose" class="text-xl flex-none" style="color:var(--c-muted)" aria-label="Close">✕</button>
+      <button type="button" id="btnWhatsNewClose" class="wn-close" aria-label="Close">✕</button>
     </div>
-    <div id="wnList" class="grid gap-3 mt-4"></div>
-    <button type="button" id="btnWhatsNewDone" class="clay-btn clay-btn-primary w-full mt-5">Got it</button>
+    <div id="wnList" class="wn-list"></div>
+    <button type="button" id="btnWhatsNewDone" class="clay-btn clay-btn-primary w-full mt-4">Got it</button>
+  </div>
+</div>
+
+<!-- ================= SHARE FORM MODAL ================= -->
+<div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="flat-sheet w-full max-w-md">
+    <h2 id="shareTitle" class="font-display text-lg font-extrabold">🔗 Share the Survey</h2>
+    <p class="hint mt-1">Send this link to respondents. It opens only the survey form — no Admin button and no login.</p>
+    <input id="shareModalUrl" class="clay-input mt-4 font-mono !text-[12px]" readonly/>
+    <p id="shareModalMsg" class="hint mt-2"></p>
+    <div class="flex flex-wrap gap-3 mt-5">
+      <button type="button" id="shareCopyBtn" class="clay-btn clay-btn-primary flex-1">📋 Copy Link</button>
+      <button type="button" id="shareNativeBtn" class="clay-btn clay-btn-ghost flex-1 hidden">📤 Share…</button>
+    </div>
+    <button type="button" id="shareCloseBtn" class="clay-btn clay-btn-ghost w-full mt-2.5">Close</button>
   </div>
 </div>
 
 <!-- ================= RENAME MODAL ================= -->
 <div id="renameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
-  <div class="clay-card p-6 w-full max-w-md">
+  <div class="flat-sheet w-full max-w-md">
     <h2 id="renameTitle" class="font-display text-lg font-extrabold">✏️ Rename Service</h2>
     <p class="hint mt-1" id="renameCode">—</p>
     <label class="q-label block mb-1.5 mt-4" for="renameInput">Declared Service Title</label>
@@ -1996,7 +2110,11 @@ function updateCloudAuthLine(){
   if(!el) return;
   if(!cloudEnabled){ el.textContent = '🔐 Cloud off — no Firebase sign-in needed.'; return; }
   const uid = getCloudAuthStatus();
-  if(/^[A-Za-z0-9_-]{8,}$/.test(uid)){
+  let gUser = null;
+  try{ const cu = window.firebase && window.firebase.auth && window.firebase.auth().currentUser; if(cu && !cu.isAnonymous && cu.email) gUser = cu; }catch(e){}
+  if(gUser){
+    el.textContent = '🔐 Signed in as ' + gUser.email + ' (Google) — cloud sync uses this admin account.';
+  }else if(/^[A-Za-z0-9_-]{8,}$/.test(uid)){
     el.textContent = '🔐 Signed in anonymously as ' + uid + ' — no password; this UID is what Firestore rules check.';
   }else if(uid === 'auth/operation-not-allowed'){
     el.textContent = '🔐 Enable Authentication → Sign-in method → Anonymous in the Firebase console.';
@@ -2191,9 +2309,9 @@ function openWhatsNew(){
   const list = $('#wnList');
   if(list){
     list.innerHTML = WHATS_NEW.map(w =>
-      '<div class="clay-well p-3"><div class="flex items-center justify-between gap-2"><b class="text-[13px]">' + esc(w.title)
-      + '</b><span class="hint font-mono">' + esc(w.ver) + '</span></div>'
-      + '<ul class="mt-1.5 list-disc pl-5 grid gap-1" style="color:var(--c-muted)">'
+      '<div class="wn-item"><div class="wn-item-head"><b class="wn-title">' + esc(w.title)
+      + '</b><span class="wn-ver">' + esc(w.ver) + '</span></div>'
+      + '<ul>'
       + w.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>'
     ).join('');
   }
@@ -2230,7 +2348,7 @@ function renderNotif(){
   const list = $('#notifList');
   if(list){
     list.innerHTML = items.length
-      ? items.map(n => '<li><button type="button" class="w-full text-left clay-well p-2.5 flex items-start gap-2 hover:brightness-105" data-notifaction="' + n.action + '"><span>' + n.icon
+      ? items.map(n => '<li><button type="button" class="notif-item" data-notifaction="' + n.action + '"><span>' + n.icon
         + '</span><span class="flex-1 leading-snug">' + esc(n.text) + '</span><span class="hint flex-none">›</span></button></li>').join('')
       : '<li class="hint text-center py-2">🎉 Nothing needs attention.</li>';
   }
@@ -2398,12 +2516,100 @@ function attemptLogin(){
     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
   }
 }
+/* ---------------- Google (Firebase Auth) admin sign-in ----------------
+   The admin signs in with a Google account on any device. The school's cloud
+   document lists the allowed admin emails (adminEmails). The first Google
+   sign-in claims an unclaimed school; later sign-ins must match the list. */
+function isPermissionDenied(e){
+  const code = (e && e.code) || '';
+  return code === 'permission-denied' || code === 'firestore/permission-denied';
+}
+/* keep public uploads anonymous after sign-out or a failed admin sign-in */
+async function leaveGoogleAuth(auth){
+  try{
+    if(auth && auth.currentUser && !auth.currentUser.isAnonymous){
+      await auth.signOut();
+      await auth.signInAnonymously().catch(() => {});
+      try{ updateCloudBadge(); }catch(e){}
+    }
+  }catch(e){}
+}
+async function googleSignIn(){
+  const err = $('#loginError');
+  const showErr = m => { err.textContent = m; err.classList.remove('hidden'); };
+  const failMsg = e => 'Google sign-in failed: ' + (e && e.message ? e.message : (e && e.code) || e);
+  err.classList.add('hidden');
+  if(SHARE_MODE) return;
+  if(!cloudEnabled){ showErr('Google sign-in needs Cloud Sync. Turn on cloud sync in Settings first.'); return; }
+  const btn = $('#btnGoogleLogin');
+  if(btn) btn.disabled = true;
+  let auth = null;
+  let isAdmin = false;
+  try{
+    if(!(await initCloud())){ showErr('Could not load Firebase — check your connection.'); return; }
+    auth = window.firebase.auth();
+    const provider = new window.firebase.auth.GoogleAuthProvider();
+    const cred = await auth.signInWithPopup(provider);
+    const user = cred && cred.user;
+    if(!user || !user.email){ showErr('Google sign-in failed — no email returned.'); return; }
+    const email = String(user.email).toLowerCase();
+    const ref = cloudDb.collection('schools').doc(cloudSchoolPath());
+    const meta = { instance: INSTANCE, updatedAt: Date.now() };
+    // No pre-read for new rules: a non-admin cannot read the school document.
+    // 1) A listed admin may write school metadata. Under the old (open) rules
+    //    this also succeeds before the list exists, so make sure the email is
+    //    saved in adminEmails before the new rules go live.
+    // 2) Otherwise, claim an unclaimed or new school by writing only adminEmails.
+    try{
+      await ref.set(meta, { merge: true });
+      try{
+        const snap = await ref.get();
+        const cur = snap.exists && Array.isArray(snap.data().adminEmails)
+          ? snap.data().adminEmails.map(x => String(x).toLowerCase()) : [];
+        if(!cur.includes(email)) await ref.set({ adminEmails: cur.concat(email) }, { merge: true });
+      }catch(e){}
+    }catch(e1){
+      if(!isPermissionDenied(e1)){ showErr(failMsg(e1)); return; }
+      try{
+        await ref.set({ adminEmails: [email] }, { merge: true });
+      }catch(e2){
+        showErr(isPermissionDenied(e2) ? 'This Google account is not an admin for this portal.' : failMsg(e2));
+        return;
+      }
+      try{ await ref.set(meta, { merge: true }); }catch(e){}
+    }
+    isAdmin = true;
+    cloudAuthErr = null;
+    sessionStorage.setItem(nsKey(K.session), '1');
+    sessionStorage.setItem(nsKey('role'), 'owner');
+    sessionStorage.setItem(nsKey('user'), email);
+    closeLogin();
+    applyRole();
+    setView('admin');
+    showToast('✅ Welcome, ' + email);
+    await syncCloudNow(false);
+  }catch(e){
+    const code = (e && e.code) || '';
+    if(code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+    if(code === 'auth/operation-not-allowed') showErr('Enable Google sign-in in Firebase Console → Authentication → Sign-in method.');
+    else if(code === 'auth/unauthorized-domain') showErr('Add this site domain in Firebase Console → Authentication → Settings → Authorized domains.');
+    else if(code === 'auth/popup-blocked') showErr('Allow pop-ups for this site, then try again.');
+    else showErr(failMsg(e));
+  }finally{
+    if(btn) btn.disabled = false;
+    if(!isAdmin) await leaveGoogleAuth(auth);
+  }
+}
 function signOut(){
   clearSession();
   applyRole();
   previewing = false;
   setView('public');
   showToast('🔒 Signed out — admin session closed');
+  // leave the Google session too; return to anonymous auth for public uploads
+  try{
+    if(window.firebase && window.firebase.auth) leaveGoogleAuth(window.firebase.auth());
+  }catch(e){}
 }
 </script>
 <script>
@@ -2419,20 +2625,21 @@ function createPicker(cfg){
   const state = { open:false, code:null, q:'', filter:'All', active:0, results:[] };
 
   mount.innerHTML =
-    '<button type="button" class="picker-trigger" aria-haspopup="listbox" aria-expanded="false">' +
-      '<span class="cat hidden"></span><span class="code-chip hidden"></span>' +
+    // div role="button" (not <button>) so the inner clear <button> is valid HTML
+    '<div class="picker-trigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">' +
       '<span class="ptext ph">Select declared service…</span>' +
+      '<span class="svc-kind hidden"><span class="kind-txt"></span></span>' +
       (cfg.mode === 'public' ? '<button type="button" class="picker-clear hidden" aria-label="Clear selection">✕</button>' : '') +
       '<span class="chev">▾</span>' +
-    '</button>';
+    '</div>';
   const trigger = $('.picker-trigger', mount);
   const clearBtn = $('.picker-clear', mount);
 
   const panel = document.createElement('div');
   panel.className = 'picker-panel hidden';
   panel.innerHTML =
-    '<div class="picker-handle"></div>' +
-    '<div style="padding:10px 12px 4px"><input class="clay-input picker-search" type="search" placeholder="🔍 Search by code, title, or category…" aria-label="Search services"/></div>' +
+    '<div class="picker-head"><div class="picker-handle"></div><button type="button" class="picker-close" aria-label="Close service list">✕</button></div>' +
+    '<div style="padding:10px 12px 4px"><input class="clay-input picker-search" type="search" placeholder="Search by code, title, or category…" aria-label="Search services"/></div>' +
     '<div class="flex gap-2 flex-wrap" style="padding:6px 12px 8px" data-filters></div>' +
     '<div class="picker-list" role="listbox"></div>';
   document.body.appendChild(panel);
@@ -2443,6 +2650,7 @@ function createPicker(cfg){
   const searchInput = $('.picker-search', panel);
   const filterWrap = $('[data-filters]', panel);
   const listEl = $('.picker-list', panel);
+  const closeBtn = $('.picker-close', panel);
 
   function counts(){
     const all = services.length;
@@ -2478,24 +2686,25 @@ function createPicker(cfg){
         const st = serviceStatus(s.code);
         meta = `<span class="meta">${n} <span class="dot ${st.dot}" title="${st.label}"></span></span>`;
       }
-      return `<button type="button" class="picker-item ${state.code===s.code?'sel':''} ${i===state.active?'k-active':''}" data-code="${esc(s.code)}" role="option" aria-selected="${state.code===s.code}">
-        <span class="cat ${s.category==='External'?'cat-ext':'cat-int'}">${s.category}</span>
-        <span class="code-chip">${s.code}</span>
-        <span class="title">${esc(s.title)}</span>${meta}
+      const kind = s.category === 'External' ? 'svc-kind-ext' : 'svc-kind-int';
+      const short = s.category === 'External' ? 'Ext' : 'Int';
+      return `<button type="button" class="picker-item ${state.code===s.code?'sel':''} ${i===state.active?'k-active':''}" data-code="${esc(s.code)}" role="option" aria-selected="${state.code===s.code}" title="${esc(s.category)} service">
+        <span class="title">${esc(s.title)}</span>
+        <span class="svc-kind ${kind}">${short}</span>${meta}
       </button>`;
     }).join('');
   }
   function renderTrigger(){
     const s = state.code ? serviceByCode(state.code) : null;
-    const cat = $('.cat', trigger), code = $('.code-chip', trigger), text = $('.ptext', trigger);
+    const kind = $('.svc-kind', trigger), kindTxt = $('.kind-txt', trigger), text = $('.ptext', trigger);
     if(s){
-      cat.textContent = s.category;
-      cat.className = 'cat ' + (s.category === 'External' ? 'cat-ext' : 'cat-int');
-      code.textContent = s.code; code.classList.remove('hidden');
+      kindTxt.textContent = s.category === 'External' ? 'Ext' : 'Int';
+      kind.title = s.category + ' service';
+      kind.className = 'svc-kind ' + (s.category === 'External' ? 'svc-kind-ext' : 'svc-kind-int');
       text.textContent = s.title; text.classList.remove('ph');
       if(clearBtn) clearBtn.classList.remove('hidden');
     } else {
-      cat.classList.add('hidden'); code.classList.add('hidden');
+      kind.classList.add('hidden');
       text.textContent = 'Select declared service…'; text.classList.add('ph');
       if(clearBtn) clearBtn.classList.add('hidden');
     }
@@ -2560,7 +2769,13 @@ function createPicker(cfg){
     if(e.target.closest('.picker-clear')) return;
     state.open ? close() : open();
   });
+  trigger.addEventListener('keydown', e => {
+    if(e.target !== trigger || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    state.open ? close() : open();
+  });
   if(clearBtn) clearBtn.addEventListener('click', clearSel);
+  if(closeBtn) closeBtn.addEventListener('click', () => { close(); trigger.focus(); });
   backdrop.addEventListener('click', close);
   searchInput.addEventListener('input', () => { state.q = searchInput.value; state.active = 0; renderList(); });
   searchInput.addEventListener('keydown', e => {
@@ -2862,7 +3077,16 @@ function switchTab(name){
   if(th) th.textContent = TAB_HINTS[name] || '';
   renderAdmin();
   const nav = $('.tab-nav');
-  if(nav) nav.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  if(nav){
+    nav.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    if(nav.scrollWidth > nav.clientWidth){
+      const ab = nav.querySelector('.tab-btn.active');
+      if(ab){
+        const nr = nav.getBoundingClientRect(), ar = ab.getBoundingClientRect();
+        nav.scrollBy({ left: ar.left - nr.left - (nav.clientWidth - ab.offsetWidth) / 2, behavior:'smooth' });
+      }
+    }
+  }
 }
 function renderAdmin(){
   $('#admRespBadge').textContent = responses.length + ' response' + (responses.length === 1 ? '' : 's');
@@ -3127,12 +3351,12 @@ function renderConsolidation(){
   if(n === 0){
     vb.innerHTML = `<div class="clay-card p-4 flex items-center gap-3"><span class="badge badge-slate">N = 0</span><b class="text-sm" style="color:var(--c-muted)">No responses yet for this service — nothing to validate.</b></div>`;
   } else if(v.ok){
-    vb.innerHTML = `<div class="clay-card p-4 flex items-center gap-3 flex-wrap" style="background:rgba(5,150,105,.14), var(--c-card);">
+    vb.innerHTML = `<div class="clay-card p-4 flex items-center gap-3 flex-wrap" style="background:#f0fdf4;">
       <span class="badge badge-ok" style="font-size:13px">✔ VALID (Σ = N)</span>
       <b class="text-sm">Every question sums exactly to the total surveyed clients — <span class="font-mono">Σ = N = ${n}</span>. Ready for encoding.</b>
     </div>`;
   } else {
-    vb.innerHTML = `<div class="clay-card p-4" style="background:rgba(220,38,38,.12), var(--c-card);">
+    vb.innerHTML = `<div class="clay-card p-4" style="background:#fef2f2;">
       <div class="flex items-center gap-3 flex-wrap"><span class="badge badge-bad" style="font-size:13px">✖ MISMATCH</span>
       <b class="text-sm">These items do not sum to N = ${n}:</b></div>
       <ul class="text-[13px] mt-2 list-disc pl-5" style="color:#b91c1c">${v.fails.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
@@ -3506,12 +3730,43 @@ function formShareUrl(){
   if(key) return base + '?school=' + encodeURIComponent(INSTANCE) + '&key=' + encodeURIComponent(key) + '&mode=form';
   return base + '?mode=form';
 }
+function openShareModal(){
+  const url = formShareUrl();
+  $('#shareModalUrl').value = url;
+  $('#shareModalMsg').textContent = cloudEnabled
+    ? '🌐 Cloud is on — answers upload to your school folder automatically.'
+    : '⚠ Cloud is off — answers stay only on the device that opens this link.';
+  $('#shareNativeBtn').classList.toggle('hidden', typeof navigator.share !== 'function');
+  $('#shareModal').classList.remove('hidden');
+}
+function closeShareModal(){ $('#shareModal').classList.add('hidden'); }
+async function copyShareFromModal(){
+  const url = formShareUrl();
+  $('#shareModalUrl').value = url;
+  try{
+    await navigator.clipboard.writeText(url);
+    $('#shareModalMsg').textContent = '✅ Link copied — paste it in a message to respondents.';
+    showToast('🔗 Form link copied');
+  }catch(e){
+    $('#shareModalUrl').select();
+    $('#shareModalMsg').textContent = 'Copy manually: ' + url;
+  }
+}
+async function shareNative(){
+  try{
+    await navigator.share({
+      title: 'FY 2026 CSM Survey — ' + (entity.name || 'DepEd'),
+      text: 'Please answer this short CSM survey.',
+      url: formShareUrl()
+    });
+  }catch(e){ /* closed or unsupported */ }
+}
 function renderSettings(){
   const sf = $('#shareFormUrl'); if(sf) sf.value = formShareUrl();
   // theme swatches
   $('#themeSwatches').innerHTML = THEMES.map(t => `
     <button type="button" class="clay-btn ${prefs.theme === t.id ? 'clay-btn-primary' : 'clay-btn-ghost'} !justify-start !text-[12px] !px-3" data-theme-set="${t.id}" title="${t.name}">
-      <span style="width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,${t.c1},${t.c2});flex:none;box-shadow:inset 1px 1px 2px rgba(255,255,255,.6)"></span>
+      <span style="width:16px;height:16px;border-radius:50%;background:${t.c1};flex:none"></span>
       <span class="truncate">${t.name}</span>
     </button>`).join('');
   // background swatches
@@ -3567,7 +3822,7 @@ function bindSettings(){
       applyEntity();
       scheduleCloudMetaPush();
       if(id === 'entEmail' && el.value && !/@deped\.gov\.ph$/i.test(el.value)){
-        el.style.boxShadow = 'inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.55)';
+        el.style.boxShadow = '0 0 0 3px rgba(239,68,68,.55)';
       } else { el.style.boxShadow = ''; }
     });
   });
@@ -3748,9 +4003,12 @@ function bindSettings(){
     try{
       const snap = await cSchool().get();
       const uid = getCloudAuthStatus();
-      const authLine = /^[A-Za-z0-9_-]{8,}$/.test(uid)
-        ? ' · signed in anonymously as ' + uid.slice(0, 8) + '…'
-        : (uid === 'no-auth-sdk' ? '' : ' · ⚠️ auth: ' + uid + (uid === 'auth/operation-not-allowed' ? ' — enable the Anonymous provider' : ''));
+      const cu = window.firebase.auth().currentUser;
+      const authLine = cu && !cu.isAnonymous && cu.email
+        ? ' · signed in as ' + cu.email + ' (Google admin)'
+        : (/^[A-Za-z0-9_-]{8,}$/.test(uid)
+            ? ' · signed in anonymously as ' + uid.slice(0, 8) + '…'
+            : (uid === 'no-auth-sdk' ? '' : ' · ⚠️ auth: ' + uid + (uid === 'auth/operation-not-allowed' ? ' — enable the Anonymous provider' : '')));
       msg.textContent = (snap.exists
         ? '✅ Connected to "' + cloudCfg.projectId + '" — school document found (data present).'
         : '✅ Connected to "' + cloudCfg.projectId + '" — empty and ready to use.') + authLine;
@@ -3915,6 +4173,7 @@ function wireEvents(){
   $('#footerAdmin').addEventListener('click', openLogin);
   $('#btnLoginCancel').addEventListener('click', closeLogin);
   $('#btnLogin').addEventListener('click', attemptLogin);
+  $('#btnGoogleLogin').addEventListener('click', googleSignIn);
   $('#loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') attemptLogin(); });
   $('#loginUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('#loginPass').focus(); });
   $('#btnTogglePass').addEventListener('click', () => {
@@ -3923,6 +4182,11 @@ function wireEvents(){
     $('#btnTogglePass').textContent = inp.type === 'password' ? '👁️' : '🙈';
   });
   $('#loginModal').addEventListener('click', e => { if(e.target === $('#loginModal')) closeLogin(); });
+  $('#btnShareForm').addEventListener('click', openShareModal);
+  $('#shareCloseBtn').addEventListener('click', closeShareModal);
+  $('#shareModal').addEventListener('click', e => { if(e.target === $('#shareModal')) closeShareModal(); });
+  $('#shareCopyBtn').addEventListener('click', copyShareFromModal);
+  $('#shareNativeBtn').addEventListener('click', shareNative);
   $('#btnPreviewForm').addEventListener('click', () => setView('public'));
   $('#btnSignOut').addEventListener('click', signOut);
   $('#returnPill').addEventListener('click', () => setView('admin'));
@@ -3932,11 +4196,24 @@ function wireEvents(){
   $$('[data-jumpto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jumpto)));
   /* notifications + what's new */
   loadNotifDismissed();
-  $('#btnNotif').addEventListener('click', () => {
+  $('#btnNotif').addEventListener('click', e => {
+    e.stopPropagation();
     const p = $('#notifPanel');
     const show = p.classList.contains('hidden');
-    renderNotif();
     p.classList.toggle('hidden', !show);
+    if(show){ try{ renderNotif(); }catch(err){ console.error(err); } }
+  });
+  // close the notification panel on outside click or Escape
+  document.addEventListener('click', e => {
+    const p = $('#notifPanel');
+    if(!p || p.classList.contains('hidden')) return;
+    if(e.target.closest && (e.target.closest('#notifPanel') || e.target.closest('#btnNotif'))) return;
+    p.classList.add('hidden');
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    const p = $('#notifPanel');
+    if(p) p.classList.add('hidden');
   });
   $('#btnNotifClear').addEventListener('click', () => {
     buildNotifications().forEach(n => notifDismissed.add(n.id));
@@ -4055,6 +4332,82 @@ function init(){
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+</script>
+<script>
+/* ============ UI EMOJI → LUCIDE ICONS ============
+   The survey rating faces stay as emoji. All other UI emojis in the
+   rendered page become Lucide icons, including panels and lists that
+   are built later by JavaScript. */
+(function(){
+  if(!window.lucide) return;
+  const ICONS = {
+    '🔔':'bell', '🔐':'lock', '📋':'clipboard-list', '✅':'circle-check', '🏫':'school', '💾':'save',
+    '🔑':'key-round', '📊':'chart-column', '🧮':'calculator', '⬇':'download', '🖨':'printer', '⚡':'zap',
+    '🗄':'database', '✨':'sparkles', '🔄':'refresh-cw', '📷':'camera', '🗑':'trash-2', '⏳':'hourglass',
+    '📥':'inbox', '✔':'check', '✓':'check', '🎉':'party-popper', '📝':'notebook-pen', '⚙':'settings',
+    '🔍':'search', '🔗':'link', '🎨':'palette', '✕':'x', '✖':'x', '✗':'x', '✘':'x', '✏':'pencil',
+    '➖':'minus', '🧹':'eraser', '🧭':'compass', '🎯':'target', '🗂':'folder-open', '🚀':'rocket',
+    '👥':'users', '➕':'plus', '🌱':'sprout', '👁':'eye', '🖼':'image', '↻':'rotate-cw', '🤝':'handshake',
+    '👤':'user', '🏢':'building-2', '🏛':'landmark', '🗓':'calendar-days', '⏱':'timer', '📈':'trending-up',
+    '📄':'file-text', '📖':'book-open', '⚖':'scale', '🛡':'shield-check', '⇄':'arrow-left-right',
+    '📤':'upload', '⬆':'upload', '↩':'undo-2', '🧾':'receipt-text', '📱':'smartphone', '🔎':'search',
+    '📲':'smartphone', '📴':'wifi-off', '⭐':'star', '📚':'book-open', '☀':'sun', '🍎':'apple',
+    '🎒':'backpack', '💛':'heart', '⏰':'alarm-clock', '👋':'hand', '🔒':'lock', '👑':'crown',
+    '🙈':'eye-off', '▾':'chevron-down', '☁':'cloud', '⚠':'triangle-alert', '♂':'mars', '♀':'venus',
+    '🌈':'rainbow', '🫧':'bubbles'
+  };
+  function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  const keys = Object.keys(ICONS).sort((a,b) => b.length - a.length);
+  const re = new RegExp('(' + keys.map(escRe).join('|') + ')\uFE0F?', 'g');
+  const testRe = new RegExp(re.source);
+  const SKIP = 'script,style,textarea,code,pre,#clayBgLayer,svg';
+  function convert(node){
+    const parent = node.parentElement;
+    if(!parent || parent.closest(SKIP)) return;
+    const text = node.nodeValue;
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    re.lastIndex = 0;
+    while((m = re.exec(text))){
+      if(m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const i = document.createElement('i');
+      i.className = 'ic';
+      i.setAttribute('data-lucide', ICONS[m[1]]);
+      i.setAttribute('aria-hidden', 'true');
+      frag.appendChild(i);
+      last = re.lastIndex;
+    }
+    if(last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  }
+  function scan(root){
+    if(!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n){
+        if(!n.nodeValue || !testRe.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        const p = n.parentElement;
+        if(!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(convert);
+  }
+  let queued = false;
+  function run(){
+    queued = false;
+    scan(document.body);
+    window.lucide.createIcons({ attrs: { 'stroke-width': 2.2 } });
+  }
+  function schedule(){
+    if(queued) return;
+    queued = true;
+    setTimeout(run, 0);
+  }
+  new MutationObserver(schedule).observe(document.body, { childList:true, subtree:true, characterData:true });
+  run();
+})();
 </script>
 </body>
 </html>

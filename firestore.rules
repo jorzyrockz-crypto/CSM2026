@@ -3,30 +3,107 @@ rules_version = '2';
 // DepEd FY 2026 CSM Portal — Firestore security rules
 // Project: csm2026-f45ee
 //
+// WHO CAN DO WHAT
+//   Admin: signs in with Google (verified email). The email must be in the
+//     adminEmails list of the school document: schools/<schoolPath>.
+//     Admin can read and write the school document and its responses.
+//   Respondent: signs in anonymously and can only CREATE a new response in
+//     schools/<schoolPath>/responses/. Respondents cannot read responses.
+//
+// FIRST ADMIN (claim)
+//   If a school document exists but has no adminEmails list, the first
+//   verified Google user who signs in can claim it. The claim may only set
+//   adminEmails = [own email]. After that, only listed emails are admins.
+//   A new school document can also be created with the caller's email in
+//   adminEmails. A listed admin is recognized by a metadata write; an
+//   unlisted user gets permission-denied.
+//
 // ROLLOUT ORDER (lockout-safe — follow exactly):
-//   1. Publish the updated index.html to GitHub Pages FIRST (devices still
-//      work while these rules are open).
-//   2. Console → Authentication → Sign-in method → Anonymous → Enable.
-//   3. In the app: Settings → ☁️ Cloud Sync → Test — confirm it shows
-//      "signed in anonymously as …" on at least two devices.
-//   4. ONLY THEN publish these rules:
+//   1. Publish the updated index.html to GitHub Pages FIRST.
+//   2. Firebase Console -> Authentication -> Sign-in method:
+//        - Enable Anonymous (respondents use it).
+//        - Enable Google. Set the support email.
+//   3. Firebase Console -> Authentication -> Settings -> Authorized domains:
+//        add your GitHub Pages domain (e.g. <user>.github.io) and 127.0.0.1 /
+//        localhost for local tests.
+//   4. In the app (old rules still active): open the login dialog and press
+//      "Sign in with Google" on each school's main device. Confirm the admin
+//      portal opens and cloud sync works.
+//      - The sign-in saves your email in schools/<schoolPath>.adminEmails
+//        (even under the old open rules). Check in Firestore Console that the
+//        list exists and contains your lowercase email before step 5.
+//      - To pre-set or add admins, edit schools/<schoolPath>.adminEmails in
+//        Firestore Console (lowercase email strings).
+//   5. ONLY THEN publish these rules:
 //        firebase deploy --only firestore:rules
-//      (or paste this file's contents into Console → Firestore → Rules).
+//      (or paste this file into Console -> Firestore -> Rules).
+//   6. Test again: Google admin can sync; a respondent in an incognito window
+//      can submit the public form and the response arrives in the dashboard.
 //
-// What enforces what:
-//   - request.auth != null  → only signed-in clients read/write (Anonymous
-//     counts; every device of the app signs in automatically).
-//   - Per-school segregation comes from the PATH itself: the app writes to
-//     schools/<schoolId>__<accessKey>/… — without the access key, knowing
-//     the School ID alone cannot reach that school's data, and there is no
-//     listing outside a known full path.
-//
-// No composite indexes are required (all reads are plain collection gets).
+// NOTES
+//   - Local (username/password) admin login still opens the portal on this
+//     browser only. Its cloud writes are anonymous, so these rules reject
+//     them. Use Google sign-in for cloud sync.
+//   - The school path already includes the access key when the school uses
+//     one (schools/<schoolId>__<key>). Keep that link for new devices.
+//   - Respondents need no read access: services and branding come from the
+//     app or from the admin device.
+//   - No composite indexes are required.
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /schools/{schoolPath=**} {
-      allow read, write: if request.auth != null;
+
+    function isGoogleUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email != null;
+    }
+    function isAnonymous() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function isListedAdmin(schoolId) {
+      return isGoogleUser()
+        && exists(/databases/$(database)/documents/schools/$(schoolId))
+        && request.auth.token.email.lower()
+             in get(/databases/$(database)/documents/schools/$(schoolId)).data.adminEmails;
+    }
+    function canClaim() {
+      return isGoogleUser()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminEmails'])
+        && resource.data.get('adminEmails', []).size() == 0
+        && request.resource.data.adminEmails == [request.auth.token.email.lower()];
+    }
+    function validResponse() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id','controlNo','date','submittedAt','serviceCode','sqd','instance','pushedAt'])
+        && d.keys().hasOnly(['id','controlNo','date','clientType','sex','age','region','serviceCode','cc1','cc2','cc3','sqd','suggestion','submittedAt','instance','pushedAt'])
+        && d.id is string && d.id.size() <= 128
+        && d.controlNo is string && d.controlNo.size() <= 64
+        && d.date is string && d.date.size() <= 32
+        && d.submittedAt is string && d.submittedAt.size() <= 40
+        && d.serviceCode is string && d.serviceCode.size() <= 32
+        && d.instance is string && d.instance.size() <= 128
+        && d.pushedAt is number
+        && d.sqd is list && d.sqd.size() <= 20;
+    }
+
+    match /schools/{schoolId} {
+      allow read: if isListedAdmin(schoolId);
+      allow create: if isGoogleUser()
+        && request.resource.data.adminEmails == [request.auth.token.email.lower()];
+      allow update: if isListedAdmin(schoolId) || canClaim();
+      allow delete: if isListedAdmin(schoolId);
+
+      match /responses/{responseId} {
+        allow read: if isListedAdmin(schoolId);
+        allow create: if isListedAdmin(schoolId)
+          || (isAnonymous()
+              && request.resource.data.id == responseId
+              && validResponse());
+        allow update, delete: if isListedAdmin(schoolId);
+      }
     }
   }
 }
