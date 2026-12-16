@@ -526,6 +526,17 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <span class="badge badge-info" id="admRespBadge" title="Responses stored in this school's folder">0 responses</span>
           <span class="badge badge-slate" id="admInstanceBadge" title="Active data folder (one per school)">🗄️ instance</span>
           <span class="badge badge-slate" id="admCloudBadge" title="Firebase cloud sync state">💾 Local only</span>
+          <button type="button" id="btnWhatsNew" class="clay-btn clay-btn-ghost !px-3 !py-1.5 !text-[12.5px]" title="What's new in this version">✨ What's New</button>
+          <div class="relative">
+            <button type="button" id="btnNotif" class="clay-btn clay-btn-ghost !px-3 !py-1.5" title="Notifications" aria-label="Notifications">🔔<span id="notifCount" class="hidden absolute -top-2 -right-2 badge badge-warn !px-1.5 !py-0 !text-[10px] min-w-[18px] text-center leading-[1.4]">0</span></button>
+            <div id="notifPanel" class="hidden absolute right-0 top-full mt-2 w-[330px] max-w-[88vw] clay-card p-4 z-50 text-left">
+              <div class="flex items-center justify-between gap-2">
+                <b class="text-sm font-display">🔔 Notifications</b>
+                <button type="button" id="btnNotifClear" class="ghost-link text-[12px]">✓ Clear all</button>
+              </div>
+              <ul id="notifList" class="mt-2.5 grid gap-2 text-[12.5px]"></ul>
+            </div>
+          </div>
         </div>
       </div>
       <p id="admDataLine" class="text-[12.5px] mt-3 font-semibold" style="color:var(--c-muted)">—</p>
@@ -1037,7 +1048,7 @@ service cloud.firestore {
 <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="clay-card p-7 w-full max-w-sm" id="loginBox">
     <div class="text-center">
-      <div class="text-4xl">🔐</div>
+      <img id="loginLogo" alt="" class="w-14 h-14 rounded-xl object-contain clay-well p-1.5 mx-auto"/>
       <h2 id="loginTitle" class="font-display text-xl font-extrabold mt-1.5">Admin Login</h2>
       <p class="hint mt-1">DepEd FY 2026 CSM Consolidation Portal</p>
     </div>
@@ -1059,6 +1070,24 @@ service cloud.firestore {
     </div>
     <p class="hint text-center mt-4" id="loginHint">Default owner: <span class="font-mono font-bold">admin / deped2026</span></p>
             <p class="hint text-center mt-1">School accounts are created by the school admin (portal owner).</p>
+  </div>
+</div>
+
+<!-- ================= WHAT'S NEW MODAL ================= -->
+<div id="whatsNewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
+  <div class="clay-card p-6 w-full max-w-lg max-h-[85vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="wnLogo" alt="" class="w-12 h-12 rounded-xl object-contain clay-well p-1.5 flex-none"/>
+        <div class="min-w-0">
+          <h2 id="wnTitle" class="font-display text-xl font-extrabold leading-tight">✨ What's New</h2>
+          <p class="hint" id="wnVer">—</p>
+        </div>
+      </div>
+      <button type="button" id="btnWhatsNewClose" class="text-xl flex-none" style="color:var(--c-muted)" aria-label="Close">✕</button>
+    </div>
+    <div id="wnList" class="grid gap-3 mt-4"></div>
+    <button type="button" id="btnWhatsNewDone" class="clay-btn clay-btn-primary w-full mt-5">Got it</button>
   </div>
 </div>
 
@@ -1090,6 +1119,35 @@ service cloud.firestore {
 /* ---------------- Constants ---------------- */
 const PSA_NO = 'ARTA-2242-3';
 const DEADLINE = new Date('2026-12-29T23:59:59');
+const APP_VERSION = '2026.12.16';
+function getAppVersion(){ return APP_VERSION; }
+const WHATS_NEW = [
+  { ver:'2026.12.16', title:'Per-service results · School-wide focus', items:[
+    '🎯 Results by Service table on Overview — overall + every declared service with N, Score % and rating',
+    '🏫 School-wide framing throughout: new default branding and wording',
+    '🧭 Start-here guide, live data line and per-tab hints on the admin dashboard',
+    '☁️ Receipt now proves each upload: “Uploaded to schools/… · signed in as …”'
+  ]},
+  { ver:'2026.12.16a', title:'Logo, notifications & What\'s New', items:[
+    '🖼️ Logo system — school crest everywhere (header, login, modals, print) with favicon + safe fallback',
+    '🔔 Admin notification center — queue, sync, deadline and pending-service alerts',
+    '✨ What\'s New changelog + update notification when a new version is published'
+  ]},
+  { ver:'2026.12.15b', title:'Firebase cloud sync & anonymous sign-in', items:[
+    '☁️ Optional Firestore sync — push on submit, pull on dashboard open, offline queue',
+    '🔐 Anonymous sign-in at page open with a visible status line',
+    '🔑 Per-school access keys (?school=…&key=…) with automatic data migration'
+  ]},
+  { ver:'2026.12.15a', title:'Accounts & multi-school isolation', items:[
+    '👥 Owner/school accounts, instance-pinned logins and provisioning links',
+    '🗄️ Per-school data folders (?school=) with backup import/export'
+  ]},
+  { ver:'2026.12.15', title:'Initial release', items:[
+    '📊 ARTA-2242-3 public form, 5-tab admin dashboard, CSV exports & official print report'
+  ]}
+];
+let updateAvailable = false, updateNotified = false;
+const notifDismissed = new Set();
 const K = {
   responses: 'responses',
   services:  'services',
@@ -1541,7 +1599,18 @@ function applyBg(){
 /* ---------------- Entity rendering ---------------- */
 function applyEntity(){
   const src = logoSrc();
-  ['#hdrLogo','#mhLogo','#admLogo','#entLogoPreview','#entLiveLogo'].forEach(sel => { const el = $(sel); if(el) el.src = src; });
+  ['#hdrLogo','#mhLogo','#admLogo','#entLogoPreview','#entLiveLogo','#loginLogo','#wnLogo'].forEach(sel => {
+    const el = $(sel);
+    if(!el) return;
+    el.src = src;
+    el.onerror = function(){ el.onerror = null; el.src = CREST; }; // broken upload → crest fallback
+  });
+  // favicon follows the school logo
+  try{
+    let link = document.querySelector('link[rel="icon"]');
+    if(!link){ link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+    link.href = src;
+  }catch(e){}
   const name = entity.name || '—';
   $('#hdrName').textContent = name;
   $('#mhName').textContent = name;
@@ -1948,6 +2017,7 @@ function updateCloudBadge(){
     : 'Not configured — data stays in this browser only.';
   updateCloudAuthLine();
   updateAdminDataLine();
+  renderNotif();
 }
 /* one-line answer to "where is my data?" — shown under the admin badges */
 function updateAdminDataLine(){
@@ -1965,6 +2035,77 @@ function updateAdminDataLine(){
     s += ' · 💾 saved on this device only (cloud off)';
   }
   el.textContent = s;
+}
+
+/* ---------------- What's New, update check & notification center ---------------- */
+function loadNotifDismissed(){ try{ JSON.parse(sessionStorage.getItem('notifDismissed') || '[]').forEach(id => notifDismissed.add(id)); }catch(e){} }
+function saveNotifDismissed(){ try{ sessionStorage.setItem('notifDismissed', JSON.stringify(Array.from(notifDismissed))); }catch(e){} }
+function openWhatsNew(){
+  const list = $('#wnList');
+  if(list){
+    list.innerHTML = WHATS_NEW.map(w =>
+      '<div class="clay-well p-3"><div class="flex items-center justify-between gap-2"><b class="text-[13px]">' + esc(w.title)
+      + '</b><span class="hint font-mono">' + esc(w.ver) + '</span></div>'
+      + '<ul class="mt-1.5 list-disc pl-5 grid gap-1" style="color:var(--c-muted)">'
+      + w.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>'
+    ).join('');
+  }
+  const v = $('#wnVer'); if(v) v.textContent = 'Version ' + APP_VERSION + ' · released for the FY 2026 CSM season';
+  $('#whatsNewModal').classList.remove('hidden');
+  store.set('lastSeenVer', APP_VERSION);
+  renderNotif();
+}
+function closeWhatsNew(){
+  $('#whatsNewModal').classList.add('hidden');
+  store.set('lastSeenVer', APP_VERSION);
+  renderNotif();
+}
+function buildNotifications(){
+  const out = [];
+  if(updateAvailable) out.push({ id:'update', icon:'🔄', text:'A new portal version is available — refresh to update.', action:'refresh' });
+  if(store.get('lastSeenVer','') !== APP_VERSION) out.push({ id:'whatsnew', icon:'✨', text:'What’s new in v' + APP_VERSION + ' — open the changelog.', action:'whatsnew' });
+  if(cloudEnabled){
+    const q = cloudQueue().length;
+    if(q > 0) out.push({ id:'queue', icon:'⏳', text:q + ' response(s) waiting to upload to the cloud.', action:'sync' });
+    if(cloudReady && !/^[A-Za-z0-9_-]{8,}$/.test(getCloudAuthStatus())) out.push({ id:'auth', icon:'🔐', text:'Cloud sign-in needs attention (' + getCloudAuthStatus() + ') — enable the Anonymous provider.', action:'settings' });
+    if(!store.get('lastSync','')) out.push({ id:'syncready', icon:'☁️', text:'Cloud is configured but never synced — run Sync Now.', action:'settings' });
+  }
+  const days = Math.ceil((DEADLINE - new Date()) / 86400000);
+  if(days > 0 && days <= 14) out.push({ id:'deadline', icon:'⏰', text:days + ' day(s) left to consolidate and submit — deadline Dec 29, 2026.', action:'overview' });
+  const pending = services.filter(s => !(s.status && s.status.submitted)).length;
+  if(pending > 0) out.push({ id:'pending', icon:'📋', text:pending + ' of ' + services.length + ' services still need consolidation.', action:'consolidation' });
+  return out.filter(n => !notifDismissed.has(n.id));
+}
+function renderNotif(){
+  const items = buildNotifications();
+  const cnt = $('#notifCount');
+  if(cnt){ cnt.textContent = String(items.length); cnt.classList.toggle('hidden', items.length === 0); }
+  const list = $('#notifList');
+  if(list){
+    list.innerHTML = items.length
+      ? items.map(n => '<li><button type="button" class="w-full text-left clay-well p-2.5 flex items-start gap-2 hover:brightness-105" data-notifaction="' + n.action + '"><span>' + n.icon
+        + '</span><span class="flex-1 leading-snug">' + esc(n.text) + '</span><span class="hint flex-none">›</span></button></li>').join('')
+      : '<li class="hint text-center py-2">🎉 Nothing needs attention.</li>';
+  }
+}
+/* detects a freshly published index.html (same origin, no-store) and notifies once */
+function checkForUpdate(){
+  if(updateAvailable || typeof window.fetch !== 'function') return Promise.resolve(false);
+  try{
+    return window.fetch(location.pathname + '?vcheck=' + Date.now(), { cache:'no-store' })
+      .then(r => (r && r.ok ? r.text() : ''))
+      .then(txt => {
+        const m = /APP_VERSION\s*=\s*'([^']+)'/.exec(txt || '');
+        if(m && m[1] !== APP_VERSION){
+          updateAvailable = true;
+          if(!updateNotified){ updateNotified = true; showToast('🔄 New version available (v' + m[1] + ') — refresh to update'); }
+          renderNotif();
+          return true;
+        }
+        return false;
+      })
+      .catch(() => false);
+  }catch(e){ return Promise.resolve(false); }
 }
 async function syncCloudNow(manual){
   if(!cloudEnabled){
@@ -2058,6 +2199,8 @@ function setView(view, opts){
       autoSyncDone = true;
       setTimeout(() => { syncCloudNow(false); }, 500);
     }
+    // show What's New once per version
+    if(store.get('lastSeenVer','') !== APP_VERSION) setTimeout(openWhatsNew, 400);
   }
   if(!opts.keepScroll) window.scrollTo(0, 0);
 }
@@ -3528,6 +3671,36 @@ function wireEvents(){
   // tabs
   $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   $$('[data-jumpto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jumpto)));
+  /* notifications + what's new */
+  loadNotifDismissed();
+  $('#btnNotif').addEventListener('click', () => {
+    const p = $('#notifPanel');
+    const show = p.classList.contains('hidden');
+    renderNotif();
+    p.classList.toggle('hidden', !show);
+  });
+  $('#btnNotifClear').addEventListener('click', () => {
+    buildNotifications().forEach(n => notifDismissed.add(n.id));
+    saveNotifDismissed();
+    renderNotif();
+  });
+  $('#notifList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-notifaction]');
+    if(!btn) return;
+    const a = btn.dataset.notifaction;
+    $('#notifPanel').classList.add('hidden');
+    if(a === 'refresh') location.reload();
+    else if(a === 'whatsnew') openWhatsNew();
+    else if(a === 'sync') syncCloudNow(true);
+    else if(a === 'settings') switchTab('settings');
+    else if(a === 'overview' || a === 'consolidation') switchTab(a);
+  });
+  $('#btnWhatsNew').addEventListener('click', openWhatsNew);
+  $('#btnWhatsNewClose').addEventListener('click', closeWhatsNew);
+  $('#btnWhatsNewDone').addEventListener('click', closeWhatsNew);
+  /* update notification: first look after 12 s, then every 5 min */
+  setTimeout(checkForUpdate, 12000);
+  setInterval(checkForUpdate, 300000);
 
   // overview: search + delete
   $('#logSearch').addEventListener('input', renderLog);
