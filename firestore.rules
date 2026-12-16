@@ -46,8 +46,9 @@ rules_version = '2';
 //     them. Use Google sign-in for cloud sync.
 //   - The school path already includes the access key when the school uses
 //     one (schools/<schoolId>__<key>). Keep that link for new devices.
-//   - Respondents need no read access: services and branding come from the
-//     app or from the admin device.
+//   - Respondents can read only publicForms/<schoolPath> (branding and the
+//     service list for the shared form). They cannot read responses or the
+//     school document. Admin sync writes that public copy automatically.
 //   - No composite indexes are required.
 
 service cloud.firestore {
@@ -87,6 +88,12 @@ service cloud.firestore {
         && d.instance is string && d.instance.size() <= 128
         && d.pushedAt is number
         && d.sqd is list && d.sqd.size() <= 20;
+    }
+
+    // public copy of the form setup: branding + services, no admin data
+    match /publicForms/{formId} {
+      allow read: if true;
+      allow create, update, delete: if isListedAdmin(formId);
     }
 
     match /schools/{schoolId} {

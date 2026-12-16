@@ -2232,6 +2232,59 @@ async function pushMetaCore(){
   payload.services = svc;
   payload.servicesUpdatedAt = Date.now();
   await cSchool().set(payload, { merge: true });
+  // public copy for shared forms: branding + services only, readable by
+  // respondents (the school document itself stays admin-only)
+  try{
+    const e = Object.assign({}, entity);
+    if(e.logo && e.logo.length > 400000) delete e.logo;
+    delete e._updatedAt;
+    await cloudDb.collection('publicForms').doc(cloudSchoolPath()).set({
+      instance: INSTANCE,
+      entity: e,
+      services: svc.map(s => ({ code: s.code, title: s.title, category: s.category, custom: !!s.custom })),
+      updatedAt: Date.now()
+    });
+  }catch(e){ /* optional: needs the publicForms rule */ }
+}
+/* shared-form metadata: pull the school's configured branding and services
+   from the public copy so a fresh device never shows the sample defaults */
+let publicMetaLoaded = false;
+async function loadPublicMeta(){
+  if(!cloudEnabled || publicMetaLoaded) return false;
+  if(!(await initCloud())) return false;
+  publicMetaLoaded = true;
+  try{
+    const snap = await cloudDb.collection('publicForms').doc(cloudSchoolPath()).get();
+    if(!snap.exists) return false;
+    const d = snap.data() || {};
+    let changed = false;
+    if(d.entity && typeof d.entity === 'object' && typeof d.entity.name === 'string' && d.entity.name){
+      const next = Object.assign({}, entity);
+      ['name','address','line','schoolId','spac','email','division','logo'].forEach(k => {
+        if(typeof d.entity[k] === 'string') next[k] = d.entity[k];
+      });
+      entity = next;
+      store.set(K.entity, entity);
+      applyEntity();
+      changed = true;
+    }
+    if(Array.isArray(d.services) && d.services.length){
+      const merged = mergeServiceLists(services, d.services.map(s => ({
+        code: s.code, title: s.title || s.code, custom: !!s.custom,
+        category: s.category === 'External' ? 'External' : 'Internal', status: null
+      })));
+      if(JSON.stringify(merged) !== JSON.stringify(services)){
+        services = merged;
+        store.set(K.services, services);
+        changed = true;
+      }
+    }
+    if(changed){
+      if(publicPicker) publicPicker.refresh();
+      renderNotif();
+    }
+    return changed;
+  }catch(e){ return false; }
 }
 async function pushResponse(r){
   if(!cloudEnabled) return false;
@@ -3727,8 +3780,11 @@ function printReport(){
 function formShareUrl(){
   const key = store.get('cloudKey', '') || '';
   const base = location.origin + location.pathname;
-  if(key) return base + '?school=' + encodeURIComponent(INSTANCE) + '&key=' + encodeURIComponent(key) + '&mode=form';
-  return base + '?mode=form';
+  // always pin the instance so the respondent opens this school's folder,
+  // branding and service list (never the generic "local" sample data)
+  const school = '?school=' + encodeURIComponent(INSTANCE);
+  if(key) return base + school + '&key=' + encodeURIComponent(key) + '&mode=form';
+  return base + school + '&mode=form';
 }
 function openShareModal(){
   const url = formShareUrl();
@@ -4314,6 +4370,9 @@ function init(){
   $('#ftInstance').textContent = 'instance: ' + INSTANCE;
   if(SHARE_MODE) $('#btnAdminLogin').classList.add('hidden');
   if(cloudEnabled){
+    // public form (shared link): show the school's configured branding and
+    // services, not the built-in sample defaults
+    if(!isAuthed()) loadPublicMeta();
     // eager init: sign in anonymously at page open (public form included),
     // then flush any uploads that failed while offline
     setTimeout(() => {

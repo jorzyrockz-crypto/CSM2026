@@ -44,10 +44,10 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 
 ## 🔗 Form-only share link (safe to send to respondents)
 
-Because the admin credentials ship inside the page, shared links must never lead to the portal. Append **`?mode=form`** to any page URL (or use **Admin → Settings → 📋 Copy form link**, which also carries `?school=…&key=…` when a cloud key exists):
+Because the admin credentials ship inside the page, shared links must never lead to the portal. Append **`?mode=form`** to any page URL (or use **Admin → Settings → 📋 Copy form link**, which also carries `?school=…` and `?key=…` when a cloud key exists). On a shared form, branding and services come from the public copy `publicForms/<schoolPath>` in Firestore (written on admin sync, readable by respondents); deploy `firestore.rules` so this read works:
 
 ```
-https://<your-site>/index.html?mode=form                    ← local mode
+https://<your-site>/index.html?school=<code>&mode=form                    ← local mode
 https://<your-site>/index.html?school=<code>&key=<k>&mode=form  ← cloud-keyed school
 ```
 
