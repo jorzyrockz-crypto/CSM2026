@@ -303,6 +303,17 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
   .p-sig .name{ font-weight:700; border-top:1px solid #0f172a; padding-top:5px; }
   .p-foot{ margin-top:14px; font-size:9.5px; text-align:center; color:#475569; border-top:1px solid #cbd5e1; padding-top:7px; }
 }
+/* Official online consolidation report view */
+.rpt-sec-head{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--c-muted); padding-bottom:8px; border-bottom:1.5px dashed var(--c-line); }
+.rpt-pill{ display:inline-flex; align-items:center; margin-top:10px; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(37,99,235,.10); color:var(--c-primary); border:1.5px solid rgba(37,99,235,.20); }
+.rpt-grid{ display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+.rpt-field{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border:1.5px solid var(--c-line); border-radius:14px; background:rgba(255,255,255,.75); box-shadow:0 1px 2px rgba(15,23,42,.04); }
+.rpt-field .rf-label{ font-size:12.5px; line-height:1.3; color:var(--c-text); opacity:.85; }
+.rpt-field .rf-count{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800; font-size:15.5px; color:var(--c-text); flex:none; }
+.rpt-countbox{ min-width:132px; text-align:center; padding:12px 18px; border:1.5px solid var(--c-line); border-radius:14px; background:rgba(255,255,255,.9); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800; font-size:22px; }
+.rpt-q{ margin-top:16px; }
+.rpt-q:first-child{ margin-top:0; }
+.rpt-q-title{ font-size:13px; font-weight:700; color:var(--c-text); }
 </style>
 </head>
 <body data-view="public">
@@ -437,9 +448,9 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <p class="q-label mb-3">CC1. Do you know what a Citizen's Charter (CC) is, and did you see this office's CC? <span class="text-red-500">*</span></p>
           <div class="grid gap-2.5" role="radiogroup" aria-label="CC1">
             <button type="button" class="opt-row" data-set="cc1" data-val="1"><span class="opt-dot"></span>1. I know what a CC is and I saw this office's CC.</button>
-            <button type="button" class="opt-row" data-set="cc1" data-val="2"><span class="opt-dot"></span>2. I know what a CC is but I did NOT see this office's CC.</button>
+            <button type="button" class="opt-row" data-set="cc1" data-val="2"><span class="opt-dot"></span>2. I know what a CC is, but I did NOT see this office's CC.</button>
             <button type="button" class="opt-row" data-set="cc1" data-val="3"><span class="opt-dot"></span>3. I learned of the CC only when I saw this office's CC.</button>
-            <button type="button" class="opt-row" data-set="cc1" data-val="4"><span class="opt-dot"></span>4. I do not know what a CC is and I did not see one in this office. <span class="hint ml-1">(Auto 'N/A' on CC2 &amp; CC3)</span></button>
+            <button type="button" class="opt-row" data-set="cc1" data-val="4"><span class="opt-dot"></span>4. I still don't know what a CC is. <span class="hint ml-1">(Auto 'N/A' on CC2 &amp; CC3)</span></button>
           </div>
         </div>
 
@@ -711,7 +722,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
     <div id="tab-consolidation" class="tab-pane hidden">
       <div class="clay-card p-5 sm:p-6 mb-5">
         <h3 class="section-title">🧮 Per-Service Consolidation Sheet</h3>
-        <p class="hint mt-1.5">Pick a declared service to generate its frequency tally — ready for encoding into the online Consolidation Form.</p>
+        <p class="hint mt-1.5">Pick a declared service to generate its official-style report — the same sections, in the same order, as the online Consolidation Form.</p>
         <div class="mt-4 max-w-2xl" id="adminPicker"></div>
         <div id="consMeta" class="flex flex-wrap items-center gap-2.5 mt-4"></div>
       </div>
@@ -719,51 +730,65 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
       <div id="validationBanner" class="mb-5"></div>
 
       <div id="consBody" class="hidden">
-        <!-- Client Type + Sex -->
-        <div class="grid md:grid-cols-2 gap-5 mb-5">
-          <div class="clay-card p-5">
-            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">Client Type — Frequency Tally</h4>
-            <div class="tbl-scroll"><table class="tbl" id="tallyClientType"></table></div>
+        <!-- official-style school info bar -->
+        <div id="consHeaderBar" class="clay-card p-4 sm:p-5 mb-5" style="border-left:4px solid var(--c-primary);"></div>
+
+        <!-- total transactions -->
+        <div class="clay-card p-5 mb-5 flex items-center justify-between gap-4 flex-wrap">
+          <div class="min-w-0">
+            <div class="font-display font-extrabold text-sm uppercase tracking-wide" style="color:var(--c-muted)">Total Transactions for this service <span class="text-red-500">*</span></div>
+            <p class="hint mt-1.5">0 or blank means no transactions. A survey count of 0 is allowed.</p>
           </div>
-          <div class="clay-card p-5">
-            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">Sex — Frequency Tally</h4>
-            <div class="tbl-scroll"><table class="tbl" id="tallySex"></table></div>
-          </div>
+          <div id="rptTotal" class="rpt-countbox">0</div>
         </div>
-        <!-- CC1-3 -->
-        <div class="grid md:grid-cols-3 gap-5 mb-5">
-          <div class="clay-card p-5">
-            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">CC1 — Tally</h4>
-            <div class="tbl-scroll"><table class="tbl" id="tallyCC1"></table></div>
-          </div>
-          <div class="clay-card p-5">
-            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">CC2 — Tally</h4>
-            <div class="tbl-scroll"><table class="tbl" id="tallyCC2"></table></div>
-          </div>
-          <div class="clay-card p-5">
-            <h4 class="font-display font-extrabold text-sm mb-3 uppercase tracking-wide" style="color:var(--c-muted)">CC3 — Tally</h4>
-            <div class="tbl-scroll"><table class="tbl" id="tallyCC3"></table></div>
-          </div>
-        </div>
-        <!-- SQD matrix -->
+
+        <!-- CLIENT TYPE -->
         <div class="clay-card p-5 mb-5">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <h4 class="font-display font-extrabold text-sm uppercase tracking-wide" style="color:var(--c-muted)">SQD 0–8 — Frequency Tally &amp; Score</h4>
-            <span class="legend-chip">Score % = ((SA + A) ÷ (Sum − N/A)) × 100</span>
-          </div>
-          <div class="tbl-scroll scroll-thin mt-3">
-            <table class="tbl" id="tallySQD">
-              <thead><tr>
-                <th>Statement</th><th class="text-right">SA</th><th class="text-right">A</th><th class="text-right">NAD</th><th class="text-right">D</th><th class="text-right">SD</th><th class="text-right">N/A</th><th class="text-right">Sum</th><th class="text-right">Score %</th>
-              </tr></thead>
-              <tbody id="tallySQDBody"></tbody>
-            </table>
+          <div class="rpt-sec-head">Client Type · 0 or more, but not more than total transactions</div>
+          <span class="rpt-pill" id="rptClientTypeTotal">Total 0</span>
+          <div class="rpt-grid mt-3" id="rptClientType"></div>
+        </div>
+
+        <!-- SEX -->
+        <div class="clay-card p-5 mb-5">
+          <div class="rpt-sec-head">Sex</div>
+          <span class="rpt-pill" id="rptSexTotal">Total 0 must equal total surveys</span>
+          <div class="rpt-grid mt-3" id="rptSex"></div>
+        </div>
+
+        <!-- AGE GROUP -->
+        <div class="clay-card p-5 mb-5">
+          <div class="rpt-sec-head">Age Group</div>
+          <span class="rpt-pill" id="rptAgeTotal">Total 0 must equal total surveys</span>
+          <div class="rpt-grid mt-3" id="rptAge"></div>
+        </div>
+
+        <!-- CITIZEN'S CHARTER FEEDBACK -->
+        <div class="clay-card p-5 mb-5">
+          <div class="rpt-sec-head">Citizen's Charter Feedback</div>
+          <span class="rpt-pill" id="rptCCSectionTotal">Total per section 0</span>
+          <div class="mt-4" id="rptCC"></div>
+        </div>
+
+        <!-- SERVICE QUALITY -->
+        <div class="clay-card p-5 mb-5">
+          <div class="rpt-sec-head">Service Quality · Each total = total surveys</div>
+          <div class="mt-4" id="rptSQD"></div>
+        </div>
+
+        <!-- OVERALL ANALYSIS -->
+        <div class="clay-card p-5 mb-5">
+          <div class="rpt-sec-head">Overall Analysis · Required</div>
+          <textarea id="rptAnalysis" class="clay-input mt-3 w-full" rows="4" placeholder="Brief analysis — required for every submission, including 0 transactions / 0 surveys"></textarea>
+          <div class="flex flex-wrap gap-3 mt-3">
+            <button type="button" id="btnCopyAnalysis" class="clay-btn clay-btn-ghost">📋 Copy analysis</button>
           </div>
         </div>
+
         <!-- actions -->
         <div class="clay-card p-5">
           <div class="flex flex-wrap gap-3">
-            <button id="btnCopyTally" class="clay-btn clay-btn-ghost">📋 Copy Tally to Clipboard</button>
+            <button id="btnCopyTally" class="clay-btn clay-btn-ghost">📋 Copy report to Clipboard</button>
             <button id="btnMarkSubmitted" class="clay-btn clay-btn-primary">🚀 Mark Service as Submitted</button>
           </div>
           <div id="submitMeta" class="mt-4 hidden"></div>
@@ -772,7 +797,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
 
       <div id="consPlaceholder" class="clay-card p-8 text-center hidden">
         <div class="text-4xl mb-2">🧮</div>
-        <p class="font-bold" style="color:var(--c-muted)">Select a declared service above to build its consolidation tally.</p>
+        <p class="font-bold" style="color:var(--c-muted)">Select a declared service above to build its official report.</p>
       </div>
     </div>
 
@@ -979,6 +1004,7 @@ service cloud.firestore {
               <div><label class="q-label block mb-1.5" for="entSchoolId">School ID / Office Code</label><input id="entSchoolId" class="clay-input"/></div>
               <div><label class="q-label block mb-1.5" for="entSpac">SPAC / Focal Person</label><input id="entSpac" class="clay-input"/></div>
             </div>
+            <div><label class="q-label block mb-1.5" for="entDivision">Schools Division</label><input id="entDivision" class="clay-input" placeholder="e.g. Aklan"/></div>
             <div>
               <label class="q-label block mb-1.5" for="entEmail">Official DepEd Email</label>
               <input id="entEmail" class="clay-input" type="email" placeholder="name@deped.gov.ph"/>
@@ -1162,9 +1188,14 @@ service cloud.firestore {
 /* ---------------- Constants ---------------- */
 const PSA_NO = 'ARTA-2242-3';
 const DEADLINE = new Date('2026-12-29T23:59:59');
-const APP_VERSION = '2026.12.16c';
+const APP_VERSION = '2026.12.16d';
 function getAppVersion(){ return APP_VERSION; }
 const WHATS_NEW = [
+  { ver:'2026.12.16d', title:'Official consolidation report view', items:[
+    '🧾 Consolidation now mirrors the online report section-for-section: school info bar, Total Transactions, Client Type, Sex, Age Group, Citizen\'s Charter Feedback, SQD0–8',
+    '📝 Draft Overall Analysis generated per service — edit it, copy, then encode',
+    '🗂️ New Schools Division field in Settings — shown in the report header'
+  ]},
   { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
     '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
     '🔎 Respondents pick from the real transaction names (e.g. "Enrollment – Walk-in", "Issuance of School Form 9")',
@@ -1274,12 +1305,12 @@ function setInstance(slug){
 const SQD_STATEMENTS = [
   'I am satisfied with the service that I availed.',
   'I spent a reasonable amount of time for my transaction.',
-  "The office followed the transaction's requirements and steps based on the information provided.",
+  "The office followed the transaction requirements and steps based on the information provided.",
   'The steps (including payment) I needed to do for my transaction were easy and simple.',
   'I easily found information about my transaction from the office or its website.',
   'I paid a reasonable amount of fees for my transaction.',
   'I feel the office was fair to everyone, or "walang palakasan", during my transaction.',
-  'I was treated courteously by the staff, and (if asked for help) the staff was helpful.',
+  'I was treated courteously by the staff. (If asked for help) The staff was helpful.',
   'I got what I needed from the government office, or (if denied) denial of request was sufficiently explained to me.'
 ];
 const SCALE = [
@@ -1290,11 +1321,13 @@ const SCALE = [
   { v:1, e:'😞', l:'Strongly Disagree', s:'SD' },
   { v:0, e:'➖', l:'N/A', s:'N/A' }
 ];
+/* Official CSM domain titles shown on the online consolidation report (SQD0–8) */
+const SQD_DOMAINS = ['Overall Satisfaction','Responsiveness','Reliability','Access and Facilities','Communication','Costs','Integrity','Assurance','Outcome'];
 const CC1_OPTS = [
   "I know what a CC is and I saw this office's CC.",
-  "I know what a CC is but I did NOT see this office's CC.",
+  "I know what a CC is, but I did NOT see this office's CC.",
   'I learned of the CC only when I saw this office\'s CC.',
-  'I do not know what a CC is and I did not see one in this office.'
+  "I still don't know what a CC is."
 ];
 const CC2_OPTS = ['Easy to see','Somewhat easy to see','Difficult to see','Not visible at all','N/A (Not Applicable)'];
 const CC3_OPTS = ['Helped very much','Somewhat helped','Did not help','N/A (Not Applicable)'];
@@ -2755,7 +2788,7 @@ function initPublicForm(){
 /* ---------------- Tabs ---------------- */
 const TAB_HINTS = {
   overview: '📊 At a glance: deadline countdown, scores vs the 80% benchmark, charts, and every response received.',
-  consolidation: '🧮 Pick a service → review its frequency tally → validate Σ = N → copy the tally or mark the service submitted from your @deped.gov.ph account.',
+  consolidation: '🧮 Pick a service → review the official-style report (same sections as the online form) → validate Σ = N → copy the report or mark the service submitted from your @deped.gov.ph account.',
   tracker: '📋 All 24 services in one table — see what is consolidated, what is pending, and rename services if needed.',
   exports: '🖨️ Download the 2 CSVs, print the official report with signatures, or follow the step-by-step consolidation guide.',
   settings: '⚙️ Branding, themes, credentials, multi-school folders, accounts, and ☁️ cloud sync — owner only.'
@@ -2964,14 +2997,42 @@ function renderLog(){
 }
 
 /* ---------------- Tab 2: Consolidation ---------------- */
-function fillTallyTable(el, rows, n){
-  const sum = rows.reduce((acc, r) => acc + r[1], 0);
-  el.innerHTML =
-    '<thead><tr><th>Option</th><th class="text-right">Frequency</th></tr></thead><tbody>' +
-    rows.map(([label, c]) => `<tr><td class="text-[13px]">${esc(label)}</td><td class="num">${c}</td></tr>`).join('') +
-    `<tr class="hl"><td class="font-extrabold">Sum (Σ)</td><td class="num font-extrabold">${sum}</td></tr>` +
-    `<tr class="hl"><td class="font-extrabold">Total clients (N)</td><td class="num font-extrabold">${n}</td></tr>` +
-    '</tbody>';
+/* Official-report tallies shared by the report view and the copy text */
+function ageTally(list){
+  const buckets = { '≤19':0, '20–34':0, '35–49':0, '50–64':0, '65+':0 };
+  let dns = 0;
+  list.forEach(r => {
+    const raw = r.age, a = Number(raw);
+    if(raw === '' || raw == null || !isFinite(a) || a < 0){ dns++; return; }
+    if(a <= 19) buckets['≤19']++;
+    else if(a <= 34) buckets['20–34']++;
+    else if(a <= 49) buckets['35–49']++;
+    else if(a <= 64) buckets['50–64']++;
+    else buckets['65+']++;
+  });
+  return { buckets, dns };
+}
+function clientTypeTally(list){
+  const cnt = v => list.filter(r => String(r.clientType) === String(v)).length;
+  const cit = cnt('Citizen'), gov = cnt('Government'), biz = cnt('Business');
+  return { cit, gov, biz, dns: list.length - cit - gov - biz };
+}
+function sexTally(list){
+  const f = list.filter(r => String(r.sex) === 'Female').length;
+  const m = list.filter(r => String(r.sex) === 'Male').length;
+  return { f, m, dns: list.length - f - m };
+}
+function buildAnalysisText(list, svc, n){
+  if(!n) return '';
+  const ov = overallStat(list, 1, 8);
+  const adj = adjectival(ov.score);
+  const saw = list.filter(r => String(r.cc1) === '1').length;
+  const sug = list.filter(r => r.suggestion && String(r.suggestion).trim()).length;
+  const sx = sexTally(list);
+  return `Of the ${n} client(s) surveyed for "${svc.title}" (${svc.category}, ${svc.code}), the overall Service Quality score (SQD 1–8) is ${ov.score.toFixed(1)}% — ${adj.label} (benchmark ≥ 80%). ` +
+    `${saw} of ${n} (${n ? (saw / n * 100).toFixed(0) : 0}%) know what a Citizen's Charter is and saw this office's CC. ` +
+    `Respondents were ${sx.f} female and ${sx.m} male. ${sug} client(s) submitted written suggestions. ` +
+    `All ${n} record(s) passed the Σ = N consistency check. — edit this draft before encoding.`;
 }
 function renderConsolidation(){
   const code = adminServiceCode;
@@ -3019,25 +3080,75 @@ function renderConsolidation(){
     </div>`;
   }
 
-  // tally tables
-  fillTallyTable($('#tallyClientType'), CLIENT_TYPES.map(t => [t, list.filter(r => r.clientType === t).length]), n);
-  fillTallyTable($('#tallySex'), SEXES.map(s => [s, list.filter(r => r.sex === s).length]), n);
-  fillTallyTable($('#tallyCC1'), CC1_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc1 === i+1).length]), n);
-  fillTallyTable($('#tallyCC2'), CC2_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc2 === i+1).length]), n);
-  fillTallyTable($('#tallyCC3'), CC3_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc3 === i+1).length]), n);
+  // official report view — school info bar (mirrors the online form header)
+  const spac = String(entity.spac || '').trim();
+  const spComma = spac.indexOf(',');
+  const spacName = spComma > -1 ? spac.slice(0, spComma).trim() : spac;
+  const spacPos = spComma > -1 ? spac.slice(spComma + 1).trim() : '—';
+  const cell = (label, val) => `<span class="whitespace-nowrap"><span style="color:var(--c-muted)">${label}</span> <b>${esc(val || '—')}</b></span>`;
+  $('#consHeaderBar').innerHTML = `
+    <div class="flex flex-wrap gap-x-6 gap-y-1.5 text-[13.5px]">
+      ${cell('School', entity.name)}${cell('School ID', entity.schoolId)}${cell('Division', entity.division)}${cell('Region', entity.line)}
+    </div>
+    <div class="flex flex-wrap gap-x-6 gap-y-1.5 text-[13.5px] mt-2">
+      ${cell('Name', spacName)}${cell('Position', spacPos)}
+    </div>`;
 
-  // SQD tally
-  $('#tallySQDBody').innerHTML = SQD_STATEMENTS.map((stmt, i) => {
-    const st2 = dimStat(list, i);
-    const c = st2.c;
-    return `<tr>
-      <td class="text-[12.5px]"><span class="sqd-tag mr-1.5" style="min-width:44px">SQD ${i}</span>${esc(stmt)}</td>
-      <td class="num">${c[5]}</td><td class="num">${c[4]}</td><td class="num">${c[3]}</td>
-      <td class="num">${c[2]}</td><td class="num">${c[1]}</td><td class="num">${c[0]}</td>
-      <td class="num font-extrabold">${st2.n}</td>
-      <td class="num font-extrabold" style="color:${st2.score >= 80 ? '#047857' : (st2.score >= 60 ? '#b45309' : '#b91c1c')}">${st2.score.toFixed(1)}%</td>
-    </tr>`;
+  $('#rptTotal').textContent = n;
+
+  // field box — mirrors an input on the online form (label left, count right)
+  const box = (label, c) => `<div class="rpt-field" data-label="${esc(label)}"><span class="rf-label">${esc(label)}</span><b class="rf-count">${c}</b></div>`;
+
+  // CLIENT TYPE — official order; Did Not Specify absorbs anything outside the three
+  const ct = clientTypeTally(list);
+  const ctSum = ct.cit + ct.gov + ct.biz + ct.dns;
+  $('#rptClientType').innerHTML = [box('Citizen', ct.cit), box('Government', ct.gov), box('Business', ct.biz), box('Did Not Specify', ct.dns)].join('');
+  $('#rptClientTypeTotal').textContent = 'Total ' + ctSum;
+
+  // SEX — official order
+  const sx = sexTally(list);
+  const sxSum = sx.f + sx.m + sx.dns;
+  $('#rptSex').innerHTML = [box('Female', sx.f), box('Male', sx.m), box('Did Not Specify', sx.dns)].join('');
+  $('#rptSexTotal').textContent = 'Total ' + sxSum + ' must equal total surveys';
+
+  // AGE GROUP — official buckets
+  const at = ageTally(list);
+  const ageSum = Object.values(at.buckets).reduce((a, b) => a + b, 0) + at.dns;
+  $('#rptAge').innerHTML = Object.keys(at.buckets).map(b => box(b, at.buckets[b])).join('') + box('Did Not Specify', at.dns);
+  $('#rptAgeTotal').textContent = 'Total ' + ageSum + ' must equal total surveys';
+
+  // CITIZEN'S CHARTER FEEDBACK — official section titles + option wording
+  const cnt = (getter, val) => list.filter(r => String(getter(r)) === String(val)).length;
+  const ccBlock = (title, opts, key) => {
+    const counts = opts.map((_, i) => cnt(r => r[key], i + 1));
+    const sum = counts.reduce((a, c) => a + c, 0);
+    const rows = opts.map((o, i) => box(`${i + 1}. ${String(o).replace(' (Not Applicable)', '')}`, counts[i])).join('');
+    return `<div class="rpt-q">
+      <div class="flex items-center gap-3 flex-wrap"><span class="rpt-q-title">${title}</span><span class="rpt-pill" style="margin-top:0">Total ${sum}</span></div>
+      <div class="rpt-grid mt-2.5">${rows}</div>
+    </div>`;
+  };
+  $('#rptCC').innerHTML =
+    ccBlock("CC1: Awareness of Citizen's Charter *", CC1_OPTS, 'cc1') +
+    ccBlock("CC2: Visibility of Citizen's Charter *", CC2_OPTS, 'cc2') +
+    ccBlock("CC3: Helpfulness of Citizen's Charter *", CC3_OPTS, 'cc3');
+  $('#rptCCSectionTotal').textContent = 'Total per section ' + n;
+
+  // SERVICE QUALITY — SQD0–8 with official domain titles and option labels
+  const SQD_OFF = [['Strongly Disagree', 1], ['Disagree', 2], ['Neutral', 3], ['Agree', 4], ['Strongly Agree', 5], ['N/A', 0]];
+  $('#rptSQD').innerHTML = SQD_STATEMENTS.map((stmt, i) => {
+    const c = dimStat(list, i).c;
+    const sum = SQD_OFF.reduce((a, [, v]) => a + c[v], 0);
+    const rows = SQD_OFF.map(([l, v]) => box(l, c[v])).join('');
+    return `<div class="rpt-q">
+      <div class="flex items-center gap-3 flex-wrap"><span class="rpt-q-title">SQD${i} – ${SQD_DOMAINS[i]}. ${esc(stmt)}</span><span class="rpt-pill" style="margin-top:0">Total ${sum}</span></div>
+      <div class="rpt-grid mt-2.5">${rows}</div>
+    </div>`;
   }).join('');
+
+  // OVERALL ANALYSIS — editable draft for encoding
+  const ta = $('#rptAnalysis');
+  if(ta) ta.value = buildAnalysisText(list, svc, n);
 
   // submission meta
   const meta = $('#submitMeta');
@@ -3064,6 +3175,9 @@ function buildTallyText(){
   lines.push('DEPED FY 2026 ARTA CSM — PER-SERVICE CONSOLIDATION TALLY');
   lines.push('PSA Approval No.: ' + PSA_NO);
   lines.push('School/Office: ' + entity.name);
+  lines.push('School ID: ' + (entity.schoolId || '—') + ' | Division: ' + (entity.division || '—') + ' | Region: ' + (entity.line || '—'));
+  const spacT = String(entity.spac || '').trim(), spT = spacT.indexOf(',');
+  lines.push('Name: ' + (spT > -1 ? spacT.slice(0, spT).trim() : (spacT || '—')) + ' | Position: ' + (spT > -1 ? spacT.slice(spT + 1).trim() : '—'));
   lines.push('Service: ' + svc.code + ' — ' + svc.title);
   lines.push('N (total surveyed clients): ' + n);
   lines.push('Validation: ' + (v.ok ? 'VALID (Σ = N)' : 'MISMATCH — ' + v.fails.join('; ')));
@@ -3074,15 +3188,20 @@ function buildTallyText(){
     lines.push('  Sum: ' + rows.reduce((a, r) => a + r[1], 0));
     lines.push('');
   };
-  block('CLIENT TYPE', CLIENT_TYPES.map(t => [t, list.filter(r => r.clientType === t).length]));
-  block('SEX', SEXES.map(s => [s, list.filter(r => r.sex === s).length]));
-  block('CC1', CC1_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc1 === i+1).length]));
-  block('CC2', CC2_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc2 === i+1).length]));
-  block('CC3', CC3_OPTS.map((o, i) => [`${i+1}. ${o}`, list.filter(r => r.cc3 === i+1).length]));
-  lines.push('SQD 0–8 (SA / A / NAD / D / SD / N/A / Sum / Score %)');
+  const ctT = clientTypeTally(list);
+  block('CLIENT TYPE (0 or more, but not more than total transactions)', [['Citizen', ctT.cit], ['Government', ctT.gov], ['Business', ctT.biz], ['Did Not Specify', ctT.dns]]);
+  const sxT = sexTally(list);
+  block('SEX (must equal total surveys)', [['Female', sxT.f], ['Male', sxT.m], ['Did Not Specify', sxT.dns]]);
+  const atT = ageTally(list);
+  block('AGE GROUP (must equal total surveys)', Object.entries(atT.buckets).concat([['Did Not Specify', atT.dns]]));
+  const cntT = (key, i) => list.filter(r => String(r[key]) === String(i + 1)).length;
+  block("CC1: Awareness of Citizen's Charter", CC1_OPTS.map((o, i) => [`${i+1}. ${o}`, cntT('cc1', i)]));
+  block("CC2: Visibility of Citizen's Charter", CC2_OPTS.map((o, i) => [`${i+1}. ${o}`, cntT('cc2', i)]));
+  block("CC3: Helpfulness of Citizen's Charter", CC3_OPTS.map((o, i) => [`${i+1}. ${o}`, cntT('cc3', i)]));
+  lines.push('SERVICE QUALITY (each total = total surveys)');
   SQD_STATEMENTS.forEach((stmt, i) => {
     const st = dimStat(list, i), c = st.c;
-    lines.push(`  SQD ${i} | SA ${c[5]} | A ${c[4]} | NAD ${c[3]} | D ${c[2]} | SD ${c[1]} | N/A ${c[0]} | Sum ${st.n} | ${st.score.toFixed(1)}%  — ${stmt}`);
+    lines.push(`  SQD${i} – ${SQD_DOMAINS[i]} | SD ${c[1]} | D ${c[2]} | Neutral ${c[3]} | A ${c[4]} | SA ${c[5]} | N/A ${c[0]} | Total ${st.n} | ${st.score.toFixed(1)}%  — ${stmt}`);
   });
   const ov = overallStat(list, 1, 8);
   lines.push('');
@@ -3378,7 +3497,7 @@ function renderAccounts(){
 }
 function bindSettings(){
   // entity inputs (live)
-  const map = { entName:'name', entAddress:'address', entLine:'line', entSchoolId:'schoolId', entSpac:'spac', entEmail:'email' };
+  const map = { entName:'name', entAddress:'address', entLine:'line', entSchoolId:'schoolId', entSpac:'spac', entEmail:'email', entDivision:'division' };
   Object.keys(map).forEach(id => {
     const el = $('#' + id);
     el.value = entity[map[id]] || '';
@@ -3710,7 +3829,7 @@ function showImportConfirm(data){
   $('#impCancel').addEventListener('click', () => box.classList.add('hidden'));
 }
 function syncEntityFields(){
-  const map = { entName:'name', entAddress:'address', entLine:'line', entSchoolId:'schoolId', entSpac:'spac', entEmail:'email' };
+  const map = { entName:'name', entAddress:'address', entLine:'line', entSchoolId:'schoolId', entSpac:'spac', entEmail:'email', entDivision:'division' };
   Object.keys(map).forEach(id => { const el = $('#' + id); if(el) el.value = entity[map[id]] || ''; });
 }
 
@@ -3807,6 +3926,13 @@ function wireEvents(){
   // consolidation actions
   $('#btnCopyTally').addEventListener('click', copyTally);
   $('#btnMarkSubmitted').addEventListener('click', markSubmitted);
+  $('#btnCopyAnalysis').addEventListener('click', async () => {
+    const ta = $('#rptAnalysis');
+    const text = ta ? ta.value.trim() : '';
+    if(!text){ showToast('Select a service first — no analysis to copy.'); return; }
+    try{ await navigator.clipboard.writeText(text); showToast('📝 Analysis copied to clipboard'); }
+    catch(e){ if(ta) ta.select(); showToast('⚠ Copy failed — select the text and copy manually.'); }
+  });
 
   // tracker actions (delegated)
   $('#trackerBody').addEventListener('click', e => {

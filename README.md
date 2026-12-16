@@ -83,6 +83,10 @@ Notes:
 - Fresh instances are seeded with 32 demo records — run **Clear All Responses** before real encoding.
 - Admin credentials are per-instance and per-browser (sessionStorage), so they are not included in JSON backups.
 
+## 🧾 Official consolidation report view
+
+Tab 2 (Consolidation) mirrors the online Consolidation Form **section-for-section** so encoding is a straight transcription: school info bar (School · School ID · Division · Region · Name · Position), **Total Transactions**, **Client Type** (incl. Did Not Specify), **Sex**, **Age Group** (official buckets), **Citizen's Charter Feedback** (CC1–3 with official wording), **Service Quality** (SQD0–8 with official domain titles and SD→D→Neutral→A→SA→N/A options), and an editable **Overall Analysis** draft generated per service. Set **Division** under Admin → Settings → 🏫 School / Entity Personalization. Use **📋 Copy report** / **📋 Copy analysis**, then **🚀 Mark Service as Submitted** — the Σ = N validation banner still guards every section.
+
 ## Test suites
 
-Regression tests (jsdom) live outside the repo and cover the public form, admin engine, and instance isolation — 162 automated checks in total.
+Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, and instance isolation — 376 automated checks in total.
