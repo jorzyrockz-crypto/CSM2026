@@ -18,6 +18,14 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 - **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
 - **Rules:** require `request.auth != null` (anonymous sign-in counts); per-school isolation comes from keyed paths. The canonical rules live in [`firestore.rules`](firestore.rules) (with the lockout-safe rollout order in its header) — deploy with `firebase deploy --only firestore:rules` (`firebase.json` + `.firebaserc` included, project `csm2026-f45ee`) or paste the file into Console → Firestore → Rules. Publish only **after** the app update reaches devices — confirmed by the Test button showing an anonymous UID. Firebase Auth (email/password) remains the upgrade path for per-person identities.
 
+## 📲 PWA (installable & offline)
+
+- **`manifest.webmanifest`** — installable on Android/iOS/Windows ("Add to Home Screen" / "Install app"), standalone display, theme color `#2563eb`.
+- **Icons** — generated from the in-app crest: `icon-192/512.png` (any), `maskable-512.png` (safe-zone), `apple-touch-icon.png`.
+- **`sw.js`** — versioned app-shell cache (`csm-pwa-v1`) with network-first navigations, cache-first statics, offline fallback to the cached shell, cache-first Firebase SDK (gstatic) so cloud init works after first load, and `?vcheck=` always bypasses the cache so update detection stays accurate. Old caches are purged on activate.
+- **Registration** — automatic ~1.2 s after load on secure contexts (GitHub Pages ✓, localhost ✓).
+- **Offline behavior** — the shell loads from cache; all data lives in localStorage (and Firestore when cloud sync is on), so encoding and the dashboard keep working with no connection; queued responses upload when back online.
+
 ## ✨ Logo, What's New & notifications
 
 - **Logo system** — school crest everywhere by default (public header, admin, login modal, What's New, print report, browser favicon); upload a custom logo in Settings → Branding (broken uploads fall back to the crest).

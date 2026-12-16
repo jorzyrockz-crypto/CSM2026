@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>DepEd FY 2026 ARTA CSM Portal &amp; Consolidation Dashboard</title>
 <meta name="description" content="Department of Education FY 2026 Anti-Red Tape Authority Client Satisfaction Measurement Portal and Admin Consolidation Dashboard (PSA Approval No. ARTA-2242-3)."/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="theme-color" content="#2563eb"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="CSM Portal"/>
+<link rel="icon" href="icon-192.png"/>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{fontFamily:{display:['"Plus Jakarta Sans"','Inter','sans-serif'],sans:['Inter','system-ui','sans-serif']}}}};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -1119,9 +1126,14 @@ service cloud.firestore {
 /* ---------------- Constants ---------------- */
 const PSA_NO = 'ARTA-2242-3';
 const DEADLINE = new Date('2026-12-29T23:59:59');
-const APP_VERSION = '2026.12.16';
+const APP_VERSION = '2026.12.16b';
 function getAppVersion(){ return APP_VERSION; }
 const WHATS_NEW = [
+  { ver:'2026.12.16b', title:'Installable PWA — offline ready', items:[
+    '📲 Install to your home screen (Android, iOS, Windows) with the portal icon',
+    '📴 Works offline — the app shell is cached by a service worker; your data stays in localStorage',
+    '🔄 Updates stay reliable: new versions are detected and announced automatically'
+  ]},
   { ver:'2026.12.16', title:'Per-service results · School-wide focus', items:[
     '🎯 Results by Service table on Overview — overall + every declared service with N, Score % and rating',
     '🏫 School-wide framing throughout: new default branding and wording',
@@ -3701,6 +3713,12 @@ function wireEvents(){
   /* update notification: first look after 12 s, then every 5 min */
   setTimeout(checkForUpdate, 12000);
   setInterval(checkForUpdate, 300000);
+  /* PWA: register the service worker (secure contexts + localhost only) */
+  try{
+    if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+      setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 1200);
+    }
+  }catch(e){}
 
   // overview: search + delete
   $('#logSearch').addEventListener('input', renderLog);
