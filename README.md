@@ -48,11 +48,11 @@ Schools on **different computers never share data** (localStorage never syncs), 
 | **1. Instance codes (built-in)** | Same file for everyone; pin a school with `index.html?school=<code>` (e.g. `?school=114601`) or switch in **Admin → Settings → Data Isolation** | Key-level namespace on any browser |
 | **2. One host per school** | Deploy the same `index.html` to a separate Vercel project/subdomain per school (e.g. `aklan-es.vercel.app`) | Full origin separation — strongest |
 | **3. Backups** | Settings → Dataset → **Export/Import Backup (.json)** — import offers *Replace* or *Merge (dedupe by Control No.)*, applied only to the active instance | Moving data between devices without mixing |
-| **4. Central collection** | localStorage never aggregates across machines: use **Tab 4 CSV exports** (one consolidated file per declared service) for division submission | Server-side by design |
+| **4. Central collection** | localStorage never aggregates across machines: use **Tab 4 CSV exports** (one consolidated file per declared service) for your consolidated submission | Server-side by design |
 
 Notes:
 
-- A `?school=` link always pins that instance (safe for division-wide bookmarks); in-app switches clear the parameter so the stored choice wins.
+- A `?school=` link always pins that instance (safe for school-wide bookmarks); in-app switches clear the parameter so the stored choice wins. This app is **school-wide** by design — one deployment serves one school's encoding, consolidation, and submission.
 - Legacy flat keys (`csm26_responses`, …) from earlier versions are migrated automatically into the active instance on first load.
 - Fresh instances are seeded with 32 demo records — run **Clear All Responses** before real encoding.
 - Admin credentials are per-instance and per-browser (sessionStorage), so they are not included in JSON backups.
