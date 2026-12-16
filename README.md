@@ -6,6 +6,14 @@ DepEd FY 2026 ARTA Client Satisfaction Measurement (CSM) Portal & Admin Consolid
 
 ---
 
+## Accounts & access control
+
+- **Owner account** (bootstrapped as `admin` / `deped2026`): full access — all tabs, instance switching, data import/seeding, credentials, and account management (**Admin → Settings → 👥 Accounts & Access**).
+- **School accounts** (created by the owner): after login they are **pinned to their assigned instance** — they only ever see *their own* public form and dashboard. Owner-only tools are hidden *and* guarded in code: school accounts **cannot import backups, cannot seed sample records, cannot switch instances**, and an active session ignores `?school=` URL pinning so they can never be bounced into another school's data. They can still export/clear **their own** data.
+- **Provisioning links** (accounts are stored per browser, so send these to each device):
+  `index.html?school=<code>&provision=<user>:<password>:<code>` — opens the site, creates the account on that device, and pops the login box with the username prefilled.
+- Passwords are stored as a lightweight hash. This is client-side **access organization**, not server-grade authentication — anyone with full devtools access to their own machine controls their own browser's storage (which only ever contains *their own* instance's data). For hard multi-user guarantees you need a server backend.
+
 ## Multi-school deployment & data isolation
 
 The portal stores everything in browser `localStorage`. That storage is scoped **per browser + per origin** (and one shared bucket per machine for `file://` pages), so by default two schools using the same browser would share one key space. The app therefore **namespaces every dataset under a school instance code**:

@@ -759,8 +759,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
     <div id="tab-settings" class="tab-pane hidden">
       <div class="grid lg:grid-cols-2 gap-5">
 
-        <!-- multi-school data isolation -->
-        <div class="clay-card p-5 sm:p-6 lg:col-span-2" id="isolationCard">
+        <!-- multi-school data isolation (owner only) -->
+        <div class="clay-card p-5 sm:p-6 lg:col-span-2 owner-only" id="isolationCard">
           <div class="flex flex-wrap items-center gap-3 justify-between">
             <h3 class="section-title">🛡️ Data Isolation for Multi-School Use</h3>
             <span class="badge badge-info" id="instBadge">instance: local</span>
@@ -783,6 +783,38 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
             <button type="button" id="btnSwitchInst" class="clay-btn clay-btn-primary">Switch Instance</button>
           </div>
           <div id="instConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]"></div>
+        </div>
+
+        <!-- accounts & access (owner only) -->
+        <div class="clay-card p-5 sm:p-6 lg:col-span-2 owner-only" id="accountsCard">
+          <div class="flex flex-wrap items-center gap-3 justify-between">
+            <h3 class="section-title">👥 Accounts &amp; Access</h3>
+            <span class="badge badge-info" id="accCount">0 accounts</span>
+          </div>
+          <p class="hint mt-1.5 max-w-4xl">
+            Create a login for each school or staff member. A <b>school account is pinned to its own instance</b> — after login that user only ever sees
+            <b>their own form and dashboard</b>, cannot switch instances, and <b>cannot import or seed data</b> (no outside data can be brought in).
+            Accounts are stored <b>on this browser</b>; for another device, send a provisioning link instead:
+            <span class="font-mono text-[11.5px] break-all">index.html?school=&lt;code&gt;&amp;provision=&lt;user&gt;:&lt;password&gt;:&lt;code&gt;</span>
+          </p>
+          <div class="tbl-scroll scroll-thin mt-4">
+            <table class="tbl">
+              <thead><tr><th>Username</th><th>Instance</th><th>Role</th><th>Created</th><th class="text-right">Action</th></tr></thead>
+              <tbody id="accBody"></tbody>
+            </table>
+          </div>
+          <div class="clay-well p-4 mt-4">
+            <p class="q-label mb-3">➕ Create school account</p>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <input id="accUser" class="clay-input" placeholder="Username (3+ chars)" maxlength="32" autocomplete="off"/>
+              <input id="accPass" class="clay-input" type="password" placeholder="Password (min. 6)" autocomplete="new-password"/>
+              <div class="flex gap-2">
+                <input id="accInst" class="clay-input flex-1" placeholder="Instance e.g. 114601" maxlength="32"/>
+                <button type="button" id="btnUseCurInst" class="clay-btn clay-btn-ghost !px-3 !text-[12px]" title="Use current instance">here</button>
+              </div>
+            </div>
+            <button type="button" id="btnAddAccount" class="clay-btn clay-btn-primary mt-3">➕ Add Account</button>
+          </div>
         </div>
 
         <!-- entity personalization -->
@@ -847,8 +879,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
             </label>
           </div>
 
-          <!-- credentials -->
-          <div class="clay-card p-5 sm:p-6">
+          <!-- credentials (owner only) -->
+          <div class="clay-card p-5 sm:p-6 owner-only">
             <h3 class="section-title">🔑 Admin Credentials &amp; Security</h3>
             <p class="hint mt-1.5">Session lives in <span class="font-mono">sessionStorage</span> — the portal auto-locks when the tab closes.</p>
             <div class="grid gap-4 mt-4">
@@ -866,15 +898,16 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <div class="clay-card p-5 sm:p-6">
             <h3 class="section-title">🗄️ Dataset Management</h3>
             <div class="flex flex-wrap gap-3 mt-4">
-              <button id="btnSeed" class="clay-btn clay-btn-ghost">🌱 Load 32 Sample Records</button>
+              <button id="btnSeed" class="clay-btn clay-btn-ghost owner-only">🌱 Load 32 Sample Records</button>
               <button id="btnClearAll" class="clay-btn clay-btn-danger">🗑️ Clear All Responses</button>
             </div>
             <div class="flex flex-wrap gap-3 mt-3">
               <button id="btnExportBackup" class="clay-btn clay-btn-ghost">⬇ Export Backup (.json)</button>
-              <label class="clay-btn clay-btn-ghost cursor-pointer">⬆ Import Backup (.json)
+              <label class="clay-btn clay-btn-ghost cursor-pointer owner-only">⬆ Import Backup (.json)
                 <input type="file" id="importFile" accept="application/json,.json" class="hidden"/>
               </label>
             </div>
+            <p class="hint mt-2">Owners can import/seed data; school accounts can only clear or export <b>their own</b> instance data.</p>
             <div id="importConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]"></div>
             <div id="seedConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]">
               <b>Replace the current dataset with 32 fresh sample responses?</b> Existing responses will be lost.
@@ -928,7 +961,8 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
       <button id="btnLogin" class="clay-btn clay-btn-primary w-full !py-3">Sign In</button>
       <button id="btnLoginCancel" class="clay-btn clay-ghost w-full" style="background:transparent;color:var(--c-muted)">Cancel</button>
     </div>
-    <p class="hint text-center mt-4">Default: <span class="font-mono font-bold">admin / deped2026</span></p>
+    <p class="hint text-center mt-4" id="loginHint">Default owner: <span class="font-mono font-bold">admin / deped2026</span></p>
+    <p class="hint text-center mt-1">School accounts are created by your division admin.</p>
   </div>
 </div>
 
@@ -997,6 +1031,13 @@ function resolveInstance(){
   let stored = null;
   try{ stored = localStorage.getItem(INSTANCE_KEY); }catch(e){}
   if(param){
+    // an active login session for the stored instance beats URL pinning —
+    // a logged-in school account can never be bounced into another school's data
+    if(stored){
+      let sess = null;
+      try{ sess = sessionStorage.getItem('csm26::' + stored + '::' + K.session); }catch(e){}
+      if(sess === '1') return stored;
+    }
     if(param !== stored){ try{ localStorage.setItem(INSTANCE_KEY, param); }catch(e){} }
     return param;
   }
@@ -1315,6 +1356,7 @@ function loadAll(){
   };
   prefs = store.get(K.prefs, null) || { theme:'sky', bg:'school', opacity:35, customBg:'' };
   adminCreds = store.get(K.admin, null) || { user:'admin', pass:'deped2026' };
+  ensureAccounts();
   services = store.get(K.services, null);
   if(!services || !Array.isArray(services) || services.length === 0){ services = seedServices(); store.set(K.services, services); }
   responses = store.get(K.responses, null);
@@ -1412,6 +1454,82 @@ function applyEntity(){
   $('#entLiveSub').textContent = [entity.address, entity.line].filter(Boolean).join(' · ');
 }
 
+/* ---------------- Accounts (multi-user access, per browser) ----------------
+   Global registry  csm26::accounts  = [{ user, pw, instance, role, createdAt }]
+   - owner  : full access, instance = null (any instance via the switcher)
+   - school : pinned to ONE instance → their form + their dashboard only;
+              data import / seeding / instance switching is owner-only.
+   Passwords are stored as a lightweight salted hash (access organization for
+   a client-side app — not server-grade authentication). */
+const ACCOUNTS_KEY = 'csm26::accounts';
+let accounts = [];
+function hashPw(pw){
+  const s = 'csm26::' + String(pw);
+  let h1 = 0x811c9dc5;
+  for(let i = 0; i < s.length; i++){ h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 0x01000193); }
+  let h2 = 0x2545f491;
+  const t = String(h1 >>> 0) + String(pw);
+  for(let i = t.length - 1; i >= 0; i--){ h2 ^= t.charCodeAt(i); h2 = Math.imul(h2, 0x01000193); }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+function loadAccounts(){ try{ accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || []; }catch(e){ accounts = []; } if(!Array.isArray(accounts)) accounts = []; }
+function saveAccounts(){ try{ localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }catch(e){ showToast('⚠ Could not save accounts — storage full.'); } }
+function ensureAccounts(){
+  loadAccounts();
+  if(accounts.length === 0){
+    // bootstrap the owner account from the instance's existing admin credentials
+    accounts = [{
+      user: String(adminCreds.user || 'admin').trim().toLowerCase(),
+      pw: hashPw(adminCreds.pass || 'deped2026'),
+      instance: null,
+      role: 'owner',
+      createdAt: new Date().toISOString()
+    }];
+    saveAccounts();
+  }
+}
+function ownerAccount(){ return accounts.find(a => a.role === 'owner') || null; }
+function setSession(acct){
+  sessionStorage.setItem(nsKey(K.session), '1');
+  sessionStorage.setItem(nsKey('role'), acct.role);
+  sessionStorage.setItem(nsKey('user'), acct.user);
+}
+function clearSession(){
+  [K.session, 'role', 'user'].forEach(k => { try{ sessionStorage.removeItem(nsKey(k)); }catch(e){} });
+}
+function currentRole(){ return sessionStorage.getItem(nsKey('role')) || 'public'; }
+function applyRole(){
+  const role = currentRole();
+  document.body.dataset.role = role;
+  $$('.owner-only').forEach(el => el.classList.toggle('hidden', role !== 'owner'));
+}
+function handleProvision(){
+  let raw = '';
+  try{ raw = new URLSearchParams(window.location.search).get('provision') || ''; }catch(e){}
+  if(!raw) return;
+  const parts = String(raw).split(':');
+  if(parts.length < 2){ showToast('⚠ Invalid provisioning link.'); return; }
+  const user = String(parts[0]).trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 32);
+  const pass = String(parts[1]);
+  const inst = parts[2] != null && parts[2] !== '' ? slugify(parts[2]) : INSTANCE;
+  if(user.length < 3 || pass.length < 6 || !inst){
+    showToast('⚠ Invalid provisioning link — needs user (3+ chars), password (6+ chars), optional instance.');
+    return;
+  }
+  if(accounts.some(a => String(a.user).toLowerCase() === user)){
+    showToast('ℹ Account "' + user + '" already exists on this device — log in instead.');
+  } else {
+    accounts.push({ user, pw: hashPw(pass), instance: inst, role: 'school', createdAt: new Date().toISOString() });
+    saveAccounts();
+    showToast('✅ School account "' + user + '" created for instance "' + inst + '"');
+  }
+  setTimeout(() => {
+    openLogin();
+    $('#loginUser').value = user;
+    $('#loginUser').focus();
+  }, 500);
+}
+
 /* ---------------- Auth & views ---------------- */
 function isAuthed(){ return sessionStorage.getItem(nsKey(K.session)) === '1'; }
 function setView(view, opts){
@@ -1432,17 +1550,34 @@ function openLogin(){
   $('#loginModal').classList.remove('hidden');
   $('#loginUser').value = ''; $('#loginPass').value = '';
   $('#loginError').classList.add('hidden');
+  $('#loginHint').classList.toggle('hidden', accounts.length > 1);
   setTimeout(()=>$('#loginUser').focus(), 60);
 }
 function closeLogin(){ $('#loginModal').classList.add('hidden'); }
 function attemptLogin(){
-  const u = $('#loginUser').value.trim();
+  const u = $('#loginUser').value.trim().toLowerCase();
   const p = $('#loginPass').value;
-  if(u === adminCreds.user && p === adminCreds.pass){
-    sessionStorage.setItem(nsKey(K.session), '1');
+  const acct = accounts.find(a => String(a.user).toLowerCase() === u);
+  if(acct && acct.pw === hashPw(p)){
+    if(acct.role === 'school' && acct.instance && acct.instance !== INSTANCE){
+      // school accounts always land in THEIR OWN instance: pin it, open the
+      // session there, then reload — they only ever see their own form/dashboard
+      try{ localStorage.setItem(INSTANCE_KEY, acct.instance); }catch(e){}
+      try{
+        sessionStorage.setItem('csm26::' + acct.instance + '::' + K.session, '1');
+        sessionStorage.setItem('csm26::' + acct.instance + '::role', acct.role);
+        sessionStorage.setItem('csm26::' + acct.instance + '::user', acct.user);
+      }catch(e){}
+      closeLogin();
+      showToast('👋 Welcome, ' + acct.user + ' — opening your instance "' + acct.instance + '"…');
+      try{ window.location.href = window.location.pathname; }catch(e){ try{ window.location.reload(); }catch(e2){} }
+      return;
+    }
+    setSession(acct);
+    applyRole();
     closeLogin();
     setView('admin');
-    showToast('✅ Welcome to the Admin Portal');
+    showToast('✅ Welcome' + (acct.role === 'owner' ? ' to the Admin Portal' : ', ' + acct.user));
   } else {
     const err = $('#loginError');
     err.textContent = '✖ Invalid username or password. Please try again.';
@@ -1452,7 +1587,8 @@ function attemptLogin(){
   }
 }
 function signOut(){
-  sessionStorage.removeItem(nsKey(K.session));
+  clearSession();
+  applyRole();
   previewing = false;
   setView('public');
   showToast('🔒 Signed out — admin session closed');
@@ -2433,6 +2569,25 @@ function renderSettings(){
   $('#instInput').value = '';
   $('#instConfirm').classList.add('hidden');
   $('#importConfirm').classList.add('hidden');
+  renderAccounts();
+}
+function renderAccounts(){
+  const body = $('#accBody');
+  if(!body) return;
+  const rows = accounts.map(a => `
+    <tr>
+      <td class="font-mono font-bold text-[13px]">${esc(a.user)}</td>
+      <td>${a.instance ? '<span class="code-chip">' + esc(a.instance) + '</span>' : '<span class="badge badge-purple">any instance</span>'}</td>
+      <td>${a.role === 'owner'
+        ? '<span class="badge badge-ok">👑 Owner</span>'
+        : '<span class="badge badge-info">🏫 School</span>'}</td>
+      <td class="text-[12.5px] whitespace-nowrap">${esc(String(a.createdAt || '').slice(0, 10))}</td>
+      <td class="text-right">${a.role === 'owner'
+        ? '<span class="hint">—</span>'
+        : `<button type="button" class="clay-btn clay-btn-danger !min-h-[32px] !py-1 !px-3 !text-[12px]" data-delacct="${esc(a.user)}">Delete</button>`}</td>
+    </tr>`).join('');
+  body.innerHTML = rows || '<tr><td colspan="5" class="text-center hint py-4">No accounts yet.</td></tr>';
+  $('#accCount').textContent = accounts.length + ' account' + (accounts.length === 1 ? '' : 's');
 }
 function bindSettings(){
   // entity inputs (live)
@@ -2501,7 +2656,7 @@ function bindSettings(){
     e.target.value = '';
   });
 
-  // credentials
+  // credentials — edits the OWNER account (source of truth = account registry)
   $('#btnSaveCreds').addEventListener('click', () => {
     const msg = $('#credMsg');
     const cur = $('#curPass').value;
@@ -2509,20 +2664,28 @@ function bindSettings(){
     const p = $('#newPass').value;
     const fail = text => { msg.textContent = text; msg.classList.remove('hidden'); };
     msg.classList.add('hidden');
-    if(cur !== adminCreds.pass){ fail('✖ Current password is incorrect.'); return; }
+    const owner = ownerAccount();
+    if(!owner){ fail('✖ No owner account found.'); return; }
+    if(hashPw(cur) !== owner.pw){ fail('✖ Current password is incorrect.'); return; }
     if(p && p.length < 6){ fail('✖ New password must be at least 6 characters.'); return; }
     if(!p && !u){ fail('✖ Enter a new username or a new password (min. 6 chars).'); return; }
-    if(u) adminCreds.user = u;
+    if(u) owner.user = u.toLowerCase();
+    if(p) owner.pw = hashPw(p);
+    saveAccounts();
+    // keep the legacy per-instance key in sync (bootstrap source / compatibility)
+    adminCreds.user = owner.user;
     if(p) adminCreds.pass = p;
     store.set(K.admin, adminCreds);
     $('#curPass').value = ''; $('#newUser').value = ''; $('#newPass').value = '';
-    showToast('🔑 Credentials updated — use them at next login');
+    renderAccounts();
+    showToast('🔑 Owner credentials updated — use them at next login');
   });
 
   // dataset management
   $('#btnSeed').addEventListener('click', () => { $('#clearConfirm').classList.add('hidden'); $('#seedConfirm').classList.remove('hidden'); });
   $('#seedNo').addEventListener('click', () => $('#seedConfirm').classList.add('hidden'));
   $('#seedYes').addEventListener('click', () => {
+    if(currentRole() !== 'owner'){ showToast('✖ Loading sample records is restricted to the owner account.'); return; }
     responses = makeSampleResponses();
     controlCounter = 33;
     store.set(K.control, controlCounter);
@@ -2598,10 +2761,41 @@ function bindSettings(){
     fr.readAsText(file);
     e.target.value = '';
   });
+
+  /* ---- owner: create / delete school accounts ---- */
+  $('#btnUseCurInst').addEventListener('click', () => { $('#accInst').value = INSTANCE; });
+  $('#btnAddAccount').addEventListener('click', () => {
+    const user = $('#accUser').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 32);
+    const pass = $('#accPass').value;
+    const inst = slugify($('#accInst').value || INSTANCE);
+    if(user.length < 3){ showToast('✖ Username must be at least 3 characters (letters, digits, . _ -).'); return; }
+    if(pass.length < 6){ showToast('✖ Password must be at least 6 characters.'); return; }
+    if(inst.length < 2){ showToast('✖ Assign a valid instance code for this account.'); return; }
+    if(accounts.some(a => String(a.user).toLowerCase() === user)){ showToast('✖ Username "' + user + '" already exists.'); return; }
+    accounts.push({ user, pw: hashPw(pass), instance: inst, role: 'school', createdAt: new Date().toISOString() });
+    saveAccounts();
+    $('#accUser').value = ''; $('#accPass').value = ''; $('#accInst').value = '';
+    renderAccounts();
+    showToast('✅ School account "' + user + '" created → instance "' + inst + '"');
+  });
+  $('#accBody').addEventListener('click', e => {
+    const del = e.target.closest('[data-delacct]');
+    if(!del) return;
+    if(currentRole() !== 'owner'){ showToast('✖ Only the owner can manage accounts.'); return; }
+    const user = del.dataset.delacct;
+    const acct = accounts.find(a => a.user === user);
+    if(!acct || acct.role === 'owner') return;
+    if(!confirm('Delete account "' + user + '"? Their instance data stays untouched.')) return;
+    accounts = accounts.filter(a => a !== acct);
+    saveAccounts();
+    renderAccounts();
+    showToast('🗑️ Account "' + user + '" deleted (instance data untouched)');
+  });
 }
 
-/* ---------------- Backup import confirm & apply ---------------- */
+/* ---------------- Backup import confirm & apply (owner-only) ---------------- */
 function showImportConfirm(data){
+  if(currentRole() !== 'owner'){ showToast('✖ Data import is restricted to the owner account.'); return; }
   const box = $('#importConfirm');
   box.classList.remove('hidden');
   box.innerHTML = `📥 <b>Import backup</b> — from instance <b>${esc(data.instance || '?')}</b>, exported ${esc(String(data.exportedAt || '').slice(0,10))}:
@@ -2751,6 +2945,8 @@ function init(){
   wireEvents();
   bindSettings();
   renderSettings();
+  applyRole();
+  handleProvision();
   $('#ftInstance').textContent = 'instance: ' + INSTANCE;
   tickCountdown();
   setInterval(tickCountdown, 1000);
