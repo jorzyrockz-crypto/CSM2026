@@ -524,6 +524,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <span class="badge badge-ok" id="admSessionBadge">● Session active</span>
           <span class="badge badge-info" id="admRespBadge">0 responses</span>
           <span class="badge badge-slate" id="admInstanceBadge">🗄️ instance</span>
+          <span class="badge badge-slate" id="admCloudBadge">💾 Local only</span>
         </div>
       </div>
       <nav class="tab-nav mt-5" role="tablist" aria-label="Admin sections">
@@ -814,6 +815,58 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
               </div>
             </div>
             <button type="button" id="btnAddAccount" class="clay-btn clay-btn-primary mt-3">➕ Add Account</button>
+          </div>
+        </div>
+
+        <!-- cloud sync: firebase/firestore (owner only) -->
+        <div class="clay-card p-5 sm:p-6 lg:col-span-2 owner-only" id="cloudCard">
+          <div class="flex flex-wrap items-center gap-3 justify-between">
+            <h3 class="section-title">☁️ Cloud Sync — Firebase / Firestore</h3>
+            <span class="badge badge-slate" id="cloudBadge">💾 Local only</span>
+          </div>
+          <p class="hint mt-1.5 max-w-4xl">
+            Optional central database for <b>multi-device encoding</b>: every submitted response is pushed to Firestore, and every dashboard
+            pulls that school's records when it opens — so responses typed on phones or staff laptops all land in one place, stored under
+            <span class="font-mono">schools/&lt;instance&gt;/responses</span> (one path per school, never mixed).
+            Submissions made <b>offline are queued</b> and uploaded on the next sync. With cloud OFF the app behaves exactly as before
+            (localStorage only).
+          </p>
+          <div class="grid md:grid-cols-2 gap-4 mt-4">
+            <div>
+              <label class="q-label block mb-1.5" for="cloudConfig">Firebase config <span class="hint">(paste the <span class="font-mono">firebaseConfig</span> object)</span></label>
+              <textarea id="cloudConfig" class="clay-input min-h-[132px] font-mono text-[12px]" placeholder='{ "apiKey": "AIza…", "projectId": "your-project" }'></textarea>
+              <div class="flex flex-wrap gap-2.5 mt-3">
+                <button type="button" id="btnCloudSave" class="clay-btn clay-btn-primary">💾 Save &amp; Connect</button>
+                <button type="button" id="btnCloudTest" class="clay-btn clay-btn-ghost">🔍 Test</button>
+                <button type="button" id="btnCloudDisable" class="clay-btn clay-btn-danger">Disconnect</button>
+              </div>
+              <p id="cloudMsg" class="hint mt-2"></p>
+            </div>
+            <div>
+              <button type="button" id="btnCloudSync" class="clay-btn clay-btn-primary">🔄 Sync Now (pull ⇄ push)</button>
+              <p class="hint mt-2.5" id="cloudQueueStats">—</p>
+              <details class="mt-3">
+                <summary class="cursor-pointer text-[13px] font-bold">Setup (5 steps) + Firestore security rules</summary>
+                <ol class="text-[12.5px] mt-2 list-decimal pl-5" style="color:var(--c-muted)">
+                  <li>console.firebase.google.com → Create project → <b>Build → Firestore → Create database</b> (production mode, nearest region).</li>
+                  <li>Project settings → <b>Your apps → Web (&lt;/&gt;)</b> → copy the <span class="font-mono">firebaseConfig</span> object.</li>
+                  <li>Paste it on the left → <b>Save &amp; Connect</b> → <b>Test</b>.</li>
+                  <li>Rules tab → paste the snippet below → <b>Publish</b>.</li>
+                  <li>For phones: share <span class="font-mono">…?school=&lt;code&gt;&amp;cloud=&lt;url-encoded config&gt;</span> so respondent devices upload too (or paste the config once on each device).</li>
+                </ol>
+                <pre class="clay-well p-3 mt-2.5 text-[11.5px] font-mono overflow-x-auto whitespace-pre-wrap">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // DEMO RULES — anyone holding the web config can read/write.
+    // Add Firebase Auth before storing any personal data.
+    match /schools/{schoolId}/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+                <p class="hint mt-2">⚠ These open rules match the app's client-side trust model. <b>Firebase Auth</b> is the recommended next hardening step.</p>
+              </details>
+            </div>
           </div>
         </div>
 
@@ -1357,6 +1410,7 @@ function loadAll(){
   prefs = store.get(K.prefs, null) || { theme:'sky', bg:'school', opacity:35, customBg:'' };
   adminCreds = store.get(K.admin, null) || { user:'admin', pass:'deped2026' };
   ensureAccounts();
+  loadCloudConfig();
   services = store.get(K.services, null);
   if(!services || !Array.isArray(services) || services.length === 0){ services = seedServices(); store.set(K.services, services); }
   responses = store.get(K.responses, null);
@@ -1366,7 +1420,7 @@ function loadAll(){
   if(typeof controlCounter !== 'number') controlCounter = 1;
 }
 function persistResponses(){ store.set(K.responses, responses); }
-function persistServices(){ store.set(K.services, services); }
+function persistServices(){ store.set(K.services, services); scheduleCloudMetaPush(); }
 
 /* ---------------- Theme & illustrated backgrounds ---------------- */
 function applyTheme(){ document.documentElement.dataset.theme = prefs.theme || 'sky'; }
@@ -1530,6 +1584,278 @@ function handleProvision(){
   }, 500);
 }
 
+/* ---------------- Cloud sync: Firebase / Firestore (optional) ----------------
+   Data layer for multi-device encoding. OFF by default — localStorage stays
+   the source of truth and the app works exactly as before. When configured:
+   - every submit pushes  schools/<instance>/responses/<id>
+   - admin open / Sync Now pulls that school's docs and merges (dedupe by id)
+   - failures queue locally (csm26::<instance>::cloudQueue) and retry later
+   Config sources (first found wins): ?cloud= URL param → stored key → DEFAULT. */
+const DEFAULT_CLOUD_CONFIG = null; // ← paste a firebaseConfig object here to bake it into this build
+const CLOUD_KEY = 'csm26::firebase';
+let cloudCfg = null, cloudEnabled = false, cloudDb = null, cloudReady = false, cloudSdkPromise = null;
+let metaPushTimer = null, autoSyncDone = false, cloudSyncing = false;
+
+function parseCloudConfig(raw){
+  if(!raw) return null;
+  const allow = ['apiKey','authDomain','projectId','appId','messagingSenderId','storageBucket','measurementId','databaseURL'];
+  let obj = null;
+  try{ obj = JSON.parse(raw); }catch(e){
+    obj = {};
+    const re = /([A-Za-z_]\w*)\s*:\s*['"]([^'"]*)['"]/g;
+    let m;
+    while((m = re.exec(raw))) if(allow.includes(m[1])) obj[m[1]] = m[2];
+  }
+  if(obj && typeof obj === 'object' && !Array.isArray(obj)){
+    const out = {};
+    allow.forEach(k => { if(obj[k]) out[k] = String(obj[k]); });
+    if(out.apiKey && out.projectId) return out;
+  }
+  return null;
+}
+function loadCloudConfig(){
+  cloudCfg = null;
+  // 1) ?cloud= URL param (shareable link so respondent phones upload too)
+  try{
+    const q = new URLSearchParams(window.location.search).get('cloud');
+    if(q){
+      let parsed = null;
+      try{ parsed = JSON.parse(decodeURIComponent(q)); }catch(e1){ try{ parsed = JSON.parse(q); }catch(e2){} }
+      const c = parsed ? parseCloudConfig(JSON.stringify(parsed)) : parseCloudConfig(q);
+      if(c){ cloudCfg = c; try{ localStorage.setItem(CLOUD_KEY, JSON.stringify(c)); }catch(e){} }
+    }
+  }catch(e){}
+  // 2) stored config
+  if(!cloudCfg){
+    try{ const raw = localStorage.getItem(CLOUD_KEY); if(raw) cloudCfg = parseCloudConfig(raw); }catch(e){}
+  }
+  // 3) baked default
+  if(!cloudCfg && DEFAULT_CLOUD_CONFIG) cloudCfg = parseCloudConfig(JSON.stringify(DEFAULT_CLOUD_CONFIG));
+  cloudEnabled = !!(cloudCfg && cloudCfg.apiKey && cloudCfg.projectId);
+  if(!cloudEnabled) cloudCfg = null;
+}
+function saveCloudConfig(cfg){
+  try{ localStorage.setItem(CLOUD_KEY, JSON.stringify(cfg)); }catch(e){ return false; }
+  loadCloudConfig();
+  return cloudEnabled;
+}
+function disableCloudConfig(){
+  try{ localStorage.removeItem(CLOUD_KEY); }catch(e){}
+  cloudCfg = null; cloudEnabled = false; cloudReady = false; cloudDb = null;
+}
+function loadFirebaseSdk(){
+  if(window.firebase && window.firebase.firestore) return Promise.resolve();
+  if(cloudSdkPromise) return cloudSdkPromise;
+  cloudSdkPromise = new Promise((resolve, reject) => {
+    const a = document.createElement('script');
+    a.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+    a.onload = () => {
+      const b = document.createElement('script');
+      b.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+      b.onload = () => resolve();
+      b.onerror = () => { cloudSdkPromise = null; reject(new Error('Firestore SDK failed to load')); };
+      document.head.appendChild(b);
+    };
+    a.onerror = () => { cloudSdkPromise = null; reject(new Error('Firebase SDK failed to load')); };
+    document.head.appendChild(a);
+  });
+  return cloudSdkPromise;
+}
+async function initCloud(){
+  if(!cloudEnabled) return false;
+  if(cloudReady && cloudDb) return true;
+  try{
+    await loadFirebaseSdk();
+    if(!window.firebase.apps.length) window.firebase.initializeApp(cloudCfg);
+    cloudDb = window.firebase.firestore();
+    try{
+      const p = cloudDb.enablePersistence({ synchronizeTabs: true });
+      if(p && typeof p.catch === 'function') p.catch(() => {});
+    }catch(e){}
+    cloudReady = true;
+    return true;
+  }catch(e){
+    cloudReady = false;
+    return false;
+  }
+}
+function cSchool(){ return cloudDb.collection('schools').doc(INSTANCE); }
+function cloudQueue(){ return store.get('cloudQueue', []); }
+function setCloudQueue(q){ store.set('cloudQueue', q); }
+function enqueueCloud(item){
+  if(!cloudEnabled) return;
+  const q = cloudQueue();
+  q.push(item);
+  if(q.length > 200) q.splice(0, q.length - 200);
+  setCloudQueue(q);
+  updateCloudBadge();
+}
+function enqueueCloudMeta(){
+  if(!cloudEnabled) return;
+  const q = cloudQueue();
+  if(!q.some(i => i.type === 'meta')){ q.push({ type:'meta' }); setCloudQueue(q); updateCloudBadge(); }
+}
+function scheduleCloudMetaPush(){
+  if(!cloudEnabled) return;
+  clearTimeout(metaPushTimer);
+  metaPushTimer = setTimeout(() => { enqueueCloudMeta(); flushCloudQueue(); }, 1200);
+}
+function mergeServiceLists(a, b){
+  const t = x => { const v = Date.parse(x); return isNaN(v) ? 0 : v; };
+  const out = (a || []).map(s => Object.assign({}, s));
+  (b || []).forEach(bs => {
+    if(!bs || !bs.code) return;
+    const i = out.findIndex(x => x.code === bs.code);
+    if(i < 0){ out.push(bs); return; }
+    const ls = out[i];
+    if(bs.custom && !ls.custom){ ls.title = bs.title; ls.custom = true; }
+    const bsSub = !!(bs.status && bs.status.submitted);
+    const lsSub = !!(ls.status && ls.status.submitted);
+    if(bsSub && (!lsSub || t(bs.status.at) > t(ls.status.at))) ls.status = bs.status;
+  });
+  return out;
+}
+async function pushResponseRaw(r){
+  await cSchool().collection('responses').doc(String(r.id)).set(Object.assign({}, r, { instance: INSTANCE, pushedAt: Date.now() }));
+}
+async function pushMetaCore(){
+  const snap = await cSchool().get();
+  const cloud = snap.exists ? (snap.data() || {}) : {};
+  const payload = { instance: INSTANCE, updatedAt: Date.now() };
+  // entity: only upload when this device's branding is at least as new as the cloud's
+  if(!cloud.entity || (entity._updatedAt || 0) >= (cloud.entityUpdatedAt || 0)){
+    const e = Object.assign({}, entity);
+    if(e.logo && e.logo.length > 400000) delete e.logo; // Firestore 1 MB doc cap — skip oversized logos
+    payload.entity = e;
+    payload.entityUpdatedAt = entity._updatedAt || 0;
+  }
+  let svc = services;
+  if(Array.isArray(cloud.services)){
+    svc = mergeServiceLists(services, cloud.services);
+    if(JSON.stringify(svc) !== JSON.stringify(services)){ services = svc; store.set(K.services, services); }
+  }
+  payload.services = svc;
+  payload.servicesUpdatedAt = Date.now();
+  await cSchool().set(payload, { merge: true });
+}
+async function pushResponse(r){
+  if(!cloudEnabled) return false;
+  if(!(await initCloud())){ enqueueCloud({ type:'response', data:r }); return false; }
+  try{ await pushResponseRaw(r); updateCloudBadge(); return true; }
+  catch(e){ enqueueCloud({ type:'response', data:r }); return false; }
+}
+async function pushMeta(){
+  if(!cloudEnabled) return;
+  try{
+    if(!(await initCloud())){ enqueueCloudMeta(); return; }
+    await pushMetaCore();
+  }catch(e){ enqueueCloudMeta(); }
+}
+async function flushCloudQueue(){
+  if(!cloudEnabled) return 0;
+  const q = cloudQueue();
+  if(!q.length) return 0;
+  if(!(await initCloud())) return 0;
+  const keep = [];
+  let done = 0;
+  for(const item of q){
+    try{
+      if(item.type === 'response'){ await pushResponseRaw(item.data); done++; }
+      else if(item.type === 'meta'){ await pushMetaCore(); done++; }
+    }catch(e){ keep.push(item); }
+  }
+  const filtered = keep.filter((it, i, arr) => it.type !== 'meta' || arr.findIndex(x => x.type === 'meta') === i);
+  setCloudQueue(filtered);
+  updateCloudBadge();
+  return done;
+}
+function updateCloudBadge(){
+  let cls = 'badge badge-slate', text = '💾 Local only';
+  if(cloudEnabled){
+    const n = cloudQueue().length;
+    if(cloudSyncing){ cls = 'badge badge-info'; text = '⏳ syncing…'; }
+    else if(n > 0){ cls = 'badge badge-warn'; text = '☁️ ' + n + ' queued'; }
+    else { cls = 'badge badge-ok'; text = '☁️ Cloud ON'; }
+  }
+  ['#admCloudBadge', '#cloudBadge'].forEach(sel => {
+    const el = $(sel);
+    if(el){ el.className = cls; el.textContent = text; }
+  });
+  const qs = $('#cloudQueueStats');
+  if(qs) qs.textContent = cloudEnabled
+    ? `Project: ${cloudCfg.projectId} · instance path: schools/${INSTANCE} · queued uploads: ${cloudQueue().length}`
+    : 'Not configured — data stays in this browser only.';
+}
+async function syncCloudNow(manual){
+  if(!cloudEnabled){
+    if(manual) showToast('☁️ Configure Firebase first (Settings → Cloud Sync).');
+    return { ok:false };
+  }
+  if(cloudSyncing) return { ok:false, busy:true };
+  cloudSyncing = true;
+  updateCloudBadge();
+  try{
+    if(!(await initCloud())){
+      if(manual) showToast('✖ Could not load the Firebase SDK — check your connection.');
+      return { ok:false };
+    }
+    const flushed = await flushCloudQueue();
+    // ---- PULL: cloud → local ----
+    let added = 0, entityApplied = false, svcChanged = false;
+    const schoolSnap = await cSchool().get();
+    const meta = schoolSnap.exists ? (schoolSnap.data() || {}) : {};
+    const respSnap = await cSchool().collection('responses').get();
+    const cloudIds = new Set();
+    respSnap.forEach(doc => {
+      if(doc.id) cloudIds.add(doc.id);
+      const r = doc.data ? doc.data() : null;
+      if(r && r.id){
+        cloudIds.add(r.id);
+        if(!responses.some(x => x.id === r.id)){ responses.push(r); added++; }
+      }
+    });
+    if(meta.entity && (meta.entityUpdatedAt || 0) > (entity._updatedAt || 0)){
+      entity = Object.assign({}, entity, meta.entity);
+      store.set(K.entity, entity);
+      applyEntity();
+      if(typeof syncEntityFields === 'function') syncEntityFields();
+      entityApplied = true;
+    }
+    if(Array.isArray(meta.services)){
+      const merged = mergeServiceLists(services, meta.services);
+      if(JSON.stringify(merged) !== JSON.stringify(services)){
+        services = merged;
+        store.set(K.services, services);
+        svcChanged = true;
+      }
+    }
+    if(added) persistResponses();
+    // ---- PUSH: local → cloud (anything the cloud doesn't have) ----
+    let pushed = 0;
+    for(const r of responses){
+      if(!cloudIds.has(r.id)){
+        try{ await pushResponseRaw(r); pushed++; }
+        catch(e){ enqueueCloud({ type:'response', data:r }); }
+      }
+    }
+    await pushMetaCore();
+    renderAdmin();
+    if(publicPicker) publicPicker.refresh();
+    if(adminPicker) adminPicker.refresh();
+    const total = added + pushed + flushed;
+    if(manual || total > 0){
+      showToast(`☁️ Sync — ↓${added} downloaded, ↑${pushed} uploaded${flushed ? ', ' + flushed + ' queued flushed' : ''}${entityApplied ? ' · branding updated' : ''}`);
+    }
+    return { ok:true, added, pushed, flushed, entityApplied, svcChanged };
+  }catch(e){
+    if(manual) showToast('✖ Cloud sync failed: ' + (e && e.message ? e.message : e));
+    return { ok:false, error:e };
+  }finally{
+    cloudSyncing = false;
+    updateCloudBadge();
+  }
+}
+
 /* ---------------- Auth & views ---------------- */
 function isAuthed(){ return sessionStorage.getItem(nsKey(K.session)) === '1'; }
 function setView(view, opts){
@@ -1543,7 +1869,14 @@ function setView(view, opts){
   $('#adminHeaderActions').classList.toggle('hidden', view !== 'admin');
   $('#adminHeaderActions').classList.toggle('flex', view === 'admin');
   $('#returnPill').classList.toggle('hidden', !previewing);
-  if(view === 'admin') renderAdmin();
+  if(view === 'admin'){
+    renderAdmin();
+    // auto sync with the cloud once per page session (silent when nothing new)
+    if(cloudEnabled && !autoSyncDone){
+      autoSyncDone = true;
+      setTimeout(() => { syncCloudNow(false); }, 500);
+    }
+  }
   if(!opts.keepScroll) window.scrollTo(0, 0);
 }
 function openLogin(){
@@ -1939,6 +2272,7 @@ function submitForm(){
   };
   responses.push(resp);
   persistResponses();
+  if(cloudEnabled) pushResponse(resp); // async upload; queues locally if offline
   const m = /FY26-(\d+)/.exec(rawControl);
   if(m) controlCounter = Math.max(controlCounter, parseInt(m[1], 10) + 1);
   store.set(K.control, controlCounter);
@@ -2032,6 +2366,7 @@ function switchTab(name){
 function renderAdmin(){
   $('#admRespBadge').textContent = responses.length + ' response' + (responses.length === 1 ? '' : 's');
   $('#admInstanceBadge').textContent = '🗄️ ' + INSTANCE;
+  updateCloudBadge();
   if(adminPicker) adminPicker.refresh();
   if(activeTab === 'overview') renderOverview();
   else if(activeTab === 'consolidation') renderConsolidation();
@@ -2570,6 +2905,8 @@ function renderSettings(){
   $('#instConfirm').classList.add('hidden');
   $('#importConfirm').classList.add('hidden');
   renderAccounts();
+  $('#cloudConfig').value = cloudCfg ? JSON.stringify(cloudCfg, null, 2) : '';
+  updateCloudBadge();
 }
 function renderAccounts(){
   const body = $('#accBody');
@@ -2597,8 +2934,10 @@ function bindSettings(){
     el.value = entity[map[id]] || '';
     el.addEventListener('input', () => {
       entity[map[id]] = el.value;
+      entity._updatedAt = Date.now(); // cloud conflict resolution marker
       store.set(K.entity, entity);
       applyEntity();
+      scheduleCloudMetaPush();
       if(id === 'entEmail' && el.value && !/@deped\.gov\.ph$/i.test(el.value)){
         el.style.boxShadow = 'inset 4px 4px 10px var(--c-sh-i), inset -3px -3px 8px var(--c-hi), 0 0 0 3px rgba(239,68,68,.55)';
       } else { el.style.boxShadow = ''; }
@@ -2760,6 +3099,43 @@ function bindSettings(){
     };
     fr.readAsText(file);
     e.target.value = '';
+  });
+
+  /* ---- cloud sync controls ---- */
+  $('#btnCloudSave').addEventListener('click', () => {
+    const msg = $('#cloudMsg');
+    const cfg = parseCloudConfig($('#cloudConfig').value);
+    if(!cfg){ msg.textContent = '✖ Could not find apiKey + projectId in the pasted config.'; return; }
+    if(!saveCloudConfig(cfg)){ msg.textContent = '✖ Could not save to localStorage.'; return; }
+    cloudReady = false; cloudDb = null; // re-initialize with the new config
+    updateCloudBadge();
+    msg.textContent = '✅ Saved — project "' + cfg.projectId + '". Reload the page for a fresh SDK init, then Test or Sync.';
+    showToast('☁️ Cloud config saved — project ' + cfg.projectId);
+  });
+  $('#btnCloudTest').addEventListener('click', async () => {
+    const msg = $('#cloudMsg');
+    if(!cloudEnabled){ msg.textContent = '✖ Save a valid config first.'; return; }
+    msg.textContent = '⏳ Connecting…';
+    if(!(await initCloud())){ msg.textContent = '✖ SDK failed to load (offline or blocked by the network).'; return; }
+    try{
+      const snap = await cSchool().get();
+      msg.textContent = snap.exists
+        ? '✅ Connected to "' + cloudCfg.projectId + '" — school document found (data present).'
+        : '✅ Connected to "' + cloudCfg.projectId + '" — empty and ready to use.';
+    }catch(e){
+      msg.textContent = '✖ ' + (e && e.message ? e.message : e) + ' — check your Firestore rules & project id.';
+    }
+  });
+  $('#btnCloudSync').addEventListener('click', async () => {
+    const btn = $('#btnCloudSync');
+    btn.disabled = true;
+    try{ await syncCloudNow(true); }finally{ btn.disabled = false; }
+  });
+  $('#btnCloudDisable').addEventListener('click', () => {
+    disableCloudConfig();
+    updateCloudBadge();
+    $('#cloudMsg').textContent = 'Disconnected — data stays in this browser only. (Queued items are kept for a future reconnect.)';
+    showToast('☁️ Cloud sync disconnected');
   });
 
   /* ---- owner: create / delete school accounts ---- */
@@ -2948,6 +3324,12 @@ function init(){
   applyRole();
   handleProvision();
   $('#ftInstance').textContent = 'instance: ' + INSTANCE;
+  if(cloudEnabled){
+    // flush any uploads that failed while offline
+    setTimeout(() => {
+      flushCloudQueue().then(n => { if(n > 0){ showToast('☁️ Uploaded ' + n + ' queued item(s)'); updateCloudBadge(); } });
+    }, 900);
+  }
   tickCountdown();
   setInterval(tickCountdown, 1000);
   if(isAuthed()) setView('admin');

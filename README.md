@@ -6,6 +6,17 @@ DepEd FY 2026 ARTA Client Satisfaction Measurement (CSM) Portal & Admin Consolid
 
 ---
 
+## ☁️ Optional cloud sync (Firebase / Firestore)
+
+Solves multi-device encoding: with cloud configured, every submit uploads to Firestore and every dashboard pulls the school's records on open — responses typed on phones or staff laptops all land in one place.
+
+- **Data model:** `schools/<instance>/responses/<id>` (one path per school — instances never mix) plus `schools/<instance>` meta doc (branding + 24-service statuses, merged by union so two devices can't clobber each other).
+- **Offline-friendly:** failed uploads queue in `csm26::<instance>::cloudQueue` (capped at 200) and retry on the next sync/page load.
+- **Config sources:** Settings → ☁️ Cloud Sync (paste `firebaseConfig`) → `?cloud=<url-encoded config>` link (for respondent phones) → `DEFAULT_CLOUD_CONFIG` constant baked into the file.
+- **Controls:** Save & Connect, Test, Sync Now (pull ⇄ push), Disconnect; badges show `Cloud ON` / `n queued` / `Local only`. Auto-sync runs once when the admin dashboard opens.
+- **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
+- ⚠️ The quick-start rules are open to anyone holding the web config (matching this app's client-side trust model). Add **Firebase Auth** before storing anything personal.
+
 ## Accounts & access control
 
 - **Owner account** (bootstrapped as `admin` / `deped2026`): full access — all tabs, instance switching, data import/seeding, credentials, and account management (**Admin → Settings → 👥 Accounts & Access**).
