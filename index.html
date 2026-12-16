@@ -1360,9 +1360,15 @@ service cloud.firestore {
 /* ---------------- Constants ---------------- */
 const PSA_NO = 'ARTA-2242-3';
 const DEADLINE = new Date('2026-12-29T23:59:59');
-const APP_VERSION = '2026.12.16d';
+const APP_VERSION = '2026.12.16e';
 function getAppVersion(){ return APP_VERSION; }
 const WHATS_NEW = [
+  { ver:'2026.12.16e', title:'Official-record portal, Google sign-in & shared forms', items:[
+    '🏛️ Flat official-record design across the portal, modals and reports',
+    '🔐 Admin sign-in with Google — Firestore rules allow only listed admin accounts',
+    '🔗 Shared form links now include the school code and show your configured school info and service list',
+    '🔔 Notifications and What\'s New now close on an outside click or the Escape key'
+  ]},
   { ver:'2026.12.16d', title:'Official consolidation report view', items:[
     '🧾 Consolidation now mirrors the online report section-for-section: school info bar, Total Transactions, Client Type, Sex, Age Group, Citizen\'s Charter Feedback, SQD0–8',
     '📝 Draft Overall Analysis generated per service — edit it, copy, then encode',
@@ -1785,6 +1791,7 @@ function loadAll(){
   if(!Array.isArray(responses)) responses = [];
   controlCounter = store.get(K.control, 1);
   if(typeof controlCounter !== 'number') controlCounter = 1;
+  applyShareCfg();
 }
 function persistResponses(){ store.set(K.responses, responses); }
 function persistServices(){ store.set(K.services, services); scheduleCloudMetaPush(); }
@@ -3777,14 +3784,67 @@ function printReport(){
 }
 
 /* ---------------- Tab 5: Settings ---------------- */
+function b64uEnc(str){
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64uDec(s){
+  s = String(s).replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  return decodeURIComponent(escape(atob(s)));
+}
+function encodeShareCfg(){
+  try{
+    const e = Object.assign({}, entity);
+    delete e._updatedAt;
+    if(e.logo && e.logo.length > 4000) delete e.logo; // keep the link short
+    return b64uEnc(JSON.stringify({
+      e: e,
+      s: services.map(s => ({ code:s.code, title:s.title, category:s.category, custom:!!s.custom }))
+    }));
+  }catch(err){ return ''; }
+}
+function applyShareCfg(){
+  let raw = '';
+  try{ raw = new URLSearchParams(window.location.search).get('cfg') || ''; }catch(e){ return false; }
+  if(!raw) return false;
+  try{
+    const d = JSON.parse(b64uDec(raw));
+    if(!d || typeof d !== 'object') return false;
+    const src = d.e && typeof d.e === 'object' ? d.e : null;
+    if(src && typeof src.name === 'string' && src.name){
+      const next = Object.assign({}, entity);
+      ['name','address','line','schoolId','spac','email','division','logo'].forEach(k => {
+        if(typeof src[k] === 'string') next[k] = src[k];
+      });
+      entity = next;
+      store.set(K.entity, entity);
+    }
+    if(Array.isArray(d.s) && d.s.length){
+      const list = d.s.filter(s => s && typeof s.code === 'string' && s.code).map(s => ({
+        code: s.code, title: String(s.title || s.code), custom: !!s.custom,
+        category: s.category === 'External' ? 'External' : 'Internal', status: null
+      }));
+      if(list.length && !services.some(s => s.custom && s.status)){
+        services = mergeServiceLists(list, services);
+        store.set(K.services, services);
+      }
+    }
+    return true;
+  }catch(err){ return false; }
+}
 function formShareUrl(){
   const key = store.get('cloudKey', '') || '';
   const base = location.origin + location.pathname;
   // always pin the instance so the respondent opens this school's folder,
   // branding and service list (never the generic "local" sample data)
-  const school = '?school=' + encodeURIComponent(INSTANCE);
-  if(key) return base + school + '&key=' + encodeURIComponent(key) + '&mode=form';
-  return base + school + '&mode=form';
+  let url = base + '?school=' + encodeURIComponent(INSTANCE);
+  if(key) url += '&key=' + encodeURIComponent(key);
+  url += '&mode=form';
+  // carry the school's own info in the link itself, so a fresh device shows
+  // the configured form even before the publicForms rules are deployed
+  const cfg = encodeShareCfg();
+  if(cfg && url.length + cfg.length + 5 <= 8000) url += '&cfg=' + cfg;
+  return url;
 }
 function openShareModal(){
   const url = formShareUrl();
@@ -4270,6 +4330,8 @@ function wireEvents(){
     if(e.key !== 'Escape') return;
     const p = $('#notifPanel');
     if(p) p.classList.add('hidden');
+    const wn = $('#whatsNewModal');
+    if(wn && !wn.classList.contains('hidden')) closeWhatsNew();
   });
   $('#btnNotifClear').addEventListener('click', () => {
     buildNotifications().forEach(n => notifDismissed.add(n.id));
@@ -4290,6 +4352,7 @@ function wireEvents(){
   $('#btnWhatsNew').addEventListener('click', openWhatsNew);
   $('#btnWhatsNewClose').addEventListener('click', closeWhatsNew);
   $('#btnWhatsNewDone').addEventListener('click', closeWhatsNew);
+  $('#whatsNewModal').addEventListener('click', e => { if(e.target === $('#whatsNewModal')) closeWhatsNew(); });
   /* update notification: first look after 12 s, then every 5 min */
   setTimeout(checkForUpdate, 12000);
   setInterval(checkForUpdate, 300000);
