@@ -1162,9 +1162,14 @@ service cloud.firestore {
 /* ---------------- Constants ---------------- */
 const PSA_NO = 'ARTA-2242-3';
 const DEADLINE = new Date('2026-12-29T23:59:59');
-const APP_VERSION = '2026.12.16b';
+const APP_VERSION = '2026.12.16c';
 function getAppVersion(){ return APP_VERSION; }
 const WHATS_NEW = [
+  { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
+    '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
+    '🔎 Respondents pick from the real transaction names (e.g. "Enrollment – Walk-in", "Issuance of School Form 9")',
+    '🏫 One department — Office of the Principal — with every service accounted for'
+  ]},
   { ver:'2026.12.16b', title:'Installable PWA — offline ready', items:[
     '📲 Install to your home screen (Android, iOS, Windows) with the portal icon',
     '📴 Works offline — the app shell is cached by a service worker; your data stays in localStorage',
@@ -1302,31 +1307,33 @@ const REGIONS = [
   'Region XII - SOCCSKSARGEN','Region XIII - Caraga','National Capital Region (NCR)','Cordillera Administrative Region (CAR)',
   'Bangsamoro Autonomous Region in Muslim Mindanao (BARMM)','Negros Island Region (NIR)'
 ];
+/* Official FY26 Citizen's Charter services — Office of the Principal
+   (5 Internal + 19 External, exact transaction names as declared) */
 const SERVICES_SEED = [
-  { code:'INT-01', title:'Personnel Service Record / Certificate of Employment (COE) Issuance', category:'Internal' },
-  { code:'INT-02', title:'Application for Leave (SL, VL, Maternity/Paternity, etc.)', category:'Internal' },
-  { code:'INT-03', title:'School Supplies / Equipment Issuance', category:'Internal' },
-  { code:'INT-04', title:'MOOE / Cash Advance Liquidation', category:'Internal' },
-  { code:'INT-05', title:'LIS / EBEIS / DepEd Email ICT Support', category:'Internal' },
-  { code:'EXT-01', title:'Enrollment (New & Returning Learners)', category:'External' },
-  { code:'EXT-02', title:'Form SF9 (Learner\'s Report Card) Issuance', category:'External' },
-  { code:'EXT-03', title:'Form SF10 / Form 137 (Records Transfer & Request)', category:'External' },
-  { code:'EXT-04', title:'Certificate of Enrollment / Good Moral Character', category:'External' },
-  { code:'EXT-05', title:'Diploma / Certificate of Completion', category:'External' },
-  { code:'EXT-06', title:'Certificate of Authentication & Verification (CAV) Endorsement', category:'External' },
-  { code:'EXT-07', title:'Transfer-In / Transfer-Out Clearance', category:'External' },
-  { code:'EXT-08', title:'Learning Resources / Textbook Requests', category:'External' },
-  { code:'EXT-09', title:'Use of School Facilities (Rentals & Reservations)', category:'External' },
-  { code:'EXT-10', title:'Brigada Eskwela / Community Partnerships', category:'External' },
-  { code:'EXT-11', title:'PACD Inquiries & Coordination', category:'External' },
-  { code:'EXT-12', title:'Complaints / Child Protection Cases', category:'External' },
-  { code:'EXT-13', title:'Learner Reference Number (LRN) Verification', category:'External' },
-  { code:'EXT-14', title:'ALS Enrollment & Records', category:'External' },
-  { code:'EXT-15', title:'SHS Voucher / ESC Certifications', category:'External' },
-  { code:'EXT-16', title:'School-Based Procurement / Delivery Concerns', category:'External' },
-  { code:'EXT-17', title:'Learner Clearance Issuance', category:'External' },
-  { code:'EXT-18', title:'FOI / Data Requests', category:'External' },
-  { code:'EXT-19', title:'Guidance & Counseling Services', category:'External' }
+  { code:'INT-01', title:'Application for Leave', category:'Internal' },
+  { code:'INT-02', title:'Application for Retirement, Resignation, and Its Claims', category:'Internal' },
+  { code:'INT-03', title:'Application for Special Order for Service Credits Earned or Certification of Compensatory Time Credits', category:'Internal' },
+  { code:'INT-04', title:'Processing of Programs, Projects, and Activities (PPAs) Proposal', category:'Internal' },
+  { code:'INT-05', title:'Reimbursement of Training Expenses', category:'Internal' },
+  { code:'EXT-01', title:'Acceptance of Employment Application for Teacher I Position – Online', category:'External' },
+  { code:'EXT-02', title:'Acceptance of Employment Application for Teacher I Position – Walk-in', category:'External' },
+  { code:'EXT-03', title:'Administration of the Philippine Early Childhood and Development (ECD) Checklist', category:'External' },
+  { code:'EXT-04', title:'Borrowing of Learning Materials from the School Library / Learning Resource Center', category:'External' },
+  { code:'EXT-05', title:'Distribution and Usage of Printed Self-Learning Modules in Distance Learning Modality', category:'External' },
+  { code:'EXT-06', title:'Enrollment – Online', category:'External' },
+  { code:'EXT-07', title:'Enrollment – Walk-in', category:'External' },
+  { code:'EXT-08', title:'Handling of Incoming Documents', category:'External' },
+  { code:'EXT-09', title:"Issuance of Learners' Academic Records for Certification for Local Employment", category:'External' },
+  { code:'EXT-10', title:'Issuance of Academic School Records (ASR) for Certification, Authentication and Verification (CAV)', category:'External' },
+  { code:'EXT-11', title:'Issuance of Reconstructed Diploma', category:'External' },
+  { code:'EXT-12', title:'Issuance of School Form 10 – Elementary and Junior High School', category:'External' },
+  { code:'EXT-13', title:'Issuance of School Form 10 – Senior High School', category:'External' },
+  { code:'EXT-14', title:'Issuance of School Form 9 (SF 9), Good Moral Certificate, and Certificate of Enrollment', category:'External' },
+  { code:'EXT-15', title:'Laboratory and School Inventory', category:'External' },
+  { code:'EXT-16', title:'Public Assistance (Email / Social Media)', category:'External' },
+  { code:'EXT-17', title:'Public Assistance (Walk-in)', category:'External' },
+  { code:'EXT-18', title:'Request for Certificate of Last Payment for Retired/Transferring Teaching/Non-Teaching Personnel (Implementing Unit)', category:'External' },
+  { code:'EXT-19', title:'Reservation Process for the Use of School Facilities', category:'External' }
 ];
 const THEMES = [
   { id:'sky', name:'DepEd Sky Clay', c1:'#2563eb', c2:'#38bdf8' },
