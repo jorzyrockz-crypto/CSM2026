@@ -942,7 +942,7 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
           <ul class="text-[13px] mt-3 list-disc pl-5" style="color:var(--c-muted)">
             <li><b>Pin a school via link:</b> <span class="font-mono">index.html?school=&lt;code&gt;</span> — always opens that instance (safe for school-wide bookmarks).</li>
             <li><b>Switch instances here:</b> the current dataset stays saved under its own code and is shown again when you switch back.</li>
-            <li>Fresh instances start with 32 demo records — run <b>Clear All Responses</b> below before real encoding.</li>
+            <li>Fresh instances start <b>empty</b> — no demo records, no sample school info. Use <b>🌱 Load 32 Sample Records</b> under Dataset Management below whenever you want demo data.</li>
           </ul>
           <div class="flex flex-wrap gap-2.5 mt-4">
             <input id="instInput" class="clay-input flex-1 min-w-[210px]" placeholder="New instance code — e.g. 114601 or kalibo-es" maxlength="32"/>
@@ -1253,7 +1253,8 @@ const WHATS_NEW = [
     '🧾 Consolidation now mirrors the online report section-for-section: school info bar, Total Transactions, Client Type, Sex, Age Group, Citizen\'s Charter Feedback, SQD0–8',
     '📝 Draft Overall Analysis generated per service — edit it, copy, then encode',
     '🗂️ New Schools Division field in Settings — shown in the report header',
-    '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom'
+    '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom',
+    '🧹 Fresh instances start clean — empty responses and blank school info; demo records are opt-in from Dataset Management'
   ]},
   { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
     '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
@@ -1646,14 +1647,9 @@ function makeSampleResponses(){
 function loadAll(){
   INSTANCE = resolveInstance();
   migrateLegacyKeys();
+  // fresh instances start with blank school info — the owner fills Settings once; existing instances keep their stored branding
   entity = store.get(K.entity, null) || {
-    name:'Sample Elementary School',
-    address:'Poblacion, Kalibo, Aklan',
-    line:'Region VI – Western Visayas · Kalibo, Aklan',
-    schoolId:'114601',
-    spac:'Juan Dela Cruz, SPAC Focal Person',
-    email:'spac.aklan@deped.gov.ph',
-    logo:''
+    name:'', address:'', line:'', schoolId:'', spac:'', email:'', logo:''
   };
   prefs = store.get(K.prefs, null) || { theme:'sky', bg:'school', opacity:35, customBg:'' };
   adminCreds = store.get(K.admin, null) || { user:'admin', pass:'deped2026' };
@@ -1667,7 +1663,8 @@ function loadAll(){
   services = store.get(K.services, null);
   if(!services || !Array.isArray(services) || services.length === 0){ services = seedServices(); store.set(K.services, services); }
   responses = store.get(K.responses, null);
-  if(responses === null){ responses = makeSampleResponses(); store.set(K.responses, responses); }
+  // fresh instance starts EMPTY — demo records are opt-in (Settings → Dataset Management → 🌱 Load 32 Sample Records)
+  if(responses === null){ responses = []; store.set(K.responses, responses); }
   if(!Array.isArray(responses)) responses = [];
   controlCounter = store.get(K.control, 1);
   if(typeof controlCounter !== 'number') controlCounter = 1;
@@ -3233,7 +3230,7 @@ function buildTallyText(){
   const lines = [];
   lines.push('DEPED FY 2026 ARTA CSM — PER-SERVICE CONSOLIDATION TALLY');
   lines.push('PSA Approval No.: ' + PSA_NO);
-  lines.push('School/Office: ' + entity.name);
+  lines.push('School/Office: ' + (entity.name || '—'));
   lines.push('School ID: ' + (entity.schoolId || '—') + ' | Division: ' + (entity.division || '—') + ' | Region: ' + (entity.line || '—'));
   const spacT = String(entity.spac || '').trim(), spT = spacT.indexOf(',');
   lines.push('Name: ' + (spT > -1 ? spacT.slice(0, spT).trim() : (spacT || '—')) + ' | Position: ' + (spT > -1 ? spacT.slice(spT + 1).trim() : '—'));
@@ -3657,6 +3654,7 @@ function bindSettings(){
     controlCounter = 33;
     store.set(K.control, controlCounter);
     persistResponses();
+    $('#controlNoInput').value = nextControlValue(); // keep the public form's next control no in sync after loading samples
     $('#seedConfirm').classList.add('hidden');
     renderAdmin();
     if(publicPicker) publicPicker.refresh();
