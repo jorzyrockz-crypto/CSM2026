@@ -1012,6 +1012,15 @@ select.clay-input{ appearance:none; background-image:url("data:image/svg+xml,%3C
               <button type="button" id="btnCloudSync" class="clay-btn clay-btn-primary">🔄 Sync Now (pull ⇄ push)</button>
               <p class="hint mt-1.5" id="cloudAuthLine">🔐 Cloud off — no Firebase sign-in needed.</p>
               <p class="hint mt-2.5" id="cloudQueueStats">—</p>
+              <button type="button" id="btnQueueView" class="clay-btn clay-btn-ghost text-[12px] mt-1.5 hidden">🔍 View queue</button>
+              <div id="queuePanel" class="clay-well p-3.5 mt-2 hidden text-[12.5px]">
+                <div id="queueList" class="flex flex-col gap-2.5"></div>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button type="button" id="btnQueueRetry" class="clay-btn clay-btn-primary !min-h-[34px] !py-1 !px-3 !text-[12px]">🔄 Retry queued uploads</button>
+                  <button type="button" id="btnQueueDrop" class="clay-btn clay-btn-ghost !min-h-[34px] !py-1 !px-3 !text-[12px]">🗑️ Drop all (data stays on device)</button>
+                  <button type="button" id="btnQueueClose" class="clay-btn clay-btn-ghost !min-h-[34px] !py-1 !px-3 !text-[12px]">Close</button>
+                </div>
+              </div>
               <div class="flex flex-wrap items-center gap-2 mt-3">
                 <input id="cloudKey" class="clay-input flex-1 min-w-[180px]" placeholder="No access key — create one to segregate by School ID" readonly>
                 <button type="button" id="btnKeyGen" class="clay-btn clay-btn-ghost text-[12px]">🔑 New key</button>
@@ -1263,7 +1272,8 @@ const WHATS_NEW = [
     '🗂️ New Schools Division field in Settings — shown in the report header',
     '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom',
     '🧹 Fresh instances start clean — empty responses and blank school info; demo records are opt-in from Dataset Management',
-    '🧹 One-click Remove Demo Records strips only the built-in samples (local + cloud) — records you encoded are never touched'
+    '🧹 One-click Remove Demo Records strips only the built-in samples (local + cloud) — records you encoded are never touched',
+    '🔍 Cloud queue inspector — see exactly what is queued, why an upload failed (with the error), then retry or drop it'
   ]},
   { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
     '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
@@ -2069,6 +2079,12 @@ function enqueueCloud(item){
   if(!cloudEnabled) return;
   const q = cloudQueue();
   if(item.type === 'stripDemos' && q.some(i => i.type === 'stripDemos')){ updateCloudBadge(); return; } // one pending cleanup is enough
+  if(item.type === 'response' && item.data && item.data.id){
+    // never queue the same response twice — the sync push loop used to re-add failures, growing the queue
+    const dup = q.find(i => i.type === 'response' && i.data && i.data.id === item.data.id);
+    if(dup){ dup.at = Date.now(); setCloudQueue(q); updateCloudBadge(); return; }
+  }
+  item.at = item.at || Date.now();
   q.push(item);
   if(q.length > 200) q.splice(0, q.length - 200);
   setCloudQueue(q);
@@ -2100,7 +2116,10 @@ function mergeServiceLists(a, b){
   return out;
 }
 async function pushResponseRaw(r){
-  await cSchool().collection('responses').doc(String(r.id)).set(Object.assign({}, r, { instance: INSTANCE, pushedAt: Date.now() }));
+  // drop undefined fields — the Firestore SDK rejects them outright (would otherwise fail forever)
+  const clean = {};
+  for(const k in r){ if(r[k] !== undefined) clean[k] = r[k]; }
+  await cSchool().collection('responses').doc(String(r.id)).set(Object.assign(clean, { instance: INSTANCE, pushedAt: Date.now() }));
 }
 async function pushMetaCore(){
   const snap = await cSchool().get();
@@ -2108,7 +2127,8 @@ async function pushMetaCore(){
   const payload = { instance: INSTANCE, updatedAt: Date.now() };
   // entity: only upload when this device's branding is at least as new as the cloud's
   if(!cloud.entity || (entity._updatedAt || 0) >= (cloud.entityUpdatedAt || 0)){
-    const e = Object.assign({}, entity);
+    const e = {};
+    for(const k in entity){ if(entity[k] !== undefined) e[k] = entity[k]; } // Firestore rejects undefined values
     if(e.logo && e.logo.length > 400000) delete e.logo; // Firestore 1 MB doc cap — skip oversized logos
     payload.entity = e;
     payload.entityUpdatedAt = entity._updatedAt || 0;
@@ -2156,9 +2176,18 @@ async function stripCloudDemos(demoKeys){
 }
 async function flushCloudQueue(){
   if(!cloudEnabled) return 0;
-  const q = cloudQueue();
+  let q = cloudQueue();
   if(!q.length) return 0;
   if(!(await initCloud())) return 0;
+  // collapse duplicates left behind by the old push loop (same response queued twice)
+  const seenResp = new Set();
+  q = q.filter(it => {
+    if(it.type === 'response' && it.data && it.data.id){
+      if(seenResp.has(it.data.id)) return false;
+      seenResp.add(it.data.id);
+    }
+    return true;
+  });
   const keep = [];
   let done = 0;
   for(const item of q){
@@ -2166,7 +2195,13 @@ async function flushCloudQueue(){
       if(item.type === 'response'){ await pushResponseRaw(item.data); done++; }
       else if(item.type === 'meta'){ await pushMetaCore(); done++; }
       else if(item.type === 'stripDemos'){ const ok = await stripCloudDemos(new Set(makeSampleResponses().map(demoKey))); if(!ok) throw new Error('demo cleanup pending'); done++; }
-    }catch(e){ keep.push(item); }
+    }catch(e){
+      // keep the item and record why it failed, so the queue inspector can audit it
+      item.tries = (item.tries || 0) + 1;
+      item.lastError = String((e && e.message) || e).slice(0, 300);
+      item.at = Date.now();
+      keep.push(item);
+    }
   }
   const filtered = keep.filter((it, i, arr) => it.type !== 'meta' || arr.findIndex(x => x.type === 'meta') === i);
   setCloudQueue(filtered);
@@ -2189,6 +2224,8 @@ function updateCloudBadge(){
   if(qs) qs.textContent = cloudEnabled
     ? `Project: ${cloudCfg.projectId} · path: schools/${cloudSchoolPath()} · queued uploads: ${cloudQueue().length}`
     : 'Not configured — data stays in this browser only.';
+  const bv = $('#btnQueueView');
+  if(bv) bv.classList.toggle('hidden', !cloudEnabled || cloudQueue().length === 0);
   updateCloudAuthLine();
   updateAdminDataLine();
   renderNotif();
@@ -3817,6 +3854,50 @@ function bindSettings(){
     const btn = $('#btnCloudSync');
     btn.disabled = true;
     try{ await syncCloudNow(true); }finally{ btn.disabled = false; }
+  });
+  /* ---- cloud queue inspector: audit exactly what is queued and why an upload failed ---- */
+  function renderQueuePanel(){
+    const list = $('#queueList');
+    if(!list) return;
+    const q = cloudQueue();
+    list.innerHTML = q.length ? q.map((it, i) => {
+      let desc;
+      if(it.type === 'response' && it.data){
+        desc = '📤 Response <b>' + esc(it.data.controlNo || it.data.id) + '</b> · ' + esc(it.data.serviceCode || '—') + ' · ' + esc(it.data.date || '—');
+      }else if(it.type === 'meta'){ desc = '📤 Branding &amp; services metadata'; }
+      else if(it.type === 'stripDemos'){ desc = '🧹 Demo cleanup'; }
+      else { desc = '📤 ' + esc(it.type || 'unknown item'); }
+      const tries = it.tries ? ' · ' + it.tries + ' failed attempt' + (it.tries > 1 ? 's' : '') : '';
+      const when = it.at ? ' · last try ' + new Date(it.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      const err = it.lastError ? '<div class="mt-0.5" style="color:#b42318">✖ ' + esc(it.lastError) + '</div>' : '';
+      return '<div class="flex items-start justify-between gap-2"><span>' + desc + tries + when + '</span>' +
+        '<button type="button" class="clay-btn clay-btn-ghost !text-[11px] !min-h-[26px] !px-2 flex-none" data-qdrop="' + i + '">Drop</button></div>' + err;
+    }).join('') : '<div>✅ Queue is empty — everything has reached the cloud.</div>';
+  }
+  $('#btnQueueView').addEventListener('click', () => { renderQueuePanel(); $('#queuePanel').classList.toggle('hidden'); });
+  $('#btnQueueClose').addEventListener('click', () => $('#queuePanel').classList.add('hidden'));
+  $('#queueList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-qdrop]');
+    if(!btn) return;
+    const q = cloudQueue();
+    q.splice(Number(btn.getAttribute('data-qdrop')), 1);
+    setCloudQueue(q);
+    renderQueuePanel();
+    updateCloudBadge();
+  });
+  $('#btnQueueRetry').addEventListener('click', async () => {
+    const btn = $('#btnQueueRetry');
+    btn.disabled = true;
+    try{ await flushCloudQueue(); } finally{ btn.disabled = false; }
+    renderQueuePanel();
+    updateCloudBadge();
+    showToast(cloudQueue().length ? '☁️ ' + cloudQueue().length + ' item(s) still failing — see the reason listed' : '☁️ Queue flushed — everything reached the cloud');
+  });
+  $('#btnQueueDrop').addEventListener('click', () => {
+    setCloudQueue([]);
+    renderQueuePanel();
+    updateCloudBadge();
+    showToast('🗑️ Queue cleared — records stay on this device and retry on the next sync');
   });
   $('#btnCloudDisable').addEventListener('click', () => {
     disableCloudConfig();
