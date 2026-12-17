@@ -1273,7 +1273,8 @@ const WHATS_NEW = [
     '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom',
     '🧹 Fresh instances start clean — empty responses and blank school info; demo records are opt-in from Dataset Management',
     '🧹 One-click Remove Demo Records strips only the built-in samples (local + cloud) — records you encoded are never touched',
-    '🔍 Cloud queue inspector — see exactly what is queued, why an upload failed (with the error), then retry or drop it'
+    '🔍 Cloud queue inspector — see exactly what is queued, why an upload failed (with the error), then retry or drop it',
+    '🆕 New-response alerts in the bell — "N new responses since your last check" the moment they arrive; the dashboard re-checks the cloud every 2 min while open'
   ]},
   { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
     '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
@@ -2285,6 +2286,12 @@ function buildNotifications(){
   if(days > 0 && days <= 14) out.push({ id:'deadline', icon:'⏰', text:days + ' day(s) left to consolidate and submit — deadline Dec 29, 2026.', action:'overview' });
   const pending = services.filter(s => !(s.status && s.status.submitted)).length;
   if(pending > 0) out.push({ id:'pending', icon:'📋', text:pending + ' of ' + services.length + ' services still need consolidation.', action:'consolidation' });
+  // new responses since the last check — baseline = whatever existed the first time the bell rendered;
+  // clamped if the dataset shrank (clear/strip) so stale counts can never ghost-alert
+  let seen = store.get('seenCount', null);
+  if(seen === null || seen > responses.length){ seen = responses.length; store.set('seenCount', seen); }
+  const fresh = responses.length - seen;
+  if(fresh > 0) out.push({ id:'newresp', icon:'🆕', text:fresh + ' new response' + (fresh === 1 ? '' : 's') + ' since your last check — open the overview.', action:'newresp' });
   return out.filter(n => !notifDismissed.has(n.id));
 }
 function renderNotif(){
@@ -2918,6 +2925,7 @@ const TAB_HINTS = {
 };
 function switchTab(name){
   activeTab = name;
+  if(name === 'overview') store.set('seenCount', responses.length); // opening the overview = checking your responses
   $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   ['overview','consolidation','tracker','exports','settings'].forEach(t => {
     $('#tab-' + t).classList.toggle('hidden', t !== name);
@@ -4087,6 +4095,7 @@ function wireEvents(){
     else if(a === 'whatsnew') openWhatsNew();
     else if(a === 'sync') syncCloudNow(true);
     else if(a === 'settings') switchTab('settings');
+    else if(a === 'newresp') switchTab('overview'); // visiting the overview marks the alert seen
     else if(a === 'overview' || a === 'consolidation') switchTab(a);
   });
   $('#btnWhatsNew').addEventListener('click', openWhatsNew);
@@ -4095,6 +4104,11 @@ function wireEvents(){
   /* update notification: first look after 12 s, then every 5 min */
   setTimeout(checkForUpdate, 12000);
   setInterval(checkForUpdate, 300000);
+  /* keep the bell fresh while the admin dashboard stays open: silently re-check the cloud
+     every 2 min — new responses trigger the sync toast + a persistent 🆕 bell alert */
+  setInterval(() => {
+    if(cloudEnabled && !document.hidden && document.body.dataset.view === 'admin') syncCloudNow(false);
+  }, 120000);
   /* PWA: register the service worker (secure contexts + localhost only) */
   try{
     if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
