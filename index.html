@@ -1048,7 +1048,7 @@ select.clay-input{ padding-right:36px; }
           <ul class="text-[13px] mt-3 list-disc pl-5" style="color:var(--c-muted)">
             <li><b>Pin a school via link:</b> <span class="font-mono">index.html?school=&lt;code&gt;</span> — always opens that instance (safe for school-wide bookmarks).</li>
             <li><b>Switch instances here:</b> the current dataset stays saved under its own code and is shown again when you switch back.</li>
-            <li>Fresh instances start with 32 demo records — run <b>Clear All Responses</b> below before real encoding.</li>
+            <li>Fresh instances start <b>empty</b> — no demo records, no sample school info. Use <b>🌱 Load 32 Sample Records</b> under Dataset Management below whenever you want demo data.</li>
           </ul>
           <div class="flex flex-wrap gap-2.5 mt-4">
             <input id="instInput" class="clay-input flex-1 min-w-[210px]" placeholder="New instance code — e.g. 114601 or kalibo-es" maxlength="32"/>
@@ -1239,6 +1239,7 @@ service cloud.firestore {
             <h3 class="section-title">🗄️ Dataset Management</h3>
             <div class="flex flex-wrap gap-3 mt-4">
               <button id="btnSeed" class="clay-btn clay-btn-ghost owner-only">🌱 Load 32 Sample Records</button>
+              <button id="btnStripDemo" class="clay-btn clay-btn-ghost owner-only">🧹 Remove Demo Records</button>
               <button id="btnClearAll" class="clay-btn clay-btn-danger">🗑️ Clear All Responses</button>
             </div>
             <div class="flex flex-wrap gap-3 mt-3">
@@ -1247,7 +1248,7 @@ service cloud.firestore {
                 <input type="file" id="importFile" accept="application/json,.json" class="hidden"/>
               </label>
             </div>
-            <p class="hint mt-2">Owners can import/seed data; school accounts can only clear or export <b>their own</b> instance data.</p>
+            <p class="hint mt-2">Owners can import/seed data and <b>🧹 Remove Demo Records</b> — that strips only the built-in samples (regenerated and deep-matched field-by-field, locally and in the cloud), so records you encoded are never touched. School accounts can only clear or export <b>their own</b> instance data.</p>
             <div id="importConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]"></div>
             <div id="seedConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]">
               <b>Replace the current dataset with 32 fresh sample responses?</b> Existing responses will be lost.
@@ -1261,6 +1262,13 @@ service cloud.firestore {
               <div class="flex gap-2.5 mt-2.5">
                 <button id="clearYes" class="clay-btn clay-btn-danger !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Yes, clear everything</button>
                 <button id="clearNo" class="clay-btn clay-btn-ghost !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Cancel</button>
+              </div>
+            </div>
+            <div id="stripConfirm" class="clay-well p-3.5 mt-4 hidden text-[13px]">
+              <b>Remove the built-in demo records?</b> Only the 32 generated samples are deleted — responses you encoded or imported are kept.
+              <div class="flex gap-2.5 mt-2.5">
+                <button id="stripYes" class="clay-btn clay-btn-danger !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Yes, remove demos</button>
+                <button id="stripNo" class="clay-btn clay-btn-ghost !min-h-[38px] !py-1.5 !px-4 !text-[13px]">Cancel</button>
               </div>
             </div>
             <p class="hint mt-3">Storage: <span class="font-mono" id="dsStats">—</span></p>
@@ -1385,7 +1393,9 @@ const WHATS_NEW = [
     '🧾 Consolidation now mirrors the online report section-for-section: school info bar, Total Transactions, Client Type, Sex, Age Group, Citizen\'s Charter Feedback, SQD0–8',
     '📝 Draft Overall Analysis generated per service — edit it, copy, then encode',
     '🗂️ New Schools Division field in Settings — shown in the report header',
-    '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom'
+    '📱 Mobile-optimized layout — sticky tab bar & submit bar, bottom-sheet modals, bigger thumb targets, no iOS zoom',
+    '🧹 Fresh instances start clean — empty responses and blank school info; demo records are opt-in from Dataset Management',
+    '🧹 One-click Remove Demo Records strips only the built-in samples (local + cloud) — records you encoded are never touched'
   ]},
   { ver:'2026.12.16c', title:'Official service list — Office of the Principal', items:[
     '📋 All 24 declared services now match the school Citizen\'s Charter exactly: 5 Internal + 19 External',
@@ -1778,14 +1788,9 @@ function makeSampleResponses(){
 function loadAll(){
   INSTANCE = resolveInstance();
   migrateLegacyKeys();
+  // fresh instances start with blank school info — the owner fills Settings once; existing instances keep their stored branding
   entity = store.get(K.entity, null) || {
-    name:'Sample Elementary School',
-    address:'Poblacion, Kalibo, Aklan',
-    line:'Region VI – Western Visayas · Kalibo, Aklan',
-    schoolId:'114601',
-    spac:'Juan Dela Cruz, SPAC Focal Person',
-    email:'spac.aklan@deped.gov.ph',
-    logo:''
+    name:'', address:'', line:'', schoolId:'', spac:'', email:'', logo:''
   };
   prefs = store.get(K.prefs, null) || { theme:'sky', bg:'school', opacity:35, customBg:'' };
   adminCreds = store.get(K.admin, null) || { user:'admin', pass:'deped2026' };
@@ -1799,7 +1804,8 @@ function loadAll(){
   services = store.get(K.services, null);
   if(!services || !Array.isArray(services) || services.length === 0){ services = seedServices(); store.set(K.services, services); }
   responses = store.get(K.responses, null);
-  if(responses === null){ responses = makeSampleResponses(); store.set(K.responses, responses); }
+  // fresh instance starts EMPTY — demo records are opt-in (Settings → Dataset Management → 🌱 Load 32 Sample Records)
+  if(responses === null){ responses = []; store.set(K.responses, responses); }
   if(!Array.isArray(responses)) responses = [];
   controlCounter = store.get(K.control, 1);
   if(typeof controlCounter !== 'number') controlCounter = 1;
@@ -2199,6 +2205,7 @@ function setCloudQueue(q){ store.set('cloudQueue', q); }
 function enqueueCloud(item){
   if(!cloudEnabled) return;
   const q = cloudQueue();
+  if(item.type === 'stripDemos' && q.some(i => i.type === 'stripDemos')){ updateCloudBadge(); return; } // one pending cleanup is enough
   q.push(item);
   if(q.length > 200) q.splice(0, q.length - 200);
   setCloudQueue(q);
@@ -2318,6 +2325,25 @@ async function pushMeta(){
     await pushMetaCore();
   }catch(e){ enqueueCloudMeta(); }
 }
+/* Demo-record stripping: the sample set is deterministic (fixed PRNG seed), so regenerate it
+   and deep-match every field — records the user encoded never match and are never touched.
+   Cloud docs are content-checked before deletion, so a real record that happens to share a
+   control number with a demo id can never be deleted by mistake. */
+function demoKey(r){
+  return [r.id, r.date, r.clientType, r.sex, r.age, r.region, r.serviceCode,
+    r.cc1, r.cc2, r.cc3, (r.sqd || []).join('-'), r.suggestion, r.submittedAt].join('\u0001');
+}
+async function stripCloudDemos(demoKeys){
+  let allOk = true;
+  for(const d of makeSampleResponses()){
+    const ref = cSchool().collection('responses').doc(String(d.id));
+    try{
+      const snap = await ref.get();
+      if(snap.exists && demoKeys.has(demoKey(snap.data() || {}))) await ref.delete();
+    }catch(e){ allOk = false; }
+  }
+  return allOk;
+}
 async function flushCloudQueue(){
   if(!cloudEnabled) return 0;
   const q = cloudQueue();
@@ -2329,6 +2355,7 @@ async function flushCloudQueue(){
     try{
       if(item.type === 'response'){ await pushResponseRaw(item.data); done++; }
       else if(item.type === 'meta'){ await pushMetaCore(); done++; }
+      else if(item.type === 'stripDemos'){ const ok = await stripCloudDemos(new Set(makeSampleResponses().map(demoKey))); if(!ok) throw new Error('demo cleanup pending'); done++; }
     }catch(e){ keep.push(item); }
   }
   const filtered = keep.filter((it, i, arr) => it.type !== 'meta' || arr.findIndex(x => x.type === 'meta') === i);
@@ -3607,7 +3634,7 @@ function buildTallyText(){
   const lines = [];
   lines.push('DEPED FY 2026 ARTA CSM — PER-SERVICE CONSOLIDATION TALLY');
   lines.push('PSA Approval No.: ' + PSA_NO);
-  lines.push('School/Office: ' + entity.name);
+  lines.push('School/Office: ' + (entity.name || '—'));
   lines.push('School ID: ' + (entity.schoolId || '—') + ' | Division: ' + (entity.division || '—') + ' | Region: ' + (entity.line || '—'));
   const spacT = String(entity.spac || '').trim(), spT = spacT.indexOf(',');
   lines.push('Name: ' + (spT > -1 ? spacT.slice(0, spT).trim() : (spacT || '—')) + ' | Position: ' + (spT > -1 ? spacT.slice(spT + 1).trim() : '—'));
@@ -4138,7 +4165,33 @@ function bindSettings(){
     showToast('🔑 Owner credentials updated — use them at next login');
   });
 
-  // dataset management
+  // dataset management (demoKey + stripCloudDemos live at top level so the cloud queue can retry them too)
+  async function cloudStripPass(){
+    try{
+      if(!(await initCloud())){ enqueueCloud({ type:'stripDemos' }); return; }
+      const ok = await stripCloudDemos(new Set(makeSampleResponses().map(demoKey)));
+      if(!ok) enqueueCloud({ type:'stripDemos' });
+    }catch(e){ enqueueCloud({ type:'stripDemos' }); }
+  }
+  $('#btnStripDemo').addEventListener('click', () => {
+    $('#seedConfirm').classList.add('hidden'); $('#clearConfirm').classList.add('hidden');
+    $('#stripConfirm').classList.remove('hidden');
+  });
+  $('#stripNo').addEventListener('click', () => $('#stripConfirm').classList.add('hidden'));
+  $('#stripYes').addEventListener('click', () => {
+    if(currentRole() !== 'owner'){ showToast('✖ Removing demo records is restricted to the owner account.'); return; }
+    const demoKeys = new Set(makeSampleResponses().map(demoKey));
+    const before = responses.length;
+    responses = responses.filter(r => !demoKeys.has(demoKey(r)));
+    const removed = before - responses.length;
+    if(removed) persistResponses();
+    $('#stripConfirm').classList.add('hidden');
+    renderAdmin();
+    if(publicPicker) publicPicker.refresh();
+    if(removed === 0){ showToast('ℹ️ No demo records found — nothing to remove'); return; }
+    showToast('🧹 Removed ' + removed + ' demo records — your encoded data is untouched');
+    if(cloudEnabled) cloudStripPass(); // fire-and-forget: delete matching cloud docs so the next pull can't resurrect them
+  });
   $('#btnSeed').addEventListener('click', () => { $('#clearConfirm').classList.add('hidden'); $('#seedConfirm').classList.remove('hidden'); });
   $('#seedNo').addEventListener('click', () => $('#seedConfirm').classList.add('hidden'));
   $('#seedYes').addEventListener('click', () => {
@@ -4147,6 +4200,7 @@ function bindSettings(){
     controlCounter = 33;
     store.set(K.control, controlCounter);
     persistResponses();
+    $('#controlNoInput').value = nextControlValue(); // keep the public form's next control no in sync after loading samples
     $('#seedConfirm').classList.add('hidden');
     renderAdmin();
     if(publicPicker) publicPicker.refresh();

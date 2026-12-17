@@ -81,7 +81,8 @@ Notes:
 
 - A `?school=` link always pins that instance (safe for school-wide bookmarks); in-app switches clear the parameter so the stored choice wins. This app is **school-wide** by design — one deployment serves one school's encoding, consolidation, and submission.
 - Legacy flat keys (`csm26_responses`, …) from earlier versions are migrated automatically into the active instance on first load.
-- Fresh instances are seeded with 32 demo records — run **Clear All Responses** before real encoding.
+- Fresh instances start **empty** — no demo records and no sample school info. Use **🌱 Load 32 Sample Records** (Settings → Dataset Management) when you want demo data, and **Clear All Responses** before real encoding.
+- **🧹 Remove Demo Records** (Settings → Dataset Management, owner-only): strips *only* the built-in sample responses — regenerated and deep-matched field-by-field, locally and in Firestore (cloud docs are content-checked before deletion) — so records you encoded are never touched. Run it once on each device that still has the samples.
 - Admin credentials are per-instance and per-browser (sessionStorage), so they are not included in JSON backups.
 
 ## 🧾 Official consolidation report view
@@ -90,4 +91,4 @@ Tab 2 (Consolidation) mirrors the online Consolidation Form **section-for-sectio
 
 ## Test suites
 
-Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 410 automated checks in total.
+Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 422 automated checks in total.
