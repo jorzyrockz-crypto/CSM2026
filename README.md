@@ -14,7 +14,7 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 - **Auth & segregation:** devices sign in **anonymously** — automatically at page open, no sign-in screen; the visible status line (`🔐 Signed in anonymously as …`) lives in Settings → ☁️ Cloud Sync next to the Test button. Enable Authentication → Sign-in method → Anonymous so rules can require `request.auth != null`; the per-school **access key** extends paths to `schools/<id>__<key>` so a School ID alone can no longer reach the data. Create keys in Settings → ☁️ Cloud Sync and distribute `?school=<code>&key=<key>` links — enabling a key migrates existing data on the next sync.
 - **Offline-friendly:** failed uploads queue in `csm26::<instance>::cloudQueue` (capped at 200) and retry on the next sync/page load. Every failure records its **error message + attempt count**, and **🔍 View queue** (Settings → ☁️ Cloud Sync) audits the queue: each item shows what it is (control no · service · date), why it failed, and offers **Retry** / per-item **Drop** / **Drop all** (dropping never deletes your data — records stay on the device and re-queue on the next sync if still missing in the cloud).
 - **Config sources (first wins):** `?cloud=<url-encoded config>` link → stored config in Settings → **baked-in default** (`DEFAULT_CLOUD_CONFIG`, project `csm2026-f45ee` — the Firebase web `apiKey` is public by design; Firestore rules are the security boundary). Disconnecting stores an opt-out marker so the baked default stays off until you reconnect.
-- **Controls:** Save & Connect, Test, Sync Now (pull ⇄ push), Disconnect; badges show `Cloud ON` / `n queued` / `Local only`. Auto-sync runs once when the admin dashboard opens.
+- **Controls:** Save & Connect, Test, Sync Now (pull ⇄ push), Disconnect; badges show `Cloud ON` / `n queued` / `Local only`. Auto-sync runs when the admin dashboard opens and silently re-checks every 2 minutes while it stays open — newly pulled responses fire the sync toast and a persistent 🆕 bell alert.
 - **Enable:** Firebase console → Firestore → copy web config → paste & Save → publish the security-rules snippet shown in the app. Cloud OFF (default) = exact original localStorage behavior.
 - **Rules:** require `request.auth != null` (anonymous sign-in counts); per-school isolation comes from keyed paths. The canonical rules live in [`firestore.rules`](firestore.rules) (with the lockout-safe rollout order in its header) — deploy with `firebase deploy --only firestore:rules` (`firebase.json` + `.firebaserc` included, project `csm2026-f45ee`) or paste the file into Console → Firestore → Rules. Publish only **after** the app update reaches devices — confirmed by the Test button showing an anonymous UID. Firebase Auth (email/password) remains the upgrade path for per-person identities.
 
@@ -32,7 +32,7 @@ Solves multi-device encoding: with cloud configured, every submit uploads to Fir
 - **Logo system** — school crest everywhere by default (public header, admin, login modal, What's New, print report, browser favicon); upload a custom logo in Settings → Branding (broken uploads fall back to the crest).
 - **What's New** — versioned changelog that auto-opens once per release; reopen anytime via the ✨ button in the admin masthead.
 - **Update notification** — the app periodically re-fetches its own `index.html` and toasts once when a newer version is published.
-- **🔔 notification center** — bell in the admin masthead: queued uploads, never-synced, sign-in issues, deadline countdown (≤ 14 days), pending services — each item jumps to the right tab; dismiss with Clear all (session-scoped).
+- **🔔 notification center** — bell in the admin masthead: **🆕 new responses since your last check** (persistent until you open the Overview — visiting the tab or clicking the alert marks it seen), queued uploads, never-synced, sign-in issues, deadline countdown (≤ 14 days), pending services — each item jumps to the right tab; dismiss with Clear all (session-scoped).
 
 ## Accounts & access control
 
@@ -91,4 +91,4 @@ Tab 2 (Consolidation) mirrors the online Consolidation Form **section-for-sectio
 
 ## Test suites
 
-Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 428 automated checks in total.
+Regression tests (jsdom) live outside the repo and cover the public form, admin engine, report parity, mobile pass, and instance isolation — 432 automated checks in total.
